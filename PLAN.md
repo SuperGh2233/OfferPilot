@@ -13,6 +13,15 @@
 - 云端状态：Supabase 与 Vercel 生产部署 READY；2026-09-14 生产验收覆盖匿名边界、真实登录/登出/重登、Dashboard、算法/八股训练、AI 分析及持久化（当时版本）。2026-09-18 已应用 AI 计分迁移，新增字段、迁移历史与题库精确计数均验证通过；`02722d0` 部署成功，稳定域名匿名 Smoke 全通过。新版本的认证态训练闭环仍待实际账号复测，不将旧版验收冒充新版验收。
 - 最近**已验证的质量门**：2026-10-08 本机 Node 26.10.0（满足 >=22.13.0）下 `lint`、`typecheck`、`test`、`build` 全部通过：45 个测试文件、408 项测试、242 个生成页面；`git diff --check` 通过。Dashboard 直接继续/进行中恢复、题库筛选/返回/分页/窄屏、代码展示与文本 Learn/Recall/刷新均已实际验证；没有执行云端迁移、Seed 或生产部署。
 
+## 2026-12-06 工程打磨（已完成，本地）
+
+- 用户要求按顶级工程师标准打磨项目；继续在本地 main 提交，不推送、不部署、无数据库迁移。
+- [x] AI 接口：新增 `app/api/ai/_shared.ts`（resolveAiScope / readJsonObject / aiFailureResponse），五个 AI 路由去掉重复鉴权、JSON 解析和错误映射；鉴权异常只记录错误类型。AI 返回无效的提示统一为“<功能>返回内容无效，请重试。”。新增 3 项单元测试。
+- [x] 训练接口：新增 `app/api/training/_backend.ts` 的 TrainingBackend，统一本地 SQLite 与 Supabase；算法/八股/档案路由移除 localMode 分支和 `context!` 断言，算法完成参数校验独立成函数。未预期错误日志只记录错误名和消息。
+- [x] 工程设施：新增 GitHub Actions 质量门（lint、typecheck、test、seed:check、build，Node 24）；忽略生成的 `output/` 审计报告；已完成的语音移除计划移入 `docs/plans/completed/`。
+- 验证结果：Node 26.10.0 下 lint、typecheck、49 个测试文件/429 项测试、seed:check、`npm run build`（244 页）和 `git diff --check` 全部通过。CI 工作流尚未在 GitHub 上实际运行（未推送）。
+- 未处理：`lib/supabase/training.ts`（约 1000 行）与大型训练组件的拆分涉及真实 Supabase 与界面行为，需真实账号/浏览器回归后再做。
+
 ## 2026-12-06 冗余代码精简（已完成，本地）
 
 - 用户要求在不影响功能的前提下精简代码，选择“先删冗余，不强求 50%”，授权直接在本地 main 提交（不推送）。
