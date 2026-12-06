@@ -48,6 +48,7 @@ import {
 import type { CloudTrainingSnapshot } from "@/lib/supabase/training";
 import { useCloudTrainingSnapshot } from "@/lib/supabase/use-cloud-training";
 import { fetchJson } from "@/lib/http/fetch-json";
+import { KNOWLEDGE_SELF_RATINGS } from "@/lib/knowledge/review-card";
 import { loadDemoKnowledgeTraining, subscribeDemoTraining } from "@/lib/demo/local-training";
 import { AnswerPanel, RecallAiPanel } from "@/components/knowledge/knowledge-answer-panels";
 
@@ -73,17 +74,6 @@ type Submission = {
   state: KnowledgeStatePayload;
   attemptScore?: number;
 };
-
-const ratings: readonly {
-  value: KnowledgeSelfRating;
-  label: string;
-  mastery: number;
-}[] = [
-  { value: 1, label: "完全不懂", mastery: 15 },
-  { value: 2, label: "有点理解", mastery: 30 },
-  { value: 3, label: "基本理解", mastery: 45 },
-  { value: 4, label: "很熟悉", mastery: 55 },
-];
 
 function formatDate(value: string | null | undefined, timeZone: string) {
   if (!value) return "—";
@@ -366,7 +356,7 @@ export function KnowledgeTraining({
                   <div className="mt-6 border-t pt-5">
                     <p className="text-sm font-semibold">看完后，你现在理解到什么程度？</p>
                     <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                      {ratings.map((rating) => (
+                      {KNOWLEDGE_SELF_RATINGS.map((rating) => (
                         <button
                           className="rounded-xl border bg-card px-3 py-3 text-left transition hover:border-ring hover:bg-muted"
                           key={rating.value}

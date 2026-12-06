@@ -35,8 +35,12 @@
 
 ## Progress
 
-- [ ] 服务端 AI 每日额度
-- [ ] 卡片 API 与 `/review` 手机复习页
-- [ ] PWA manifest 与图标、导航入口
-- [ ] 个人 Key 收入高级设置
-- [ ] 质量门与本地端到端验证
+- [x] 服务端 AI 每日额度：迁移 + `lib/ai/quota.ts` + 五个 AI 路由与连接测试接入；6 项回归覆盖限额解析、本地计数、RPC 放行/拒绝、429、个人 Key 不计数、面试 fallback。
+- [x] 卡片 API 与 `/review`：队列逻辑 `lib/knowledge/review-queue.ts`、`GET /api/knowledge/cards`（≤50、UUID 校验、可缓存）、手机优先卡片流（新题看答案后自评自动前进；回忆题可选 AI 复核，结果页展示命中/遗漏/下次复习）；5 项回归。
+- [x] PWA：`app/manifest.ts`（start_url=/review）、构建期生成的 192/512/Apple PNG 图标、viewport-fit=cover 与主题色、导航“复习”入口；修复鉴权代理会把 manifest/图标重定向到登录页的问题；2 项回归。
+- [x] 设置页：个人 Key 收入“高级：使用自己的 AI Key”折叠区（已保存 Key 时默认展开），显示每日免费次数；`/api/ai/settings` 增加 dailyLimit。
+- [x] 验证：Node 26.10 下 lint、typecheck、54 个测试文件/452 项测试、`npm run build`（250 页）、`git diff --check` 通过；本地 SQLite `next dev` 新增 15 项与原 33 项端到端检查全部通过。
+- 内容审核：`npm run knowledge:audit` 显示 904/904 题均有人工审核补丁，核心 120 题全部覆盖；这是补丁覆盖率，不等于专家二次复核。
+- [ ] 待用户验证：真机（iPhone Safari/安卓 Chrome）375px 布局、添加到主屏幕、键盘听写输入、底部操作栏与安全区；Demo 与云端账号的学习/回忆闭环。
+- [ ] 待部署：测试库应用 `202612060001_ai_daily_quota.sql` 并验证 RLS（用户不能写 ai_daily_usage）与并发计数，设置 `AI_DAILY_REQUEST_LIMIT` 后再部署代码。
+- 下一步（仍属第 0 阶段）：埋点（激活、7 日留存、每周有效回忆次数）与种子用户招募；离线缓存与提醒放到验证留存之后。

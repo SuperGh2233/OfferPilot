@@ -114,10 +114,17 @@ export function AiSettings() {
 
   return (
     <section className="mt-6 rounded-2xl border bg-card p-6 shadow-sm" aria-labelledby="ai-settings-title">
-      <h2 id="ai-settings-title" className="text-xl font-semibold">AI 服务设置</h2>
+      <h2 id="ai-settings-title" className="text-xl font-semibold">AI 功能</h2>
       {info ? <>
         <p className="mt-2 text-sm text-muted-foreground">当前模型：{saved && savedModel ? savedModel : info.model} · {saved ? `使用个人 API Key（${provider === PERSONAL_AI_PROVIDER.qwenPayg ? "千问AI平台按量付费" : "服务器当前网关"}）` : info.defaultConfigured ? "使用服务器默认配置" : "尚未配置 API Key"}</p>
-        <p className="mt-2 text-sm leading-6 text-muted-foreground">个人 Key 明文保存在此浏览器，按登录账号区分，不会同步到其他设备；同站脚本和浏览器扩展可能读取它。请只在信任的设备使用，使用后可删除。</p>
+        {!saved && info.defaultConfigured && typeof info.dailyLimit === "number" ? (
+          <p className="mt-2 text-sm text-muted-foreground">
+            {info.dailyLimit > 0 ? `AI 复核、代码分析和理解教练每天可免费使用 ${info.dailyLimit} 次，次日自动恢复。` : "服务器 AI 暂未开放，可在下方使用自己的 API Key。"}
+          </p>
+        ) : null}
+        <details className="mt-4 rounded-xl border p-4" open={saved || undefined}>
+        <summary className="cursor-pointer text-sm font-medium">高级：使用自己的 AI Key</summary>
+        <p className="mt-3 text-sm leading-6 text-muted-foreground">使用自己的 Key 不占用每日免费次数，费用由你的服务商账户承担。个人 Key 明文保存在此浏览器，按登录账号区分，不会同步到其他设备；同站脚本和浏览器扩展可能读取它。请只在信任的设备使用，使用后可删除。</p>
         <form onSubmit={save} className="mt-4 space-y-3">
           <PersonalAiProviderSelect value={provider} onChange={changeProvider} disabled={testing} />
           <label htmlFor="personal-ai-model" className="block text-sm font-medium">个人 Key 使用的模型 ID</label>
@@ -135,6 +142,7 @@ export function AiSettings() {
           </div>
           <p className="text-xs leading-5 text-muted-foreground">测试当前输入的 Key，不会自动保存；未填写时测试服务器默认配置。测试会发起一次短请求，可能产生少量费用。</p>
         </form>
+        </details>
       </> : <p className="mt-2 text-sm text-muted-foreground">正在读取 AI 配置…</p>}
       {message ? <p role="status" className="mt-3 text-sm">{message}</p> : null}
     </section>

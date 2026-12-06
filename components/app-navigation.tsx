@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 const links = [
   { href: "/dashboard", label: "今日" },
+  { href: "/review", label: "复习" },
   { href: "/algorithm", label: "算法" },
   { href: "/knowledge", label: "八股" },
   { href: "/progress", label: "进度" },

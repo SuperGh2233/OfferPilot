@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 
 import { AppNavigation } from "@/components/app-navigation";
@@ -6,7 +6,17 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "OfferPilot",
-  description: "个人秋招训练系统",
+  description: "八股主动回忆与算法复习的求职训练系统",
+  applicationName: "OfferPilot",
+  appleWebApp: { capable: true, title: "OfferPilot", statusBarStyle: "default" },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f172a" },
+  ],
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

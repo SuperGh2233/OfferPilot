@@ -4,7 +4,8 @@ const PREFIX = "offerpilot:ai-key:";
 const PROVIDER_PREFIX = "offerpilot:ai-provider:";
 const MODEL_PREFIX = "offerpilot:ai-model:";
 
-export type AiSettingsInfo = { scope: string; model: string; defaultConfigured: boolean };
+/** `dailyLimit` is the server-funded allowance per day; absent from older deployments. */
+export type AiSettingsInfo = { scope: string; model: string; defaultConfigured: boolean; dailyLimit?: number };
 
 export async function loadAiSettings(): Promise<AiSettingsInfo> {
   const response = await fetch("/api/ai/settings", { cache: "no-store" });
@@ -12,6 +13,9 @@ export async function loadAiSettings(): Promise<AiSettingsInfo> {
   const info: unknown = await response.json();
   if (!info || typeof info !== "object" || !("scope" in info) || typeof info.scope !== "string" ||
       !("model" in info) || typeof info.model !== "string" || !("defaultConfigured" in info) || typeof info.defaultConfigured !== "boolean") {
+    throw new Error("AI 设置响应无效。");
+  }
+  if ("dailyLimit" in info && (typeof info.dailyLimit !== "number" || !Number.isSafeInteger(info.dailyLimit) || info.dailyLimit < 0)) {
     throw new Error("AI 设置响应无效。");
   }
   return info as AiSettingsInfo;
