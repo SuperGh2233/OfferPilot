@@ -9,7 +9,7 @@ import { getKnowledgeQuestion } from "@/lib/knowledge/catalog";
 import { matchKnowledgeKeyPoints } from "@/lib/knowledge/match";
 import { jsonError } from "@/lib/validation";
 
-import { readJsonObject, resolveAiScope } from "../_shared";
+import { readJsonObject, resolveAiScope, serverAiQuotaResponse } from "../_shared";
 
 function isPriorFollowUps(value: unknown): value is string[] | undefined {
   return value === undefined || (
@@ -57,6 +57,10 @@ export async function POST(request: Request) {
 
   const personal = personalAiEnv(request, scope.value);
   if (personal.error) return personal.error;
+  // Interview coaching degrades to the deterministic follow-up instead of blocking practice.
+  if (await serverAiQuotaResponse(scope.value, personal.env)) {
+    return Response.json({ followUp: fallbackInterviewFollowUp(input) });
+  }
   try {
     const followUp = await generateInterviewFollowUp(
       input,

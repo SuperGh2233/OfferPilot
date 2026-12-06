@@ -5,6 +5,7 @@
 | Path | Status | Read when |
 | --- | --- | --- |
 | [`docs/plans/active/PLAN-20261029-personal-ai-key.md`](plans/active/PLAN-20261029-personal-ai-key.md) | active | Implementing and validating personal AI key settings. |
+| [`docs/plans/active/PLAN-20261206-phase0-mobile-review.md`](plans/active/PLAN-20261206-phase0-mobile-review.md) | active | Implementing phase 0: server AI daily quota, mobile review cards, PWA install and simplified AI settings. |
 | `README.md` | active | Setting up the Next.js application and existing Supabase/Vercel workflow. |
 | `AGENTS.md` | active | Changing code or running the repository quality gates. |
 

@@ -8,7 +8,7 @@ import {
 import { createInterviewCoachCompletion } from "@/lib/interview/ai-coach-server";
 import { jsonError } from "@/lib/validation";
 
-import { resolveAiScope } from "../_shared";
+import { resolveAiScope, serverAiQuotaResponse } from "../_shared";
 
 export async function POST(request: Request) {
   const scope = await resolveAiScope("请先登录后使用面试总结。");
@@ -26,6 +26,9 @@ export async function POST(request: Request) {
 
   const personal = personalAiEnv(request, scope.value);
   if (personal.error) return personal.error;
+  if (await serverAiQuotaResponse(scope.value, personal.env)) {
+    return Response.json({ summary: fallbackInterviewSummary(input) });
+  }
   try {
     const summary = await generateInterviewSummary(
       input,

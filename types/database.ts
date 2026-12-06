@@ -196,6 +196,10 @@ export interface Database {
     };
     Views: Record<string, never>;
     Functions: {
+      consume_ai_quota: {
+        Args: { p_limit: number };
+        Returns: number;
+      };
       set_plan_paused: {
         Args: { p_paused: boolean };
         Returns: Profile;

@@ -4,6 +4,7 @@ import {
   AiInvalidResponseError,
   AiTimeoutError,
 } from "@/lib/ai/openai";
+import { aiDailyRequestLimit, consumeAiQuota } from "@/lib/ai/quota";
 import { isLocalDemoMode } from "@/lib/supabase/env";
 import { isRecord, jsonError } from "@/lib/validation";
 
@@ -54,4 +55,23 @@ export function aiFailureResponse(error: unknown, feature: string) {
   if (error instanceof AiInvalidResponseError) return jsonError(`${feature}返回内容无效，请重试。`, 502);
   if (error instanceof AiGatewayError) return jsonError("AI 服务暂时不可用，请稍后重试。", 502);
   return jsonError(`${feature}失败，请稍后重试。`, 500);
+}
+
+/**
+ * Enforces the per-user daily allowance for server-funded AI. Personal keys are
+ * paid by the user and never counted; an unconfigured server key is left to the
+ * normal configuration error. Returns a response to send, or null to proceed.
+ */
+export async function serverAiQuotaResponse(scope: string, personalEnv: object | undefined): Promise<Response | null> {
+  if (personalEnv || !process.env.OPENAI_API_KEY?.trim()) return null;
+  const limit = aiDailyRequestLimit();
+  if (limit === 0) return jsonError("服务器 AI 暂未开放，请在设置的高级选项中使用自己的 API Key。", 503);
+  try {
+    const quota = await consumeAiQuota(scope, limit);
+    if (quota.allowed) return null;
+    return jsonError(`今日 ${limit} 次免费 AI 已用完，明天会自动恢复；也可以在设置的高级选项中使用自己的 API Key。`, 429);
+  } catch (error) {
+    console.error("AI quota check failed", { errorType: error instanceof Error ? error.name : "unknown" });
+    return jsonError("AI 额度服务暂时不可用，请稍后重试。", 503);
+  }
 }

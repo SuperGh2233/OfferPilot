@@ -3,7 +3,7 @@ import { personalAiEnv } from "@/lib/ai/request-settings";
 import { getAlgorithmProblem } from "@/lib/algorithm/catalog";
 import { jsonError } from "@/lib/validation";
 
-import { aiFailureResponse, readJsonObject, resolveAiScope } from "../_shared";
+import { aiFailureResponse, readJsonObject, resolveAiScope, serverAiQuotaResponse } from "../_shared";
 
 export async function POST(request: Request) {
   const scope = await resolveAiScope("请先登录后再使用 AI 分析。");
@@ -22,6 +22,8 @@ export async function POST(request: Request) {
 
   const personal = personalAiEnv(request, scope.value);
   if (personal.error) return personal.error;
+  const quotaResponse = await serverAiQuotaResponse(scope.value, personal.env);
+  if (quotaResponse) return quotaResponse;
 
   try {
     const analysis = await analyzeJavaCode({

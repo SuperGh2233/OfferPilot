@@ -3,7 +3,7 @@ import { personalAiEnv } from "@/lib/ai/request-settings";
 import { getKnowledgeQuestion } from "@/lib/knowledge/catalog";
 import { jsonError } from "@/lib/validation";
 
-import { aiFailureResponse, readJsonObject, resolveAiScope } from "../_shared";
+import { aiFailureResponse, readJsonObject, resolveAiScope, serverAiQuotaResponse } from "../_shared";
 
 const ALLOWED_KEYS = new Set(["questionId", "confusionText"]);
 
@@ -27,6 +27,8 @@ export async function POST(request: Request) {
 
   const personal = personalAiEnv(request, scope.value);
   if (personal.error) return personal.error;
+  const quotaResponse = await serverAiQuotaResponse(scope.value, personal.env);
+  if (quotaResponse) return quotaResponse;
 
   try {
     const explanation = await explainKnowledge({

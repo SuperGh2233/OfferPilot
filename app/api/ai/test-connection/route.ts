@@ -2,6 +2,8 @@ import OpenAI from "openai";
 import { AiConfigurationError, getOpenAiCodeAnalysisConfig } from "@/lib/ai/openai";
 import { getAiUserScope, personalAiEnv } from "@/lib/ai/request-settings";
 
+import { serverAiQuotaResponse } from "../_shared";
+
 function result(error: string, status: number) {
   return Response.json({ error }, { status, headers: { "Cache-Control": "no-store" } });
 }
@@ -16,6 +18,8 @@ export async function POST(request: Request) {
   }
   const personal = personalAiEnv(request, scope);
   if (personal.error) return personal.error;
+  const quotaResponse = await serverAiQuotaResponse(scope, personal.env);
+  if (quotaResponse) return quotaResponse;
 
   const signal = AbortSignal.timeout(12_000);
   try {
