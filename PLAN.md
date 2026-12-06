@@ -15,6 +15,10 @@
 
 ## 2026-12-06 第 0 阶段：多用户手机复习（进行中，本地已完成首批）
 
+- 发布准备：合并 GitHub `main` 的 README 与独立作品集站点。ESLint 忽略 `website/_astro/` 下的 Astro 生成资源，`npm run typecheck` 先用 `next typegen` 生成全新检出所需的路由类型。
+- 发布准备：额度 RPC 在上限为 0 时直接返回拒绝，避免关闭额度时仍创建计数行。
+- [x] 合并后 Node 26.10.0 重新通过 lint、typecheck、54 个测试文件 / 452 项测试、seed:check、Webpack 构建（250 页）和差异检查。隔离 SQL 测试确认第 31 次请求拒绝、双用户读取隔离、匿名拒绝、用户无权直接修改计数以及零额度不写入。
+- [ ] 发布验收：验证 Supabase 并发计数与认证态训练；配置 Vercel 生产额度；生产库应用 `202612060001_ai_daily_quota.sql` 后推送 `main` 和附注 tag，并运行生产 Smoke。
 - 用户确认按商业化分析推荐执行第 0 阶段；需求、范围与验收见 `docs/plans/active/PLAN-20261206-phase0-mobile-review.md`。本地 main 提交，不推送、不部署；新增迁移未应用。
 - [x] 服务端 AI 每日额度（默认 30 次/人/天，个人 Key 不计数，迁移缺失放行、计数故障拒绝）。
 - [x] 手机优先 `/review` 卡片复习页与 `/api/knowledge/cards`。

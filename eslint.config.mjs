@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated GitHub Pages assets are built by the portfolio project.
+    "website/_astro/**",
   ]),
 ]);
 

@@ -39,6 +39,9 @@ begin
   if p_limit is null or p_limit < 0 or p_limit > 10000 then
     raise exception 'Invalid AI quota limit' using errcode = '22023';
   end if;
+  if p_limit = 0 then
+    return -1;
+  end if;
 
   insert into public.ai_daily_usage as usage (user_id, usage_date, request_count)
   values (v_user, v_day, 1)
