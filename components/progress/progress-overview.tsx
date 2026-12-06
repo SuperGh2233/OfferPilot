@@ -1,15 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
-  ALGORITHM_DEMO_CHANGED_EVENT,
   loadAlgorithmDemoData,
   type AlgorithmDemoData,
 } from "@/lib/algorithm/demo-store";
 import {
-  KNOWLEDGE_DEMO_CHANGED_EVENT,
   loadKnowledgeDemoData,
   type KnowledgeDemoData,
 } from "@/lib/knowledge/demo-store";
@@ -20,10 +18,10 @@ import {
 } from "@/lib/progress/summary";
 import {
   loadDemoProfile,
-  PROFILE_DEMO_CHANGED_EVENT,
   type DemoProfile,
 } from "@/lib/profile/demo-store";
 import { useCloudTrainingSnapshot } from "@/lib/supabase/use-cloud-training";
+import { subscribeDemoTraining } from "@/lib/demo/local-training";
 
 export type ProgressAlgorithmProblem = {
   id: string;
@@ -69,40 +67,20 @@ export function ProgressOverview({
   const [demoSnapshot, setDemoSnapshot] = useState<Snapshot | null>(null);
   const cloud = useCloudTrainingSnapshot(!demoMode);
 
-  const refresh = useCallback(() => {
-    if (!demoMode) return;
-    const now = new Date();
-    const algorithm = loadAlgorithmDemoData(window.localStorage, now);
-    const profile = loadDemoProfile(window.localStorage, algorithm.planStartDate);
-    setDemoSnapshot({
-      algorithm,
-      knowledge: loadKnowledgeDemoData(window.localStorage, now, profile.timeZone),
-      now,
-      profile,
-    });
-  }, [demoMode]);
-
   useEffect(() => {
     if (!demoMode) return;
-    const initialRefresh = window.setTimeout(refresh, 0);
-    window.addEventListener("storage", refresh);
-    window.addEventListener(ALGORITHM_DEMO_CHANGED_EVENT, refresh);
-    window.addEventListener(KNOWLEDGE_DEMO_CHANGED_EVENT, refresh);
-    window.addEventListener(PROFILE_DEMO_CHANGED_EVENT, refresh);
-    window.addEventListener("focus", refresh);
-    document.addEventListener("visibilitychange", refresh);
-    const timer = window.setInterval(refresh, 60_000);
-    return () => {
-      window.clearTimeout(initialRefresh);
-      window.clearInterval(timer);
-      window.removeEventListener("storage", refresh);
-      window.removeEventListener(ALGORITHM_DEMO_CHANGED_EVENT, refresh);
-      window.removeEventListener(KNOWLEDGE_DEMO_CHANGED_EVENT, refresh);
-      window.removeEventListener(PROFILE_DEMO_CHANGED_EVENT, refresh);
-      window.removeEventListener("focus", refresh);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, [demoMode, refresh]);
+    return subscribeDemoTraining(["algorithm", "knowledge"], () => {
+      const now = new Date();
+      const algorithm = loadAlgorithmDemoData(window.localStorage, now);
+      const profile = loadDemoProfile(window.localStorage, algorithm.planStartDate);
+      setDemoSnapshot({
+        algorithm,
+        knowledge: loadKnowledgeDemoData(window.localStorage, profile.planStartDate, profile.timeZone),
+        now,
+        profile,
+      });
+    });
+  }, [demoMode]);
 
   const cloudSnapshot = useMemo<Snapshot | null>(() => {
     if (!cloud.snapshot) return null;

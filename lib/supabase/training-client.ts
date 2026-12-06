@@ -36,7 +36,7 @@ export async function loadCloudSnapshot() {
   const now = new Date();
   const algorithm = loadAlgorithmDemoData(window.localStorage, now);
   const profile = loadDemoProfile(window.localStorage, algorithm.planStartDate);
-  const knowledge = loadKnowledgeDemoData(window.localStorage, now, profile.timeZone);
+  const knowledge = loadKnowledgeDemoData(window.localStorage, profile.planStartDate, profile.timeZone);
   return request<{ snapshot: CloudTrainingSnapshot }>(
     "/api/training/snapshot",
     {
