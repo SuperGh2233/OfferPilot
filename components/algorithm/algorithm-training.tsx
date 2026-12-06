@@ -35,10 +35,7 @@ import type {
 } from "@/lib/mastery/algorithm";
 import type { AlgorithmTrainingProblem } from "@/lib/algorithm/catalog";
 import { computeTabIndent } from "@/lib/editor/tab-indent";
-import {
-  parseAlgorithmCodeAnalysis,
-  type AlgorithmCodeAnalysis,
-} from "@/lib/ai/code-analysis";
+import { parseAlgorithmCodeAnalysis } from "@/lib/ai/code-analysis";
 import {
   cancelCloudAttempt,
   completeCloudAttempt,
@@ -49,67 +46,10 @@ import type { CloudTrainingSnapshot } from "@/lib/supabase/training";
 import { useCloudTrainingSnapshot } from "@/lib/supabase/use-cloud-training";
 import { fetchJson } from "@/lib/http/fetch-json";
 import { loadDemoAlgorithmTraining, subscribeDemoTraining } from "@/lib/demo/local-training";
+import { AlgorithmFeedbackForm, formatDuration } from "@/components/algorithm/algorithm-feedback-form";
+import { CodeAnalysisPanel, Metric } from "@/components/algorithm/code-analysis-panel";
 
 type TrainingMode = "idle" | "timing" | "feedback" | "complete";
-
-const resultOptions: readonly {
-  value: AlgorithmResult;
-  label: string;
-  description: string;
-}[] = [
-  {
-    value: "first_ac",
-    label: "一次 AC",
-    description: "独立完成并通过",
-  },
-  {
-    value: "wa_then_ac",
-    label: "先错后 AC",
-    description: "经历错误后通过",
-  },
-  {
-    value: "failed",
-    label: "未通过",
-    description: "没有完成或仍未通过",
-  },
-];
-
-const independenceOptions: readonly {
-  value: AlgorithmIndependence;
-  label: string;
-}[] = [
-  { value: "independent", label: "完全独立" },
-  { value: "small_hint", label: "看了小提示" },
-  { value: "solution_hint", label: "看过思路" },
-  { value: "full_solution", label: "看完整题解" },
-];
-
-const mistakeTagOptions: readonly {
-  value: AlgorithmMistakeTag;
-  label: string;
-}[] = [
-  { value: "no_idea", label: "没有思路" },
-  { value: "wrong_idea", label: "思路错误" },
-  { value: "boundary", label: "边界条件" },
-  { value: "pointer", label: "指针处理" },
-  { value: "state", label: "状态转移" },
-  { value: "java_syntax", label: "Java 语法" },
-  { value: "java_api", label: "Java API" },
-  { value: "data_structure", label: "数据结构" },
-  { value: "complexity", label: "复杂度判断" },
-  { value: "careless", label: "粗心失误" },
-];
-
-const solutionTypeLabels: Record<AlgorithmCodeAnalysis["solutionType"], string> = {
-  brute_force: "暴力枚举",
-  hashing: "哈希",
-  two_pointers: "双指针",
-  sliding_window: "滑动窗口",
-  binary_search: "二分查找",
-  dynamic_programming: "动态规划",
-  graph_tree: "图 / 树",
-  other: "其他",
-};
 
 const CODE_DRAFT_PREFIX = "offerpilot:algorithm-code-draft:";
 
@@ -134,11 +74,6 @@ function saveCodeDraft(attemptId: string, code: string) {
   }
 }
 
-function formatDuration(totalSeconds: number) {
-  const seconds = Math.max(0, Math.floor(totalSeconds));
-  const minutes = Math.floor(seconds / 60);
-  return `${String(minutes).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
-}
 
 function formatDate(value: string | null, timeZone: string) {
   if (!value) return "—";
@@ -798,67 +733,20 @@ export function AlgorithmTraining({
                 </div>
               </div>
             ) : mode === "feedback" && activeAttempt ? (
-              <form className="mt-7 space-y-6" onSubmit={handleSubmitFeedback}>
-                <div className="rounded-xl border bg-muted/40 p-4 text-sm">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="font-medium">本次用时</span>
-                    <span className="font-mono font-semibold tabular-nums">{formatDuration(feedbackDuration)}</span>
-                  </div>
-                  <p className="mt-1 text-xs text-muted-foreground">反馈大约 10 秒完成，提交后会立即更新 mastery 和下次复习时间。</p>
-                </div>
-
-                <div className="grid gap-5 sm:grid-cols-2">
-                  <label className="grid gap-2 text-sm font-medium" htmlFor="result">
-                    结果
-                    <select className="h-10 rounded-lg border bg-background px-3 font-normal outline-none focus-visible:ring-3 focus-visible:ring-ring/50" id="result" onChange={(event) => setResult(event.target.value as AlgorithmResult)} value={result}>
-                      {resultOptions.map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.label} · {option.description}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="grid gap-2 text-sm font-medium" htmlFor="independence">
-                    独立性
-                    <select className="h-10 rounded-lg border bg-background px-3 font-normal outline-none focus-visible:ring-3 focus-visible:ring-ring/50" id="independence" onChange={(event) => setIndependence(event.target.value as AlgorithmIndependence)} value={independence}>
-                      {independenceOptions.map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-
-                <label className="grid max-w-xs gap-2 text-sm font-medium" htmlFor="wa-count">
-                  WA 次数（3 表示 3+）
-                  <select className="h-10 rounded-lg border bg-background px-3 font-normal outline-none focus-visible:ring-3 focus-visible:ring-ring/50" id="wa-count" onChange={(event) => setWaCount(event.target.value)} value={waCount}>
-                    <option value="0">0</option>
-                    <option value="1">1</option>
-                    <option value="2">2</option>
-                    <option value="3">3+</option>
-                  </select>
-                </label>
-
-                <fieldset>
-                  <legend className="text-sm font-medium">错误标签（可选）</legend>
-                  <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                    {mistakeTagOptions.map((option) => (
-                      <label className="flex min-h-10 items-center gap-2 rounded-lg border px-3 text-sm transition-colors has-checked:border-primary has-checked:bg-muted" key={option.value}>
-                        <input checked={mistakeTags.includes(option.value)} className="size-4 accent-primary" onChange={() => toggleMistakeTag(option.value)} type="checkbox" />
-                        <span>{option.label}</span>
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-
-                {codeEditor}
-
-                <div className="flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-xs text-muted-foreground">先按确定性规则保存分数、mastery 和复习间隔；AI 复盘不会阻塞保存。</p>
-                  <Button disabled={saving} type="submit">{saving ? "保存中…" : "保存本次反馈"}</Button>
-                </div>
-              </form>
+              <AlgorithmFeedbackForm
+                codeEditor={codeEditor}
+                durationSeconds={feedbackDuration}
+                independence={independence}
+                mistakeTags={mistakeTags}
+                onIndependenceChange={setIndependence}
+                onResultChange={setResult}
+                onSubmit={handleSubmitFeedback}
+                onToggleMistakeTag={toggleMistakeTag}
+                onWaCountChange={setWaCount}
+                result={result}
+                saving={saving}
+                waCount={waCount}
+              />
             ) : mode === "complete" && completion ? (
               <div aria-live="polite" className="mt-7 space-y-5">
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 dark:border-emerald-900 dark:bg-emerald-950/30">
@@ -886,7 +774,7 @@ export function AlgorithmTraining({
                       </Button>
                     </div>
                     {aiError ? <p aria-live="assertive" className="mt-3 text-sm text-destructive">{aiError}</p> : null}
-                    {completion.attempt.aiAnalysis ? <AnalysisPanel analysis={completion.attempt.aiAnalysis} /> : null}
+                    {completion.attempt.aiAnalysis ? <CodeAnalysisPanel analysis={completion.attempt.aiAnalysis} /> : null}
                   </div>
                 ) : null}
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -931,62 +819,5 @@ export function AlgorithmTraining({
 
       </section>
     </main>
-  );
-}
-
-function AnalysisPanel({ analysis }: { analysis: AlgorithmCodeAnalysis }) {
-  return (
-    <div className="mt-4 space-y-4 border-t pt-4 text-sm">
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Metric label="解法类型" value={solutionTypeLabels[analysis.solutionType]} />
-        <Metric label="时间复杂度" value={analysis.complexity.time} />
-        <Metric label="空间复杂度" value={analysis.complexity.space} />
-      </div>
-      <div>
-        <p className="font-medium">思路小结</p>
-        <p className="mt-1 text-muted-foreground">{analysis.summary}</p>
-      </div>
-      <AnalysisList items={analysis.goodPoints} title="做得好的地方" />
-      <AnalysisList items={analysis.mistakes} title="需要留意" />
-      <AnalysisList items={analysis.minimalChanges} title="最小修改建议" />
-      {analysis.javaBasics?.length ? (
-        <section>
-          <p className="font-medium">本题 Java 基础语法</p>
-          <p className="mt-1 text-xs text-muted-foreground">只整理这次代码实际涉及的方法，方便针对性复习。</p>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            {analysis.javaBasics.map((item) => (
-              <article className="rounded-xl border bg-muted/30 p-4" key={`${item.name}-${item.syntax}`}>
-                <code className="font-semibold text-foreground">{item.name}</code>
-                <p className="mt-2 text-muted-foreground">{item.purpose}</p>
-                <pre className="mt-3 overflow-x-auto rounded-lg bg-background p-3 text-xs"><code>{item.syntax}</code></pre>
-                <pre className="mt-2 overflow-x-auto whitespace-pre-wrap rounded-lg bg-background p-3 text-xs"><code>{item.example}</code></pre>
-                <p className="mt-3 text-xs text-amber-700 dark:text-amber-400">易错点：{item.pitfall}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-      ) : null}
-    </div>
-  );
-}
-
-function AnalysisList({ items, title }: { items: readonly string[]; title: string }) {
-  if (items.length === 0) return null;
-  return (
-    <div>
-      <p className="font-medium">{title}</p>
-      <ul className="mt-1 list-disc space-y-1 pl-5 text-muted-foreground">
-        {items.map((item, index) => <li key={`${title}-${index}`}>{item}</li>)}
-      </ul>
-    </div>
-  );
-}
-
-function Metric({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-xl border bg-muted/30 p-4">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="mt-2 break-words text-sm font-semibold">{value}</p>
-    </div>
   );
 }
