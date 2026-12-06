@@ -11,25 +11,14 @@ import type {
   SaveCloudAlgorithmAnalysisInput,
 } from "./training";
 import type { TrainingMutation } from "./training-mutation";
+import { fetchJson } from "../http/fetch-json";
 
 type MutationResponse<K extends TrainingMutation["kind"]> = {
   mutation: Extract<TrainingMutation, { kind: K }>;
 };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, init);
-  const value: unknown = await response.json();
-  if (!response.ok) {
-    const message =
-      value !== null &&
-      typeof value === "object" &&
-      "error" in value &&
-      typeof value.error === "string"
-        ? value.error
-        : "云端训练服务暂时不可用。";
-    throw new Error(message);
-  }
-  return value as T;
+  return await fetchJson(path, init, "云端训练服务暂时不可用。") as T;
 }
 
 export async function loadCloudSnapshot() {

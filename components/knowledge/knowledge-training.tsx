@@ -56,6 +56,7 @@ import {
 } from "@/lib/supabase/training-client";
 import type { CloudTrainingSnapshot } from "@/lib/supabase/training";
 import { useCloudTrainingSnapshot } from "@/lib/supabase/use-cloud-training";
+import { fetchJson } from "@/lib/http/fetch-json";
 
 export type KnowledgeTrainingQuestion = {
   id: string;
@@ -293,18 +294,11 @@ export function KnowledgeTraining({
    */
   async function requestAiAnalysis(answerText: string): Promise<{ analysis: KnowledgeRecallAnalysis | null; error: string | null }> {
     try {
-      const response = await fetch("/api/ai/analyze-recall", {
+      const payload = await fetchJson("/api/ai/analyze-recall", {
         method: "POST",
         headers: await aiRequestHeaders(),
         body: JSON.stringify({ questionId: question.id, answerText }),
-      });
-      const payload: unknown = await response.json();
-      if (!response.ok) {
-        const message = payload && typeof payload === "object" && "error" in payload && typeof payload.error === "string"
-          ? payload.error
-          : "AI 复核失败，请稍后重试。";
-        return { analysis: null, error: message };
-      }
+      }, "AI 复核失败，请稍后重试。");
       const value = payload && typeof payload === "object" && "analysis" in payload ? payload.analysis : null;
       return { analysis: parseKnowledgeRecallAnalysis(value, question.keyPoints.length), error: null };
     } catch (analysisError) {

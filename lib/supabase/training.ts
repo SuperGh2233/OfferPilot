@@ -441,9 +441,9 @@ export async function loadCloudTrainingSnapshot(
   const [
     problemsResult,
     algorithmAttempts,
-    algorithmStatesResult,
+    algorithmStates,
     knowledgeAttempts,
-    knowledgeStatesResult,
+    knowledgeStates,
     taskRows,
   ] = await Promise.all([
     client.from("algorithm_problems").select("*"),
@@ -455,7 +455,8 @@ export async function loadCloudTrainingSnapshot(
         .order("created_at")
         .order("id")
         .range(from, to)),
-    client.from("user_algorithm_state").select("*").eq("user_id", userId),
+    loadAllPages<UserAlgorithmState>("Load algorithm state failed", (from, to) =>
+      client.from("user_algorithm_state").select("*").eq("user_id", userId).order("problem_id").range(from, to)),
     loadAllPages<KnowledgeAttempt>("Load knowledge attempts failed", (from, to) =>
       client
         .from("knowledge_attempts")
@@ -464,7 +465,8 @@ export async function loadCloudTrainingSnapshot(
         .order("created_at")
         .order("id")
         .range(from, to)),
-    client.from("user_knowledge_state").select("*").eq("user_id", userId),
+    loadAllPages<UserKnowledgeState>("Load knowledge state failed", (from, to) =>
+      client.from("user_knowledge_state").select("*").eq("user_id", userId).order("question_id").range(from, to)),
     loadAllPages<DailyTask>("Load daily tasks failed", (from, to) =>
       client
         .from("daily_tasks")
@@ -476,8 +478,6 @@ export async function loadCloudTrainingSnapshot(
         .range(from, to)),
   ]);
   fail("Load algorithm catalog failed", problemsResult.error);
-  fail("Load algorithm state failed", algorithmStatesResult.error);
-  fail("Load knowledge state failed", knowledgeStatesResult.error);
 
   const problemRows = required(problemsResult.data, "algorithm catalog");
   const localByDatabaseId = new Map(
@@ -501,7 +501,7 @@ export async function loadCloudTrainingSnapshot(
     if (attempt.finishedAt === null) algorithm.activeAttempts[problemId] = attempt;
     else algorithm.attempts.push(attempt);
   }
-  for (const row of required(algorithmStatesResult.data, "algorithm states")) {
+  for (const row of algorithmStates) {
     const problemId = localByDatabaseId.get(row.problem_id);
     if (problemId) algorithm.states[problemId] = algorithmStateFromRow(row, problemId);
   }
@@ -509,7 +509,7 @@ export async function loadCloudTrainingSnapshot(
 
   const knowledge = createKnowledgeDemoData(profile.planStartDate, profile.timeZone);
   knowledge.attempts = knowledgeAttempts.map(knowledgeAttemptFromRow);
-  for (const row of required(knowledgeStatesResult.data, "knowledge states")) {
+  for (const row of knowledgeStates) {
     knowledge.states[row.question_id] = knowledgeStateFromRow(row);
   }
   knowledge.dailyTasks = knowledgeTasks(taskRows);
@@ -940,6 +940,9 @@ export async function recordCloudKnowledgeAttempt(
     questionId: input.questionId,
     attemptedAt: input.attemptedAt,
   };
+  if (input.mode === "recall" && !previousState) {
+    throw new RangeError("Recall requires a learned question");
+  }
   const result = input.mode === "learn"
     ? recordKnowledgeLearn({
         ...identity,
@@ -953,7 +956,7 @@ export async function recordCloudKnowledgeAttempt(
         keywordAliases: question.keywordAliases,
         keyPointWeights: question.keyPointWeights,
         aiAnalysis: input.aiAnalysis ?? null,
-        previousState: required(previousState, "previous knowledge state"),
+        previousState: previousState!,
       });
   const rpc = await client.rpc("record_knowledge_training_attempt", {
     p_answer_text: result.attempt.answerText,
@@ -1026,6 +1029,8 @@ export async function updateCloudProfile(
   if (counts.some((value) => !Number.isSafeInteger(value) || value < 0 || value > 100)) {
     throw new RangeError("Profile task counts must be integers between 0 and 100");
   }
+  // Settings may be saved before any snapshot load created the default row.
+  await loadProfile(client, userId, new Date());
 
   const result = await client.from("profiles").update({
     display_name: profile.displayName.trim() || null,

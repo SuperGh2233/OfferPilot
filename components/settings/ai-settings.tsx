@@ -101,7 +101,7 @@ export function AiSettings() {
         return;
       }
       const response = await fetch("/api/ai/test-connection", { method: "POST", headers, body: "{}" });
-      const data: unknown = await response.json();
+      const data: unknown = await response.json().catch(() => null);
       if (!response.ok) {
         const error = data && typeof data === "object" && "error" in data && typeof data.error === "string" ? data.error : "连接失败，请稍后重试。";
         setMessage(error);

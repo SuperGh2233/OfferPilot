@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { KnowledgeUnderstanding } from "@/lib/ai/knowledge-understanding";
+import { fetchJson } from "@/lib/http/fetch-json";
 
 type UnderstandingCoachProps = {
   questionId: string;
@@ -24,18 +25,11 @@ export function UnderstandingCoach({
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch("/api/ai/explain-knowledge", {
+      const payload = await fetchJson("/api/ai/explain-knowledge", {
         method: "POST",
         headers: await aiRequestHeaders(),
         body: JSON.stringify({ questionId, confusionText }),
-      });
-      const payload: unknown = await response.json();
-      if (!response.ok) {
-        const message = payload && typeof payload === "object" && "error" in payload && typeof payload.error === "string"
-          ? payload.error
-          : "理解教练暂时不可用，请先阅读原答案。";
-        throw new Error(message);
-      }
+      }, "理解教练暂时不可用，请先阅读原答案。");
       if (!payload || typeof payload !== "object" || !("explanation" in payload)) {
         throw new Error("理解教练返回内容无效，请重试。");
       }

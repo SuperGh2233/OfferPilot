@@ -53,6 +53,7 @@ import {
 } from "@/lib/supabase/training-client";
 import type { CloudTrainingSnapshot } from "@/lib/supabase/training";
 import { useCloudTrainingSnapshot } from "@/lib/supabase/use-cloud-training";
+import { fetchJson } from "@/lib/http/fetch-json";
 
 type TrainingMode = "idle" | "timing" | "feedback" | "complete";
 
@@ -525,18 +526,11 @@ export function AlgorithmTraining({
     setAiError(null);
     setAiStatus("loading");
     try {
-      const response = await fetch("/api/ai/analyze-code", {
+      const payload = await fetchJson("/api/ai/analyze-code", {
         method: "POST",
         headers: await aiRequestHeaders(),
         body: JSON.stringify({ problemId: problem.id, code: savedCode }),
-      });
-      const payload: unknown = await response.json();
-      if (!response.ok) {
-        const message = payload && typeof payload === "object" && "error" in payload && typeof payload.error === "string"
-          ? payload.error
-          : "AI 分析失败，请稍后重试。";
-        throw new Error(message);
-      }
+      }, "AI 分析失败，请稍后重试。");
       const value = payload && typeof payload === "object" && "analysis" in payload
         ? payload.analysis
         : null;

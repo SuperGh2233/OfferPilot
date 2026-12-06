@@ -13,6 +13,7 @@ import {
   importCloudAlgorithms,
   loadCloudTrainingSnapshot,
   profileFromRow,
+  recordCloudKnowledgeAttempt,
   saveCloudAlgorithmAnalysis,
   updateCloudProfile,
 } from "../lib/supabase/training";
@@ -236,9 +237,22 @@ describe("Supabase training adapter", () => {
     ).rejects.toThrow(/Profile fields are invalid/);
   });
 
+  it("rejects a recall before the question was learned as a client error", async () => {
+    const empty = { eq: () => empty, maybeSingle: async () => ({ data: null, error: null }) };
+    const client = { from: () => ({ select: () => empty }), rpc: async () => ({ data: null, error: null }) };
+    await expect(recordCloudKnowledgeAttempt(client as never, "user-1", {
+      attemptId: "00000000-0000-4000-8000-000000000001",
+      mode: "recall",
+      questionId: knowledgeQuestions[0].id,
+      attemptedAt: "2026-09-09T08:00:00.000Z",
+      answerText: "answer",
+    })).rejects.toBeInstanceOf(RangeError);
+  });
+
   it("maps a Supabase P0002 mutation error to a retryable conflict", async () => {
     const client = {
       from: () => ({
+        select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: profile, error: null }) }) }),
         update: () => ({
           eq: () => ({
             select: () => ({
