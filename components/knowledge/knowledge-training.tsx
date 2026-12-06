@@ -30,10 +30,8 @@ import type {
   KnowledgePointWeights,
 } from "@/lib/knowledge/match";
 import {
-  ensureTodayKnowledgeTasks,
   KNOWLEDGE_DEMO_CHANGED_EVENT,
   learnDemoKnowledgeQuestion,
-  loadKnowledgeDemoData,
   recallDemoKnowledgeQuestion,
   saveKnowledgeDemoData,
   type KnowledgeDemoData,
@@ -45,10 +43,6 @@ import {
   nextTrainingTaskLabel,
   selectNextTrainingTask,
 } from "@/lib/progress/next-task";
-import {
-  loadDemoProfile,
-  PROFILE_DEMO_CHANGED_EVENT,
-} from "@/lib/profile/demo-store";
 import { isPlanPaused, type PlanPausePeriod } from "@/lib/profile/pause";
 import { getTrainingStatusPresentation } from "@/lib/ui/training-status";
 import {
@@ -57,6 +51,7 @@ import {
 import type { CloudTrainingSnapshot } from "@/lib/supabase/training";
 import { useCloudTrainingSnapshot } from "@/lib/supabase/use-cloud-training";
 import { fetchJson } from "@/lib/http/fetch-json";
+import { loadDemoKnowledgeTraining, subscribeDemoTraining } from "@/lib/demo/local-training";
 
 export type KnowledgeTrainingQuestion = {
   id: string;
@@ -146,40 +141,16 @@ export function KnowledgeTraining({
 
   useEffect(() => {
     if (!demoMode) return;
-    const load = () => {
+    return subscribeDemoTraining(["knowledge"], () => {
       try {
-        const loaded = loadKnowledgeDemoData(window.localStorage);
-        const profile = loadDemoProfile(window.localStorage, loaded.planStartDate);
-        const ensured = ensureTodayKnowledgeTasks(loaded, plannerQuestions, new Date(), {
-          newCount: profile.dailyNewKnowledgeCount,
-          reviewCount: profile.dailyReviewKnowledgeCount,
-          timeZone: profile.timeZone,
-          pausePeriods: profile.pausePeriods ?? [],
-        });
-        if (ensured.data !== loaded) saveKnowledgeDemoData(window.localStorage, ensured.data);
-        setData(ensured.data);
-        setTimeZone(profile.timeZone);
-        setPausePeriods(profile.pausePeriods ?? []);
+        const loaded = loadDemoKnowledgeTraining(window.localStorage, plannerQuestions);
+        setData(loaded.data);
+        setTimeZone(loaded.profile.timeZone);
+        setPausePeriods(loaded.profile.pausePeriods ?? []);
       } catch (loadError) {
         setError(loadError instanceof Error ? loadError.message : "读取本地训练数据失败。");
       }
-    };
-    const initialLoad = window.setTimeout(load, 0);
-    window.addEventListener("storage", load);
-    window.addEventListener(KNOWLEDGE_DEMO_CHANGED_EVENT, load);
-    window.addEventListener(PROFILE_DEMO_CHANGED_EVENT, load);
-    window.addEventListener("focus", load);
-    document.addEventListener("visibilitychange", load);
-    const timer = window.setInterval(load, 60_000);
-    return () => {
-      window.clearTimeout(initialLoad);
-      window.clearInterval(timer);
-      window.removeEventListener("storage", load);
-      window.removeEventListener(KNOWLEDGE_DEMO_CHANGED_EVENT, load);
-      window.removeEventListener(PROFILE_DEMO_CHANGED_EVENT, load);
-      window.removeEventListener("focus", load);
-      document.removeEventListener("visibilitychange", load);
-    };
+    });
   }, [demoMode, plannerQuestions]);
 
   function persist(nextData: KnowledgeDemoData) {

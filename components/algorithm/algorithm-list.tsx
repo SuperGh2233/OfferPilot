@@ -1,15 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   ALGORITHM_DEMO_CHANGED_EVENT,
   ALGORITHM_DEMO_USER_ID,
   calculateAlgorithmCurrentWeek,
-  ensureTodayAlgorithmTasks,
   getAlgorithmTrainingDateKey,
-  loadAlgorithmDemoData,
   saveAlgorithmDemoData,
   type AlgorithmDemoData,
   type LocalAlgorithmTask,
@@ -23,14 +21,11 @@ import {
   toAlgorithmPlannerProblem,
   type AlgorithmCatalogProblem,
 } from "@/lib/algorithm/catalog";
-import {
-  loadDemoProfile,
-  PROFILE_DEMO_CHANGED_EVENT,
-} from "@/lib/profile/demo-store";
 import { getTrainingStatusPresentation } from "@/lib/ui/training-status";
 import { isReviewDue } from "@/lib/progress/summary";
 import { useCloudTrainingSnapshot } from "@/lib/supabase/use-cloud-training";
 import { importCloudAlgorithms } from "@/lib/supabase/training-client";
+import { loadDemoAlgorithmTraining, subscribeDemoTraining } from "@/lib/demo/local-training";
 
 type AlgorithmFilter =
   | "all"
@@ -164,58 +159,22 @@ export default function AlgorithmList({
   } | null>(null);
   const cloud = useCloudTrainingSnapshot(!demoMode);
 
-  const refreshDemoSnapshot = useCallback(() => {
-    if (!demoMode) return;
-
-    const now = new Date();
-    const loaded = loadAlgorithmDemoData(getStorage(), now);
-    const profile = loadDemoProfile(getStorage(), loaded.planStartDate);
-    const ensured = ensureTodayAlgorithmTasks(
-      loaded,
-      problems.map(toAlgorithmPlannerProblem),
-      now,
-      {
-        newCount: profile.dailyNewAlgorithmCount,
-        reviewCount: profile.dailyReviewAlgorithmCount,
-        timeZone: profile.timeZone,
-        pausePeriods: profile.pausePeriods ?? [],
-      },
-    );
-    if (ensured.data !== loaded) {
-      saveAlgorithmDemoData(getStorage(), ensured.data);
-    }
-    setDemoSnapshot({
-      data: ensured.data,
-      tasks: ensured.tasks,
-      currentWeek: ensured.currentWeek,
-      date: ensured.date,
-      now: now.getTime(),
-      timeZone: profile.timeZone,
-    });
-  }, [demoMode, problems]);
-
   useEffect(() => {
     if (!demoMode) return;
-
-    const initialRefresh = window.setTimeout(refreshDemoSnapshot, 0);
-    const onStorageChange = () => refreshDemoSnapshot();
-    window.addEventListener("storage", onStorageChange);
-    window.addEventListener(ALGORITHM_DEMO_CHANGED_EVENT, onStorageChange);
-    window.addEventListener(PROFILE_DEMO_CHANGED_EVENT, onStorageChange);
-    window.addEventListener("focus", onStorageChange);
-    document.addEventListener("visibilitychange", onStorageChange);
-    const timer = window.setInterval(refreshDemoSnapshot, 60_000);
-
-    return () => {
-      window.removeEventListener("storage", onStorageChange);
-      window.removeEventListener(ALGORITHM_DEMO_CHANGED_EVENT, onStorageChange);
-      window.removeEventListener(PROFILE_DEMO_CHANGED_EVENT, onStorageChange);
-      window.removeEventListener("focus", onStorageChange);
-      document.removeEventListener("visibilitychange", onStorageChange);
-      window.clearTimeout(initialRefresh);
-      window.clearInterval(timer);
-    };
-  }, [demoMode, refreshDemoSnapshot]);
+    const plannerProblems = problems.map(toAlgorithmPlannerProblem);
+    return subscribeDemoTraining(["algorithm"], () => {
+      const now = new Date();
+      const { profile, ...ensured } = loadDemoAlgorithmTraining(getStorage(), plannerProblems, now);
+      setDemoSnapshot({
+        data: ensured.data,
+        tasks: ensured.tasks,
+        currentWeek: ensured.currentWeek,
+        date: ensured.date,
+        now: now.getTime(),
+        timeZone: profile.timeZone,
+      });
+    });
+  }, [demoMode, problems]);
 
   const cloudSnapshot = useMemo<DemoSnapshot | null>(() => {
     if (!cloud.snapshot) return null;

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { KnowledgeCatalogBrowser } from "./knowledge-catalog-browser";
 
 import {
@@ -12,22 +12,15 @@ import {
 } from "@/lib/algorithm/demo-store";
 import type { KnowledgeCatalogTopic } from "@/lib/knowledge/catalog";
 import {
-  ensureTodayKnowledgeTasks,
-  KNOWLEDGE_DEMO_CHANGED_EVENT,
-  loadKnowledgeDemoData,
-  saveKnowledgeDemoData,
   type KnowledgeDemoData,
   type LocalKnowledgeTask,
 } from "@/lib/knowledge/demo-store";
 import { calculateKnowledgeTopicMastery } from "@/lib/mastery/knowledge";
 import type { KnowledgePlannerQuestion } from "@/lib/planner/knowledge";
 import { isReviewDue } from "@/lib/progress/summary";
-import {
-  loadDemoProfile,
-  PROFILE_DEMO_CHANGED_EVENT,
-} from "@/lib/profile/demo-store";
 import { useCloudTrainingSnapshot } from "@/lib/supabase/use-cloud-training";
 import { isPlanPaused } from "@/lib/profile/pause";
+import { loadDemoKnowledgeTraining, subscribeDemoTraining } from "@/lib/demo/local-training";
 
 export type KnowledgeOverviewQuestion = {
   id: string;
@@ -104,48 +97,22 @@ export function KnowledgeOverview({
   const [demoSnapshot, setDemoSnapshot] = useState<Snapshot | null>(null);
   const cloud = useCloudTrainingSnapshot(!demoMode);
 
-  const refresh = useCallback(() => {
-    if (!demoMode) return;
-    const now = new Date();
-    const loaded = loadKnowledgeDemoData(window.localStorage, now);
-    const profile = loadDemoProfile(window.localStorage, loaded.planStartDate);
-    const ensured = ensureTodayKnowledgeTasks(loaded, plannerQuestions, now, {
-      newCount: profile.dailyNewKnowledgeCount,
-      reviewCount: profile.dailyReviewKnowledgeCount,
-      timeZone: profile.timeZone,
-      pausePeriods: profile.pausePeriods ?? [],
-    });
-    if (ensured.data !== loaded) saveKnowledgeDemoData(window.localStorage, ensured.data);
-    setDemoSnapshot({
-      data: ensured.data,
-      tasks: ensured.tasks,
-      currentWeek: ensured.currentWeek,
-      date: ensured.date,
-      now: now.getTime(),
-      timeZone: profile.timeZone,
-      pauseStartedAt: isPlanPaused(profile.pausePeriods) ? Date.parse(getTrainingDayStart(profile.pausePeriods.at(-1)!.start, profile.timeZone)) : null,
-    });
-  }, [demoMode, plannerQuestions]);
-
   useEffect(() => {
     if (!demoMode) return;
-    const initialRefresh = window.setTimeout(refresh, 0);
-    window.addEventListener("storage", refresh);
-    window.addEventListener(KNOWLEDGE_DEMO_CHANGED_EVENT, refresh);
-    window.addEventListener(PROFILE_DEMO_CHANGED_EVENT, refresh);
-    window.addEventListener("focus", refresh);
-    document.addEventListener("visibilitychange", refresh);
-    const timer = window.setInterval(refresh, 60_000);
-    return () => {
-      window.clearTimeout(initialRefresh);
-      window.clearInterval(timer);
-      window.removeEventListener("storage", refresh);
-      window.removeEventListener(KNOWLEDGE_DEMO_CHANGED_EVENT, refresh);
-      window.removeEventListener(PROFILE_DEMO_CHANGED_EVENT, refresh);
-      window.removeEventListener("focus", refresh);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, [demoMode, refresh]);
+    return subscribeDemoTraining(["knowledge"], () => {
+      const now = new Date();
+      const { profile, ...ensured } = loadDemoKnowledgeTraining(window.localStorage, plannerQuestions, now);
+      setDemoSnapshot({
+        data: ensured.data,
+        tasks: ensured.tasks,
+        currentWeek: ensured.currentWeek,
+        date: ensured.date,
+        now: now.getTime(),
+        timeZone: profile.timeZone,
+        pauseStartedAt: isPlanPaused(profile.pausePeriods) ? Date.parse(getTrainingDayStart(profile.pausePeriods.at(-1)!.start, profile.timeZone)) : null,
+      });
+    });
+  }, [demoMode, plannerQuestions]);
 
   const cloudSnapshot = useMemo<Snapshot | null>(() => {
     if (!cloud.snapshot) return null;

@@ -1,23 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
-  ALGORITHM_DEMO_CHANGED_EVENT,
-  ensureTodayAlgorithmTasks,
   getAlgorithmTrainingDateKey,
   getTrainingDayStart,
-  loadAlgorithmDemoData,
-  saveAlgorithmDemoData,
   type AlgorithmDemoData,
   type LocalAlgorithmTask,
 } from "@/lib/algorithm/demo-store";
 import {
-  ensureTodayKnowledgeTasks,
-  KNOWLEDGE_DEMO_CHANGED_EVENT,
-  loadKnowledgeDemoData,
-  saveKnowledgeDemoData,
   type KnowledgeDemoData,
   type LocalKnowledgeTask,
 } from "@/lib/knowledge/demo-store";
@@ -39,8 +31,6 @@ import {
 } from "@/lib/planner/algorithm";
 import type { KnowledgePlannerQuestion } from "@/lib/planner/knowledge";
 import {
-  loadDemoProfile,
-  PROFILE_DEMO_CHANGED_EVENT,
   type DemoProfile,
 } from "@/lib/profile/demo-store";
 import { isPlanPaused } from "@/lib/profile/pause";
@@ -52,6 +42,7 @@ import {
   flattenDailyTasks,
 } from "@/lib/progress/summary";
 import { useCloudTrainingSnapshot } from "@/lib/supabase/use-cloud-training";
+import { loadDemoAlgorithmTraining, loadDemoKnowledgeTraining, subscribeDemoTraining } from "@/lib/demo/local-training";
 
 type DashboardKnowledgeQuestion = KnowledgePlannerQuestion & {
   topicId: string;
@@ -113,63 +104,22 @@ export function DashboardOverview({
   const [demoSnapshot, setDemoSnapshot] = useState<Snapshot | null>(null);
   const cloud = useCloudTrainingSnapshot(!demoMode);
 
-  const refresh = useCallback(() => {
-    if (!demoMode) return;
-    const now = new Date();
-    const algorithmLoaded = loadAlgorithmDemoData(window.localStorage, now);
-    const profile = loadDemoProfile(window.localStorage, algorithmLoaded.planStartDate);
-    const algorithmEnsured = ensureTodayAlgorithmTasks(algorithmLoaded, algorithmProblems, now, {
-      newCount: profile.dailyNewAlgorithmCount,
-      reviewCount: profile.dailyReviewAlgorithmCount,
-      timeZone: profile.timeZone,
-      pausePeriods: profile.pausePeriods ?? [],
-    });
-    if (algorithmEnsured.data !== algorithmLoaded) {
-      saveAlgorithmDemoData(window.localStorage, algorithmEnsured.data);
-    }
-
-    const knowledgeLoaded = loadKnowledgeDemoData(window.localStorage, now, profile.timeZone);
-    const knowledgeEnsured = ensureTodayKnowledgeTasks(knowledgeLoaded, knowledgeQuestions, now, {
-      newCount: profile.dailyNewKnowledgeCount,
-      reviewCount: profile.dailyReviewKnowledgeCount,
-      timeZone: profile.timeZone,
-      pausePeriods: profile.pausePeriods ?? [],
-    });
-    if (knowledgeEnsured.data !== knowledgeLoaded) {
-      saveKnowledgeDemoData(window.localStorage, knowledgeEnsured.data);
-    }
-
-    setDemoSnapshot({
-      algorithmData: algorithmEnsured.data,
-      algorithmTasks: algorithmEnsured.tasks,
-      knowledgeData: knowledgeEnsured.data,
-      knowledgeTasks: knowledgeEnsured.tasks,
-      now,
-      profile,
-    });
-  }, [algorithmProblems, demoMode, knowledgeQuestions]);
-
   useEffect(() => {
     if (!demoMode) return;
-    const initialRefresh = window.setTimeout(refresh, 0);
-    window.addEventListener("storage", refresh);
-    window.addEventListener(ALGORITHM_DEMO_CHANGED_EVENT, refresh);
-    window.addEventListener(KNOWLEDGE_DEMO_CHANGED_EVENT, refresh);
-    window.addEventListener(PROFILE_DEMO_CHANGED_EVENT, refresh);
-    window.addEventListener("focus", refresh);
-    document.addEventListener("visibilitychange", refresh);
-    const timer = window.setInterval(refresh, 60_000);
-    return () => {
-      window.clearTimeout(initialRefresh);
-      window.clearInterval(timer);
-      window.removeEventListener("storage", refresh);
-      window.removeEventListener(ALGORITHM_DEMO_CHANGED_EVENT, refresh);
-      window.removeEventListener(KNOWLEDGE_DEMO_CHANGED_EVENT, refresh);
-      window.removeEventListener(PROFILE_DEMO_CHANGED_EVENT, refresh);
-      window.removeEventListener("focus", refresh);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, [demoMode, refresh]);
+    return subscribeDemoTraining(["algorithm", "knowledge"], () => {
+      const now = new Date();
+      const algorithm = loadDemoAlgorithmTraining(window.localStorage, algorithmProblems, now);
+      const knowledge = loadDemoKnowledgeTraining(window.localStorage, knowledgeQuestions, now);
+      setDemoSnapshot({
+        algorithmData: algorithm.data,
+        algorithmTasks: algorithm.tasks,
+        knowledgeData: knowledge.data,
+        knowledgeTasks: knowledge.tasks,
+        now,
+        profile: algorithm.profile,
+      });
+    });
+  }, [algorithmProblems, demoMode, knowledgeQuestions]);
 
   const cloudSnapshot = useMemo<Snapshot | null>(() => {
     if (!cloud.snapshot) return null;

@@ -12,18 +12,12 @@ import {
   attachDemoAlgorithmAnalysis,
   cancelDemoAlgorithmAttempt,
   completeDemoAlgorithmAttempt,
-  ensureTodayAlgorithmTasks,
   getAlgorithmTrainingDateKey,
   getTrainingDayStart,
-  loadAlgorithmDemoData,
   saveAlgorithmDemoData,
   startDemoAlgorithmAttempt,
   type AlgorithmDemoData,
 } from "@/lib/algorithm/demo-store";
-import {
-  loadDemoProfile,
-  PROFILE_DEMO_CHANGED_EVENT,
-} from "@/lib/profile/demo-store";
 import type {
   AlgorithmStatePayload,
   CompleteAlgorithmAttemptResult,
@@ -54,6 +48,7 @@ import {
 import type { CloudTrainingSnapshot } from "@/lib/supabase/training";
 import { useCloudTrainingSnapshot } from "@/lib/supabase/use-cloud-training";
 import { fetchJson } from "@/lib/http/fetch-json";
+import { loadDemoAlgorithmTraining, subscribeDemoTraining } from "@/lib/demo/local-training";
 
 type TrainingMode = "idle" | "timing" | "feedback" | "complete";
 
@@ -302,80 +297,20 @@ export function AlgorithmTraining({
 
   useEffect(() => {
     if (!demoMode) return;
-
-    try {
-      const loaded = loadAlgorithmDemoData(window.localStorage);
-      const profile = loadDemoProfile(window.localStorage, loaded.planStartDate);
-      const ensured = ensureTodayAlgorithmTasks(
-        loaded,
-        plannerProblems,
-        new Date(),
-        {
-          newCount: profile.dailyNewAlgorithmCount,
-          reviewCount: profile.dailyReviewAlgorithmCount,
-          timeZone: profile.timeZone,
-          pausePeriods: profile.pausePeriods ?? [],
-        },
-      );
-      if (ensured.data !== loaded && !saveAlgorithmDemoData(window.localStorage, ensured.data)) {
-        window.setTimeout(
-          () => setError("无法保存本地训练数据，请检查浏览器存储空间。"),
-          0,
-        );
-      }
-      setData(ensured.data);
-      setTimeZone(profile.timeZone);
-      setPausePeriods(profile.pausePeriods ?? []);
-      setMode(ensured.data.activeAttempts[problem.id] ? "timing" : "idle");
-    } catch (loadError) {
-      window.setTimeout(() => setError(errorMessage(loadError)), 0);
-    }
-  }, [demoMode, plannerProblems, problem.id]);
-
-  useEffect(() => {
-    if (!demoMode) return;
-
-    const refresh = () => {
+    return subscribeDemoTraining(["algorithm"], () => {
       try {
-        const loaded = loadAlgorithmDemoData(window.localStorage);
-        const profile = loadDemoProfile(window.localStorage, loaded.planStartDate);
-        const ensured = ensureTodayAlgorithmTasks(
-          loaded,
-          plannerProblems,
-          new Date(),
-          {
-            newCount: profile.dailyNewAlgorithmCount,
-            reviewCount: profile.dailyReviewAlgorithmCount,
-            timeZone: profile.timeZone,
-            pausePeriods: profile.pausePeriods ?? [],
-          },
-        );
-        if (ensured.data !== loaded) saveAlgorithmDemoData(window.localStorage, ensured.data);
-        setData(ensured.data);
-        setTimeZone(profile.timeZone);
-        setPausePeriods(profile.pausePeriods ?? []);
-        setMode((current) => ensured.data.activeAttempts[problem.id]
+        const loaded = loadDemoAlgorithmTraining(window.localStorage, plannerProblems);
+        if (!loaded.saved) setError("无法保存本地训练数据，请检查浏览器存储空间。");
+        setData(loaded.data);
+        setTimeZone(loaded.profile.timeZone);
+        setPausePeriods(loaded.profile.pausePeriods ?? []);
+        setMode((current) => loaded.data.activeAttempts[problem.id]
           ? "timing"
           : current === "timing" ? "idle" : current);
       } catch (loadError) {
         setError(errorMessage(loadError));
       }
-    };
-
-    window.addEventListener("storage", refresh);
-    window.addEventListener(ALGORITHM_DEMO_CHANGED_EVENT, refresh);
-    window.addEventListener(PROFILE_DEMO_CHANGED_EVENT, refresh);
-    window.addEventListener("focus", refresh);
-    document.addEventListener("visibilitychange", refresh);
-    const timer = window.setInterval(refresh, 60_000);
-    return () => {
-      window.clearInterval(timer);
-      window.removeEventListener("storage", refresh);
-      window.removeEventListener(ALGORITHM_DEMO_CHANGED_EVENT, refresh);
-      window.removeEventListener(PROFILE_DEMO_CHANGED_EVENT, refresh);
-      window.removeEventListener("focus", refresh);
-      document.removeEventListener("visibilitychange", refresh);
-    };
+    });
   }, [demoMode, plannerProblems, problem.id]);
 
   useEffect(() => {
@@ -595,6 +530,7 @@ export function AlgorithmTraining({
         });
         cloud.applyMutation(completed.mutation);
         setCompletion(completed.mutation.completion);
+        setClock(Date.now());
         setMode("complete");
         setFeedbackEndedAt(null);
         clearCodeDraft(activeAttempt.id);
@@ -615,6 +551,7 @@ export function AlgorithmTraining({
       });
       if (persist(completed.data)) {
         setCompletion(completed);
+        setClock(Date.now());
         setMode("complete");
         setFeedbackEndedAt(null);
         clearCodeDraft(activeAttempt.id);
@@ -645,8 +582,8 @@ export function AlgorithmTraining({
   const nextTask = completion && data ? selectNextTrainingTask({
     currentId: problem.id,
     planStartDate: data.planStartDate,
-    todayKey: getAlgorithmTrainingDateKey(new Date(), timeZone),
-    now: Date.now(),
+    todayKey: getAlgorithmTrainingDateKey(new Date(clock), timeZone),
+    now: clock,
     pauseStartedAt,
     tasks: Object.values(data.dailyTasks).flat().map((task) => ({
       id: task.problemId,
