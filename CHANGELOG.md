@@ -7,7 +7,9 @@
 - 修复 Demo 计划起始日、暂停恢复、无效快照导入及云端回忆、设置保存、网关错误提示。统一训练存储和 AI 路由的请求处理，拆分算法与八股训练面板。
 - 新增 GitHub Actions 质量门，并修复首次类型检查及 Astro 生成资源的检查范围。
 
-验证：合并后本机 Node 26.10.0 与 GitHub Actions Node 24 下 lint、typecheck、54 个测试文件 / 452 项测试、seed:check 和构建（250 页）通过。隔离 Supabase 验证额度并发、双账号数据隔离、登录态训练及重登持久化。生产数据库迁移与发布验收见 [PLAN.md](PLAN.md)。
+合并后本机 Node 26.10.0 与 GitHub Actions Node 24 下 lint、typecheck、54 个测试文件 / 452 项测试、seed:check 和构建（250 页）通过。隔离 Supabase 验证额度并发、双账号数据隔离、登录态训练及重登持久化。
+
+生产数据库已备份并应用 `202612060001_ai_daily_quota.sql`。Vercel 已配置服务器 AI 额度为每人每日 30 次。发布记录见 [PLAN.md](PLAN.md)。
 
 ## release-20261029.4
 

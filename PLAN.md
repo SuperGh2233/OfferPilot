@@ -19,7 +19,8 @@
 - 发布准备：额度 RPC 在上限为 0 时直接返回拒绝，避免关闭额度时仍创建计数行。
 - [x] 合并后 Node 26.10.0 重新通过 lint、typecheck、54 个测试文件 / 452 项测试、seed:check、Webpack 构建（250 页）和差异检查。隔离 SQL 测试确认第 31 次请求拒绝、双用户读取隔离、匿名拒绝、用户无权直接修改计数以及零额度不写入。
 - [x] [GitHub Actions 发布验收](https://github.com/SuperGh2233/OfferPilot/actions/runs/47616798530)：隔离 Supabase 应用所有迁移、Seed 与精确 ID 验证通过。40 个并发额度请求正好放行 30 个，验证双用户 RLS、拒绝直接写计数、登录态 `/review`、算法完成、Learn/Recall、重登持久化和 PWA 资源。Vercel Preview 部署成功。
-- [ ] 发布条件：确认 Vercel 生产额度配置并备份生产数据库；生产库应用 `202612060001_ai_daily_quota.sql` 后推送 `main` 和附注 tag，核对部署提交并运行生产 Smoke。真机安装和交互仍待验收。
+- [x] 已备份生产应用表、架构及迁移历史。Supabase 已应用 `202612060001_ai_daily_quota.sql`，确认迁移记录、RLS 和执行权限。Vercel Production 已设置 `AI_DAILY_REQUEST_LIMIT=30`。
+- [ ] 推送发布提交和附注 tag，核对 Vercel Production 部署的提交，运行匿名和登录态 Smoke。真机安装和交互仍待验收。
 - 用户确认按商业化分析推荐执行第 0 阶段；需求、范围与验收见 `docs/plans/active/PLAN-20261206-phase0-mobile-review.md`。本地 main 提交，不推送、不部署；新增迁移未应用。
 - [x] 服务端 AI 每日额度（默认 30 次/人/天，个人 Key 不计数，迁移缺失放行、计数故障拒绝）。
 - [x] 手机优先 `/review` 卡片复习页与 `/api/knowledge/cards`。
