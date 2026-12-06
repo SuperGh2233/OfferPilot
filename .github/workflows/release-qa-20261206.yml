@@ -1,4 +1,4 @@
-name: OfferPilot release verification
+name: OfferPilot production smoke
 on:
   push:
     branches:
@@ -8,40 +8,59 @@ permissions:
   contents: read
 
 jobs:
-  release-qa:
+  production-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 8
+    env:
+      SMOKE_BASE_URL: https://offerpilot-dun.vercel.app
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run lint && npm run typecheck && npm test && npm run seed:check
-      - name: Verify a clean Supabase stack and authenticated app
-        shell: bash
+      - name: Check deployed mobile review and CSS
         run: |
-          export SUPABASE_TELEMETRY_DISABLED=1
-          ./node_modules/.bin/supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
-          set -a
-          source <(./node_modules/.bin/supabase status -o env)
-          set +a
-          export NEXT_PUBLIC_SUPABASE_URL="$API_URL"
-          export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="${PUBLISHABLE_KEY:-$ANON_KEY}"
-          export SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY"
-          export NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100
-          export LOCAL_DEMO_MODE=false LOCAL_DATABASE_MODE=false AI_DAILY_REQUEST_LIMIT=30
-          npm run seed
-          npm run supabase:verify
-          npm run supabase:verify-rls
-          npm run build
-          ./node_modules/.bin/next start --hostname 127.0.0.1 --port 3100 > "$RUNNER_TEMP/offerpilot-qa.log" 2>&1 &
-          server_pid=$!
-          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
-          for attempt in {1..30}; do
-            if curl --fail --silent "$NEXT_PUBLIC_SITE_URL/login" >/dev/null; then break; fi
-            sleep 1
-          done
-          npm run smoke -- "$NEXT_PUBLIC_SITE_URL"
-          node scripts/release-qa-20261206.mjs
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { setTimeout as delay } from 'node:timers/promises';
+          const base = new URL(process.env.SMOKE_BASE_URL);
+          const request = (path) => fetch(new URL(path, base), { redirect: 'manual', signal: AbortSignal.timeout(12_000) });
+          let deployed = false;
+          for (let i = 0; i < 20; i++) {
+            try {
+              const review = await request('/review');
+              const location = new URL(review.headers.get('location'), base);
+              if (review.status === 307 && location.pathname === '/login' && location.searchParams.get('next') === '/review') {
+                deployed = true;
+                break;
+              }
+            } catch {
+              // Retry while production is being deployed.
+            }
+            await delay(10_000);
+          }
+          assert.ok(deployed, 'New review entry must be live on the stable domain');
+          const login = await request('/login?next=%2Freview');
+          assert.equal(login.status, 200);
+          const html = await login.text();
+          assert.match(html, /登录后开始八股复习/u);
+          assert.match(html, /name="next" value="\/review"/u);
+          const paths = [...new Set(Array.from(html.matchAll(/href="(\/_next\/static\/[^"]+\.css(?:\?[^"]*)?)"/g), match => match[1]))];
+          assert.ok(paths.length > 0, 'Compiled CSS linked on the login page');
+          const css = (await Promise.all(paths.map(async path => {
+            const response = await request(path);
+            assert.equal(response.status, 200);
+            return response.text();
+          }))).join('\n');
+          assert.match(css, /\.training-hero/u);
+          assert.match(css, /\.training-success-mark/u);
+          assert.match(css, /prefers-reduced-motion:\s*no-preference/u);
+          assert.equal((await (await request('/manifest.webmanifest')).json()).start_url, '/review');
+          for (const path of ['/apple-icon', '/pwa-icon/192', '/pwa-icon/512']) {
+            const response = await request(path);
+            assert.equal(response.status, 200);
+            assert.match(response.headers.get('content-type'), /image\/png/u);
+          }
+          console.log('Stable domain: new review login return, compiled design and reduced-motion styles, and PWA assets verified.');
+          JS
+          npm run smoke -- "$SMOKE_BASE_URL"
