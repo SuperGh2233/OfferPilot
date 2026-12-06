@@ -8,14 +8,7 @@ import { getKnowledgeQuestion } from "../../../../lib/knowledge/catalog";
 import { matchKnowledgeKeyPoints } from "../../../../lib/knowledge/match";
 import { isLocalDemoMode } from "../../../../lib/supabase/env";
 import { personalAiEnv } from "../../../../lib/ai/request-settings";
-
-function jsonError(error: string, status: number) {
-  return Response.json({ error }, { status });
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
-}
+import { jsonError, isRecord } from "../../../../lib/validation";
 
 export async function POST(request: Request) {
   let scope = "demo";

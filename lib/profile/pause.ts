@@ -1,3 +1,7 @@
+import { isDateKey } from "../validation";
+
+export { isDateKey };
+
 /** Training-day ranges are [start, end); end=null means manually paused. */
 export type PlanPausePeriod = { start: string; end: string | null };
 
@@ -17,12 +21,6 @@ export function isPlanPauseHistory(value: unknown): value is PlanPausePeriod[] {
     lastEnd = end as string | null;
   }
   return true;
-}
-
-export function isDateKey(key: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return false;
-  const date = new Date(`${key}T00:00:00.000Z`);
-  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === key;
 }
 
 export function isPlanPaused(periods: readonly PlanPausePeriod[]): boolean {

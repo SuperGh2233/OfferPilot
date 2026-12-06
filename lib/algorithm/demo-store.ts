@@ -31,6 +31,7 @@ import {
   isPlanPaused,
   type PlanPausePeriod,
 } from "../profile/pause";
+import { isRecord, parseDate } from "../validation";
 
 export const ALGORITHM_DEMO_STORAGE_KEY = "offerpilot:algorithm-demo:v1";
 export const ALGORITHM_DEMO_CHANGED_EVENT = "offerpilot:algorithm-changed";
@@ -121,10 +122,6 @@ const VALID_TASK_TYPES = ["new", "review", "weakness"] as const;
 const VALID_TASK_STATUSES = ["pending", "in_progress", "completed"] as const;
 const VALID_TASK_REASONS = ["review_due", "weakness_related"] as const;
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
-}
-
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
@@ -157,14 +154,6 @@ function isValidDateKey(value: unknown): value is string {
     date.getUTCMonth() === month - 1 &&
     date.getUTCDate() === day
   );
-}
-
-function parseDate(value: AlgorithmDateInput, name: string): Date {
-  const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
-  if (!Number.isFinite(date.getTime())) {
-    throw new RangeError(`${name} must be a valid date`);
-  }
-  return date;
 }
 
 function dateKeyToUtc(dateKey: string): number {

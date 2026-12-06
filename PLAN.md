@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-- 最后更新：2026-10-29
+- 最后更新：2026-12-06
 - 当前阶段：Phase 8 已完成；第二轮优化的本地正确性回归与训练体验优化已验证，生产迁移与真实账号验收仍待核实。
 - 并行开发任务（本 Agent）：Sprint 3 `/interview` 已接入 AI 追问和 AI 报告解读，同时保持确定性评分冻结和零训练数据写入。修复 Demo 初载 lint、Vitest `@/` 路径解析和 ESM 配置、AI 总结等待期间的确定性 fallback 标识；便携 Node 24.19 下四项质量门全部通过（45 个测试文件、411 项测试、242 个页面）。真实账号验收、Sprint 2 的 Supabase Migration 和部署仍未执行。
 - 当前任务：个人 AI Key 设置已支持固定网关选择；按用户要求增加个人 Key 的模型 ID 切换，设置只按当前浏览器账号保存，服务端校验后仅覆盖个人 Key 请求，服务器默认 Key/网关/模型保持原样。需求与验收见 `docs/plans/active/PLAN-20261029-personal-ai-key.md`。优先级 2 的 120 核心题改动继续等待迁移验收；生产发布条件不变。
@@ -12,6 +12,15 @@
 - 本地运行：本轮使用 `http://127.0.0.1:3001` 浏览器 Demo 验收；当前进程无 Supabase 配置，本地 SQLite 文件保留。
 - 云端状态：Supabase 与 Vercel 生产部署 READY；2026-09-14 生产验收覆盖匿名边界、真实登录/登出/重登、Dashboard、算法/八股训练、AI 分析及持久化（当时版本）。2026-09-18 已应用 AI 计分迁移，新增字段、迁移历史与题库精确计数均验证通过；`02722d0` 部署成功，稳定域名匿名 Smoke 全通过。新版本的认证态训练闭环仍待实际账号复测，不将旧版验收冒充新版验收。
 - 最近**已验证的质量门**：2026-10-08 本机 Node 26.10.0（满足 >=22.13.0）下 `lint`、`typecheck`、`test`、`build` 全部通过：45 个测试文件、408 项测试、242 个生成页面；`git diff --check` 通过。Dashboard 直接继续/进行中恢复、题库筛选/返回/分页/窄屏、代码展示与文本 Learn/Recall/刷新均已实际验证；没有执行云端迁移、Seed 或生产部署。
+
+## 2026-12-06 冗余代码精简（已完成，本地）
+
+- 用户要求在不影响功能的前提下精简代码，选择“先删冗余，不强求 50%”，授权直接在本地 main 提交（不推送）。
+- [x] 删除与 `data/knowledge/` 逐字节相同且无任何引用的 `八股data/` 目录（8 个文件，约 6.3 万行）；`data/knowledge/` 原始 JSON/CSV 全部保留。
+- [x] 删除未被引用的 `lib/supabase/client.ts`、仅测试使用的包装函数 `lib/planner/daily.ts`（及其 1 条测试）、5 个 Next 模板 SVG，卸载未使用的 `lucide-react` 依赖。
+- [x] 新增 `lib/validation.ts`，合并 17 个文件中重复的 isRecord/hasExactKeys/assertNonEmpty/parseDate/parseTimestamp/isDateKey/jsonError；错误信息与校验语义保持不变。业务源码净减约 150 行。
+- 验证结果：Node 26.10.0 下 lint、typecheck、48 个测试文件/426 项测试（原 427 项减去被删包装函数的 1 项）、`npm run build`（webpack）和 `git diff --check` 全部通过。无数据库迁移、无部署。
+- 下一步：如需继续，可评估 AI 路由鉴权样板合并、algorithm/knowledge demo-store 共性抽取；属于行为敏感重构，需单独确认。
 
 ## 2026-10-29 个人 AI Key 设置（进行中）
 

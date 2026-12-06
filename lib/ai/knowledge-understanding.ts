@@ -8,6 +8,7 @@ import {
   getOpenAiCodeAnalysisConfig,
   type OpenAiCodeAnalysisEnv,
 } from "./openai";
+import { isRecord, hasExactKeys } from "../validation";
 
 const DEFAULT_TIMEOUT_MS = 20_000;
 
@@ -90,16 +91,6 @@ const understandingJsonSchema = {
     },
   },
 } as const;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
-}
-
-function hasExactKeys(value: Record<string, unknown>, keys: readonly string[]) {
-  const actual = Object.keys(value).sort();
-  const expected = [...keys].sort();
-  return actual.length === expected.length && actual.every((key, index) => key === expected[index]);
-}
 
 function isStringArray(value: unknown, maxItems: number, maxLength: number, minItems = 0): value is string[] {
   return Array.isArray(value) && value.length >= minItems && value.length <= maxItems && value.every(

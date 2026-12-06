@@ -16,6 +16,7 @@ import {
 import type { AlgorithmDateInput, AlgorithmStateStatus } from "../mastery/algorithm";
 // 仅类型引用：AI 分析结果会随 Attempt 落库，但领域层不依赖 AI 运行时。
 import type { KnowledgeRecallAnalysis } from "../ai/knowledge-recall-analysis";
+import { assertNonEmpty, parseDate } from "../validation";
 
 export type KnowledgeAttemptPayload = {
   id: string;
@@ -60,18 +61,6 @@ type KnowledgeAttemptIdentity = {
   questionId: string;
   attemptedAt: AlgorithmDateInput;
 };
-
-function assertNonEmpty(value: string, name: string) {
-  if (typeof value !== "string" || value.trim().length === 0) {
-    throw new RangeError(`${name} must be a non-empty string`);
-  }
-}
-
-function parseDate(value: AlgorithmDateInput, name: string) {
-  const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
-  if (!Number.isFinite(date.getTime())) throw new RangeError(`${name} must be a valid date`);
-  return date;
-}
 
 function validateIdentity(input: KnowledgeAttemptIdentity) {
   assertNonEmpty(input.id, "id");

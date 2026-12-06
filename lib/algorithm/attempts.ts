@@ -11,6 +11,7 @@ import {
   type AlgorithmStateStatus,
 } from "../mastery/algorithm";
 import type { AlgorithmCodeAnalysis } from "../ai/code-analysis";
+import { assertNonEmpty } from "../validation";
 
 const DAY_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
 
@@ -84,12 +85,6 @@ export type CompleteAlgorithmAttemptResult = {
   attempt: AlgorithmAttemptPayload;
   state: AlgorithmStatePayload;
 };
-
-function assertNonEmpty(value: string, name: string) {
-  if (typeof value !== "string" || value.trim().length === 0) {
-    throw new RangeError(`${name} must be a non-empty string`);
-  }
-}
 
 function parseDate(value: AlgorithmDateInput, name: string) {
   const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);

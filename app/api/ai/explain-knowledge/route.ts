@@ -8,10 +8,7 @@ import {
 import { getKnowledgeQuestion } from "../../../../lib/knowledge/catalog";
 import { isLocalDemoMode } from "../../../../lib/supabase/env";
 import { personalAiEnv } from "../../../../lib/ai/request-settings";
-
-function jsonError(error: string, status: number) {
-  return Response.json({ error }, { status });
-}
+import { jsonError } from "../../../../lib/validation";
 
 export async function POST(request: Request) {
   let scope = "demo";
