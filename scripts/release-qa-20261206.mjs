@@ -140,7 +140,7 @@ try {
   const confirmQuery = new URLSearchParams({ type: properties.verification_type, token_hash: properties.hashed_token });
   const confirm = await route(`/auth/confirm?${confirmQuery}`, { cookie: () => "offerpilot-review-after-confirm=/review" }, null, 307);
   assert.equal(location(confirm).pathname, "/review");
-  assert.ok(confirm.headers.getSetCookie().some((cookie) => cookie.startsWith("offerpilot-review-after-confirm=") && /Max-Age=0/i.test(cookie)));
+  assert.ok(confirm.headers.getSetCookie().some((cookie) => cookie.startsWith("offerpilot-review-after-confirm=;") && /Expires=Thu, 01 Jan 1970 00:00:00 GMT/i.test(cookie)));
   await route("/review", sessionFrom(confirm));
   console.log("Review entry: protected redirect, rejected password retry, app sign-in, existing login and same-browser email confirmation passed.");
   for (const path of ["/manifest.webmanifest", "/pwa-icon/192", "/pwa-icon/512", "/apple-icon"]) await route(path);
