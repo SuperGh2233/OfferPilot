@@ -1,0 +1,47 @@
+name: OfferPilot release verification
+on:
+  push:
+    branches:
+      - codex/offerpilot-20261206-2-qa
+
+permissions:
+  contents: read
+
+jobs:
+  release-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint && npm run typecheck && npm test && npm run seed:check
+      - name: Verify a clean Supabase stack and authenticated app
+        shell: bash
+        run: |
+          export SUPABASE_TELEMETRY_DISABLED=1
+          ./node_modules/.bin/supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+          set -a
+          source <(./node_modules/.bin/supabase status -o env)
+          set +a
+          export NEXT_PUBLIC_SUPABASE_URL="$API_URL"
+          export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="${PUBLISHABLE_KEY:-$ANON_KEY}"
+          export SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY"
+          export NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100
+          export LOCAL_DEMO_MODE=false LOCAL_DATABASE_MODE=false AI_DAILY_REQUEST_LIMIT=30
+          npm run seed
+          npm run supabase:verify
+          npm run supabase:verify-rls
+          npm run build
+          ./node_modules/.bin/next start --hostname 127.0.0.1 --port 3100 > "$RUNNER_TEMP/offerpilot-qa.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl --fail --silent "$NEXT_PUBLIC_SITE_URL/login" >/dev/null; then break; fi
+            sleep 1
+          done
+          npm run smoke -- "$NEXT_PUBLIC_SITE_URL"
+          node scripts/release-qa-20261206.mjs
