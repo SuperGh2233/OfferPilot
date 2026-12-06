@@ -61,6 +61,6 @@ describe("review entry through authentication", () => {
     });
     const response = await confirm(request);
     expect(response.headers.get("location")).toBe("https://offerpilot.test/review");
-    expect(response.cookies.get(REVIEW_CONFIRM_COOKIE)?.expires?.getTime()).toBe(0);
+    expect(response.cookies.get(REVIEW_CONFIRM_COOKIE)?.expires).toEqual(new Date(0));
   });
 });
