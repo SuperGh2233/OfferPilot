@@ -17,12 +17,12 @@ import {
 } from "@/lib/knowledge/demo-store";
 import {
   DEMO_TIME_ZONES,
-  loadDemoProfile,
   PROFILE_DEMO_CHANGED_EVENT,
   saveDemoProfile,
   type DemoProfile,
 } from "@/lib/profile/demo-store";
-import { changePlanPause, deferReviewDate, isPlanPaused, pauseDurationDays } from "@/lib/profile/pause";
+import { loadDemoTrainingProfile } from "@/lib/demo/local-training";
+import { changePlanPause, deferStatesAfterPause, isPlanPaused, pauseDurationDays } from "@/lib/profile/pause";
 import { saveCloudProfile, setCloudPlanPaused } from "@/lib/supabase/training-client";
 import { useCloudTrainingSnapshot } from "@/lib/supabase/use-cloud-training";
 
@@ -49,10 +49,7 @@ export function SettingsForm({ demoMode }: { demoMode: boolean }) {
 
   useEffect(() => {
     if (!demoMode) return;
-    const initialLoad = window.setTimeout(() => {
-      const algorithm = loadAlgorithmDemoData(window.localStorage);
-      setProfile(loadDemoProfile(window.localStorage, algorithm.planStartDate));
-    }, 0);
+    const initialLoad = window.setTimeout(() => setProfile(loadDemoTrainingProfile(window.localStorage)), 0);
     return () => window.clearTimeout(initialLoad);
   }, [demoMode]);
 
@@ -85,27 +82,19 @@ export function SettingsForm({ demoMode }: { demoMode: boolean }) {
         cloud.setSnapshot(result.snapshot);
         setProfile(result.profile);
       } else {
-        const stored = loadDemoProfile(window.localStorage);
+        const stored = loadDemoTrainingProfile(window.localStorage);
         const prior = stored.pausePeriods ?? [];
         paused = !isPlanPaused(prior);
         const day = getAlgorithmTrainingDateKey(new Date(), stored.timeZone);
         const updated = { ...stored, pausePeriods: changePlanPause(prior, paused, day) };
-        const algorithm = loadAlgorithmDemoData(window.localStorage, new Date(), stored.timeZone);
-        const knowledge = loadKnowledgeDemoData(window.localStorage, new Date(), stored.timeZone);
+        const algorithm = loadAlgorithmDemoData(window.localStorage, stored.planStartDate, stored.timeZone);
+        const knowledge = loadKnowledgeDemoData(window.localStorage, stored.planStartDate, stored.timeZone);
         if (!paused) {
           const last = prior.at(-1)!;
           const days = pauseDurationDays(last.start, day);
           const start = getTrainingDayStart(last.start, stored.timeZone);
-          for (const state of Object.values(algorithm.states)) {
-            if (state.lastAttemptAt && state.lastAttemptAt >= start) continue;
-            state.nextReviewAt = deferReviewDate(state.nextReviewAt, start, days);
-            if (state.status === "due" && Date.parse(state.nextReviewAt) > Date.now()) state.status = "learning";
-          }
-          for (const state of Object.values(knowledge.states)) {
-            if (state.lastAttemptAt && state.lastAttemptAt >= start) continue;
-            state.nextReviewAt = deferReviewDate(state.nextReviewAt, start, days);
-            if (state.status === "due" && Date.parse(state.nextReviewAt) > Date.now()) state.status = "learning";
-          }
+          algorithm.states = deferStatesAfterPause(algorithm.states, start, days, Date.now());
+          knowledge.states = deferStatesAfterPause(knowledge.states, start, days, Date.now());
         }
         if (!saveAlgorithmDemoData(window.localStorage, algorithm)
           || !saveKnowledgeDemoData(window.localStorage, knowledge)
@@ -137,7 +126,7 @@ export function SettingsForm({ demoMode }: { demoMode: boolean }) {
       displayName: currentProfile.displayName.trim(),
       // The pause toggle owns this field; stale settings forms must not undo it.
       pausePeriods: demoMode
-        ? loadDemoProfile(window.localStorage).pausePeriods ?? []
+        ? loadDemoTrainingProfile(window.localStorage).pausePeriods ?? []
         : cloud.snapshot?.profile.pausePeriods ?? currentProfile.pausePeriods ?? [],
     };
     if (!demoMode) {

@@ -94,3 +94,23 @@ export function deferReviewDate(nextReviewAt: string, pauseStartedAt: string, da
   if (days <= 0 || Date.parse(nextReviewAt) < Date.parse(pauseStartedAt)) return nextReviewAt;
   return new Date(Date.parse(nextReviewAt) + days * DAY_MS).toISOString();
 }
+
+type ReviewSchedule = { nextReviewAt: string; lastAttemptAt: string | null; status: string };
+
+/**
+ * Applies {@link deferReviewDate} to every item not practised since the pause began.
+ * Items whose deferred review moves into the future are no longer "due".
+ */
+export function deferStatesAfterPause<T extends ReviewSchedule>(
+  states: Readonly<Record<string, T>>,
+  pauseStartedAt: string,
+  days: number,
+  now: number,
+): Record<string, T> {
+  return Object.fromEntries(Object.entries(states).map(([id, entry]) => {
+    if (entry.lastAttemptAt && entry.lastAttemptAt >= pauseStartedAt) return [id, entry];
+    const nextReviewAt = deferReviewDate(entry.nextReviewAt, pauseStartedAt, days);
+    const status = entry.status === "due" && Date.parse(nextReviewAt) > now ? "learning" : entry.status;
+    return [id, { ...entry, nextReviewAt, status }];
+  }));
+}

@@ -36,7 +36,7 @@ import {
   saveDemoProfile,
   type DemoProfile,
 } from "./profile/demo-store";
-import { changePlanPause, deferReviewDate, isPlanPaused, pauseDurationDays } from "./profile/pause";
+import { changePlanPause, deferStatesAfterPause, isPlanPaused, pauseDurationDays } from "./profile/pause";
 import type {
   CloudTrainingSnapshot,
   CompleteCloudAlgorithmInput,
@@ -333,19 +333,10 @@ export class LocalTrainingDatabase {
       const days = pauseDurationDays(last.start, today);
       // The profile's training day starts at 03:00, including DST changes.
       const pauseStart = getTrainingDayStart(last.start, state.profile.timeZone);
-      const shiftState = <T extends { nextReviewAt: string; lastAttemptAt: string | null; status: string }>(states: Record<string, T>): Record<string, T> =>
-        Object.fromEntries(Object.entries(states).map(([id, entry]) => {
-          if (entry.lastAttemptAt && entry.lastAttemptAt >= pauseStart) return [id, entry];
-          const nextReviewAt = deferReviewDate(entry.nextReviewAt, pauseStart, days);
-          return [id, {
-            ...entry,
-            nextReviewAt,
-            status: (entry.status === "due" && Date.parse(nextReviewAt) > now.getTime()
-              ? "learning" : entry.status) as T["status"],
-          }];
-        }));
-      state.algorithm = { ...state.algorithm, states: shiftState(state.algorithm.states) };
-      state.knowledge = { ...state.knowledge, states: shiftState(state.knowledge.states) };
+      const defer = <T extends { nextReviewAt: string; lastAttemptAt: string | null; status: string }>(states: Record<string, T>) =>
+        deferStatesAfterPause(states, pauseStart, days, now.getTime());
+      state.algorithm = { ...state.algorithm, states: defer(state.algorithm.states) };
+      state.knowledge = { ...state.knowledge, states: defer(state.knowledge.states) };
     }
     state.profile = { ...state.profile, pausePeriods: periods };
     this.writeState(state);
