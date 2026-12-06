@@ -23,6 +23,20 @@ const analysis: AlgorithmCodeAnalysis = {
 };
 
 describe("local SQLite training database", () => {
+  it("rejects a malformed browser snapshot import as a client error", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "offerpilot-import-"));
+    const database = new LocalTrainingDatabase(join(directory, "offerpilot.sqlite"));
+    try {
+      for (const snapshot of [null, {}, { profile: null, algorithm: {}, knowledge: {} }]) {
+        expect(() => database.importSnapshot(snapshot as never)).toThrow(RangeError);
+      }
+      expect(database.peekSnapshot()).toBeNull();
+    } finally {
+      database.close();
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+
   it("persists pause/resume across restarts without scheduling missed days off", async () => {
     const directory = await mkdtemp(join(tmpdir(), "offerpilot-pause-"));
     const path = join(directory, "offerpilot.sqlite");

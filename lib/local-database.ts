@@ -37,6 +37,7 @@ import {
   type DemoProfile,
 } from "./profile/demo-store";
 import { changePlanPause, deferStatesAfterPause, isPlanPaused, pauseDurationDays } from "./profile/pause";
+import { isRecord } from "./validation";
 import type {
   CloudTrainingSnapshot,
   CompleteCloudAlgorithmInput,
@@ -175,6 +176,9 @@ export class LocalTrainingDatabase {
   }
 
   importSnapshot(snapshot: CloudTrainingSnapshot, now = new Date()) {
+    if (!isRecord(snapshot) || !isRecord(snapshot.profile) || !isRecord(snapshot.algorithm) || !isRecord(snapshot.knowledge)) {
+      throw new RangeError("本地数据库训练数据无效。");
+    }
     const state: LocalTrainingState = {
       profile: snapshot.profile,
       algorithm: { ...snapshot.algorithm, planStartDate: snapshot.profile.planStartDate },
