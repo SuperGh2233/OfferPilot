@@ -11,14 +11,15 @@
 - 已完成：Phase 0、Phase 1 本地版本、Phase 2、Phase 3、Phase 4、Phase 5、Phase 6、Phase 7、Phase 8
 - 本地运行：本轮使用 `http://127.0.0.1:3001` 浏览器 Demo 验收；当前进程无 Supabase 配置，本地 SQLite 文件保留。
 - 云端状态：Supabase 与 Vercel 生产部署 READY；2026-09-14 生产验收覆盖匿名边界、真实登录/登出/重登、Dashboard、算法/八股训练、AI 分析及持久化（当时版本）。2026-09-18 已应用 AI 计分迁移，新增字段、迁移历史与题库精确计数均验证通过；`02722d0` 部署成功，稳定域名匿名 Smoke 全通过。新版本的认证态训练闭环仍待实际账号复测，不将旧版验收冒充新版验收。
-- 最近**已验证的质量门**：2026-10-08 本机 Node 26.10.0（满足 >=22.13.0）下 `lint`、`typecheck`、`test`、`build` 全部通过：45 个测试文件、408 项测试、242 个生成页面；`git diff --check` 通过。Dashboard 直接继续/进行中恢复、题库筛选/返回/分页/窄屏、代码展示与文本 Learn/Recall/刷新均已实际验证；没有执行云端迁移、Seed 或生产部署。
+- 最近**已验证的质量门**：2026-12-06 合并候选在本机 Node 26.10.0 和 GitHub Actions Node 24 下通过 lint、typecheck、54 个测试文件 / 452 项测试、seed:check、Webpack 构建（250 页）；本机 `git diff --check` 通过。
 
 ## 2026-12-06 第 0 阶段：多用户手机复习（进行中，本地已完成首批）
 
 - 发布准备：合并 GitHub `main` 的 README 与独立作品集站点。ESLint 忽略 `website/_astro/` 下的 Astro 生成资源，`npm run typecheck` 先用 `next typegen` 生成全新检出所需的路由类型。
 - 发布准备：额度 RPC 在上限为 0 时直接返回拒绝，避免关闭额度时仍创建计数行。
 - [x] 合并后 Node 26.10.0 重新通过 lint、typecheck、54 个测试文件 / 452 项测试、seed:check、Webpack 构建（250 页）和差异检查。隔离 SQL 测试确认第 31 次请求拒绝、双用户读取隔离、匿名拒绝、用户无权直接修改计数以及零额度不写入。
-- [ ] 发布验收：验证 Supabase 并发计数与认证态训练；配置 Vercel 生产额度；生产库应用 `202612060001_ai_daily_quota.sql` 后推送 `main` 和附注 tag，并运行生产 Smoke。
+- [x] [GitHub Actions 发布验收](https://github.com/SuperGh2233/OfferPilot/actions/runs/47616798530)：隔离 Supabase 应用所有迁移、Seed 与精确 ID 验证通过。40 个并发额度请求正好放行 30 个，验证双用户 RLS、拒绝直接写计数、登录态 `/review`、算法完成、Learn/Recall、重登持久化和 PWA 资源。Vercel Preview 部署成功。
+- [ ] 发布条件：确认 Vercel 生产额度配置并备份生产数据库；生产库应用 `202612060001_ai_daily_quota.sql` 后推送 `main` 和附注 tag，核对部署提交并运行生产 Smoke。真机安装和交互仍待验收。
 - 用户确认按商业化分析推荐执行第 0 阶段；需求、范围与验收见 `docs/plans/active/PLAN-20261206-phase0-mobile-review.md`。本地 main 提交，不推送、不部署；新增迁移未应用。
 - [x] 服务端 AI 每日额度（默认 30 次/人/天，个人 Key 不计数，迁移缺失放行、计数故障拒绝）。
 - [x] 手机优先 `/review` 卡片复习页与 `/api/knowledge/cards`。
