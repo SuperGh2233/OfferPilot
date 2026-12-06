@@ -1,6 +1,6 @@
 import { signIn, signUp } from "@/app/login/actions";
 import { Button } from "@/components/ui/button";
-import { authErrorMessage } from "@/lib/supabase/auth-feedback";
+import { authErrorMessage, loginDestination } from "@/lib/supabase/auth-feedback";
 
 export default async function LoginPage({
   searchParams,
@@ -9,19 +9,21 @@ export default async function LoginPage({
   const error =
     typeof params.error === "string" ? authErrorMessage(params.error) : null;
   const message = typeof params.message === "string" ? params.message : null;
+  const reviewEntry = loginDestination(params.next) === "/review";
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-muted/40 px-4">
       <section className="w-full max-w-sm rounded-2xl border bg-card p-6 shadow-sm">
         <div className="mb-6">
           <p className="text-sm font-medium text-muted-foreground">OfferPilot</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight">登录训练系统</h1>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight">{reviewEntry ? "登录后开始八股复习" : "登录训练系统"}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             记录真实训练表现，按掌握度安排下一次复习。
           </p>
         </div>
 
         <form className="space-y-4">
+          {reviewEntry ? <input type="hidden" name="next" value="/review" /> : null}
           <label className="block space-y-1.5 text-sm font-medium">
             邮箱
             <input

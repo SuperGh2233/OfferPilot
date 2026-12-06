@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { loginDestination, loginPath } from "@/lib/supabase/auth-feedback";
 import { getSupabaseEnv, isLocalDemoMode } from "@/lib/supabase/env";
 import { createResilientFetch } from "@/lib/supabase/resilient-fetch";
 import type { Database } from "@/types/database";
@@ -35,17 +36,14 @@ export async function updateSession(request: NextRequest) {
   const isPublic = PUBLIC_PATHS.has(request.nextUrl.pathname);
 
   if (!data?.claims && !isPublic) {
-    const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = "/login";
-    loginUrl.search = "";
-    return NextResponse.redirect(loginUrl);
+    return NextResponse.redirect(new URL(loginPath(request.nextUrl.pathname), request.url));
   }
 
   if (data?.claims && request.nextUrl.pathname === "/login") {
-    const dashboardUrl = request.nextUrl.clone();
-    dashboardUrl.pathname = "/dashboard";
-    dashboardUrl.search = "";
-    return NextResponse.redirect(dashboardUrl);
+    const destination = loginDestination(request.nextUrl.searchParams.get("next"));
+    const redirect = NextResponse.redirect(new URL(destination, request.url));
+    for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
+    return redirect;
   }
 
   return response;

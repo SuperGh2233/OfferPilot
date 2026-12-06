@@ -143,18 +143,14 @@ export function DashboardOverview({
     [topics],
   );
   const snapshot = demoMode ? demoSnapshot : cloudSnapshot;
-
-  if (cloud.error) {
-    return (
-      <section aria-live="assertive" className="mt-8 rounded-2xl border border-rose-200 bg-rose-50 p-6 text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
-        <h2 className="text-xl font-semibold">训练数据库读取失败</h2>
-        <p className="mt-2 text-sm leading-6">{cloud.error}</p>
-      </section>
-    );
-  }
+  const retry = () => void cloud.refresh();
 
   if (!snapshot?.profile) {
-    return <p className="mt-8 text-sm text-muted-foreground">正在汇总今天的训练…</p>;
+    return (
+      <div className="mt-5">
+        <DailyTrainingFocus focus={null} error={cloud.error} onRetry={retry} />
+      </div>
+    );
   }
 
   const paused = isPlanPaused(snapshot.profile.pausePeriods ?? []);
@@ -214,7 +210,6 @@ export function DashboardOverview({
     .filter((topic) => topic.attempted)
     .sort((left, right) => left.mastery - right.mastery || left.name.localeCompare(right.name, "zh-CN"))
     .slice(0, 4);
-  const remaining = algorithmCounts.remaining + knowledgeCounts.remaining;
   const algorithmLearnedCount = algorithmStates.filter((state) => state.attemptCount > 0).length;
   const coreKnowledgeQuestions = knowledgeQuestions.filter((question) => question.isCore6Weeks);
   const knowledgeLearnedCount = coreKnowledgeQuestions.filter(
@@ -314,261 +309,175 @@ export function DashboardOverview({
     );
 
   return (
-    <div className="mt-8 flex flex-col gap-6">
-      {paused ? (
-        <section className="rounded-2xl border border-sky-300 bg-sky-50 p-5 dark:border-sky-900 dark:bg-sky-950/40" role="status">
-          <h2 className="font-semibold text-sky-900 dark:text-sky-200">计划已暂停</h2>
-          <p className="mt-1 text-sm text-sky-800 dark:text-sky-300">休息期间不生成新的当日任务、暂停日不算漏训；暂停前欠下的新学、已生成任务和逾期复习仍可继续完成，历史和 Mastery 都会正常保存。</p>
-          <Link className="mt-3 inline-flex rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white hover:bg-sky-600" href="/settings">前往恢复计划</Link>
-        </section>
-      ) : (
-        <div className="flex justify-end">
-          <Link className="text-sm text-muted-foreground underline-offset-4 hover:underline" href="/settings">有事需要暂停计划？</Link>
-        </div>
-      )}
-      <section className="overflow-hidden rounded-3xl bg-slate-950 p-6 text-white shadow-sm sm:p-8">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
-              第一训练周期 · {cycle.isFirstCycleComplete ? "持续复习" : `第 ${cycle.week} 周`}
-            </p>
-            <h2 className="mt-3 text-4xl font-semibold tracking-tight">
-              Day {cycle.day}<span className="text-xl text-slate-400"> / 42</span>
-            </h2>
-            {snapshot.profile.displayName ? (
-              <p className="mt-2 text-sm font-medium text-emerald-300">{snapshot.profile.displayName}，今天继续稳步推进。</p>
+    <div className="mt-5 space-y-4 sm:mt-6">
+      <DailyTrainingFocus focus={focus} paused={paused} error={cloud.error} onRetry={retry} />
+
+      <section aria-label="更多训练与进度" className="divide-y overflow-hidden rounded-2xl border bg-card">
+        <Link className="group flex min-h-13 items-center justify-between gap-3 px-4 text-sm font-medium transition-colors hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring sm:px-5" href="/interview">
+          开始模拟面试
+          <span aria-hidden="true" className="text-muted-foreground motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5">→</span>
+        </Link>
+        {hasBacklog ? (
+          <DashboardDisclosure title="补做任务">
+            <div className="grid gap-3 sm:grid-cols-3">
+              <BacklogMetric label="漏训天数" value={`${backlog.missedTrainingDays} 天`} />
+              <BacklogMetric
+                label="待补新学进度"
+                value={`算法 ${backlog.algorithmLearningGap} · 八股 ${backlog.knowledgeLearningGap}`}
+              />
+              <BacklogMetric
+                label="逾期复习"
+                value={`算法 ${backlog.algorithmOverdueReviews} · 八股 ${backlog.knowledgeOverdueReviews}`}
+              />
+            </div>
+
+            {backlog.algorithmLeftoverTasks + backlog.knowledgeLeftoverTasks > 0 ? (
+              <p className="text-sm text-muted-foreground">
+                往日已安排但未完成的任务有 {backlog.algorithmLeftoverTasks + backlog.knowledgeLeftoverTasks} 项。
+              </p>
             ) : null}
-            <p className="mt-3 text-sm text-slate-300">
-              {paused ? "休息中：训练日进度已冻结；不会新增今日任务，但可以继续清理暂停前的欠账。" : `今天还剩 ${remaining} 项；第一周期结束后仍会继续生成到期复习。`}
-            </p>
-          </div>
-          <div className="grid grid-cols-2 gap-5 text-sm sm:text-right">
-            <Metric label="本周完成" value={`${weekly.percentage}%`} />
+
+            <div className="flex flex-wrap gap-3 text-sm">
+              {backlog.algorithmOverdueReviews > 0 ? (
+                <Link className="underline underline-offset-4" href="/algorithm?filter=due#problems">复习逾期算法题</Link>
+              ) : null}
+              {backlog.knowledgeOverdueReviews > 0 ? (
+                <Link className="underline underline-offset-4" href="/knowledge#due">复习逾期八股题</Link>
+              ) : null}
+              {algorithmNewOwed > 0 ? (
+                <Link className="underline underline-offset-4" href="/algorithm?filter=backlog#problems">补做算法新题（{algorithmNewOwed}）</Link>
+              ) : null}
+              {knowledgeNewOwed > 0 ? (
+                <Link className="underline underline-offset-4" href="/knowledge#backlog">补做八股新题（{knowledgeNewOwed}）</Link>
+              ) : null}
+            </div>
+          </DashboardDisclosure>
+        ) : null}
+
+        <DashboardDisclosure title="训练进度">
+          <dl className="grid grid-cols-3 gap-3 rounded-xl bg-muted/50 px-3 py-4 sm:px-4">
+            <Metric label="训练周期" value={cycle.isFirstCycleComplete ? "持续复习" : `第 ${cycle.day} / 42 天`} />
+            <Metric label="本周任务完成" value={`${weekly.completed} / ${weekly.total}`} />
             <Metric label="连续训练" value={`${streak} 天`} />
-          </div>
-        </div>
-        <div className="mt-6 h-2 overflow-hidden rounded-full bg-slate-800">
-          <div className="h-full rounded-full bg-emerald-400" style={{ width: `${cycle.progress}%` }} />
-        </div>
-        <p className="mt-2 text-xs text-slate-400">
-          第一周期进度 {cycle.progress}% · 本周已完成 {weekly.completed}/{weekly.total} 个已生成任务{paused ? " · 计划暂停中" : ""}
-        </p>
-      </section>
-
-      <DailyTrainingFocus focus={focus} paused={paused} />
-
-      {hasBacklog ? (
-        <section
-          aria-live="polite"
-          className="rounded-2xl border border-amber-300 bg-amber-50 p-6 dark:border-amber-900 dark:bg-amber-950/40"
-        >
-          <h2 className="text-lg font-semibold text-amber-900 dark:text-amber-200">
-            有待补齐的训练
-          </h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <BacklogMetric label="漏训天数" value={`${backlog.missedTrainingDays} 天`} />
-            <BacklogMetric
-              label="新学进度缺口"
-              value={`算法 ${backlog.algorithmLearningGap} · 八股 ${backlog.knowledgeLearningGap}`}
+          </dl>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <TrainingCard
+              counts={algorithmCounts}
+              detail={algorithmMastery === null ? "尚未训练" : `已训练题平均掌握度 ${algorithmMastery}%`}
+              href="/algorithm"
+              labels={["新题", "复习 / 强化"]}
+              title="算法"
             />
-            <BacklogMetric
-              label="逾期复习"
-              value={`算法 ${backlog.algorithmOverdueReviews} · 八股 ${backlog.knowledgeOverdueReviews}`}
+            <TrainingCard
+              counts={knowledgeCounts}
+              href="/knowledge"
+              labels={["新学", "复习"]}
+              title="八股"
             />
           </div>
-          {backlog.algorithmLeftoverTasks + backlog.knowledgeLeftoverTasks > 0 ? (
-            <p className="mt-3 text-sm leading-6 text-amber-900 dark:text-amber-200">
-              另有 {backlog.algorithmLeftoverTasks + backlog.knowledgeLeftoverTasks} 项往日已生成但未完成的任务。
-            </p>
-          ) : null}
-          <p className="mt-2 text-xs leading-5 text-amber-800/80 dark:text-amber-300/80">
-            逾期复习与往日待补新学分别处理。暂停期间仍可清理暂停前欠账；休息期间新到期的复习不计入这里，恢复后按暂停天数顺延。漏训日首次补排的题目会标明原日期与“补排”。
-          </p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            {backlog.algorithmOverdueReviews > 0 ? <Link
-              className="inline-flex h-9 items-center justify-center rounded-lg bg-amber-600 px-4 text-sm font-medium text-white transition-colors hover:bg-amber-500"
-              href="/algorithm?filter=due#problems"
-            >
-              去清算法复习
-            </Link> : null}
-            {backlog.knowledgeOverdueReviews > 0 ? <Link
-              className="inline-flex h-9 items-center justify-center rounded-lg border border-amber-400 px-4 text-sm font-medium text-amber-900 transition-colors hover:bg-amber-100 dark:border-amber-800 dark:text-amber-200 dark:hover:bg-amber-900/40"
-              href="/knowledge#due"
-            >
-              去清八股复习
-            </Link> : null}
-            {algorithmNewOwed > 0 ? <Link
-              className="inline-flex h-9 items-center justify-center rounded-lg border border-amber-400 px-4 text-sm font-medium text-amber-900 transition-colors hover:bg-amber-100 dark:border-amber-800 dark:text-amber-200 dark:hover:bg-amber-900/40"
-              href="/algorithm?filter=backlog#problems"
-            >
-              去补算法新学（{algorithmNewOwed}）
-            </Link> : null}
-            {knowledgeNewOwed > 0 ? <Link
-              className="inline-flex h-9 items-center justify-center rounded-lg border border-amber-400 px-4 text-sm font-medium text-amber-900 transition-colors hover:bg-amber-100 dark:border-amber-800 dark:text-amber-200 dark:hover:bg-amber-900/40"
-              href="/knowledge#backlog"
-            >
-              去补八股新学（{knowledgeNewOwed}）
-            </Link> : null}
-          </div>
-        </section>
-      ) : null}
-
-      <section className="grid gap-4 lg:grid-cols-2">
-        <TrainingCard
-          accent="bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300"
-          counts={algorithmCounts}
-          description="Hot 100 计时、反馈与间隔复习"
-          detail={algorithmMastery === null
-            ? "当前 mastery：尚未训练"
-            : `当前 mastery：${algorithmMastery}%（已训练题平均）`}
-          href="/algorithm"
-          labels={["新题", "复习 / 强化"]}
-          title="Algorithm"
-        />
-        <TrainingCard
-          accent="bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
-          counts={knowledgeCounts}
-          description="核心八股学习、主动回忆与关键词覆盖"
-          href="/knowledge"
-          labels={["新学", "复习"]}
-          title="Knowledge"
-        />
-      </section>
-
-      <section className="rounded-2xl border bg-card p-6 shadow-sm">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-              Sprint 3 · Mock Interview
-            </p>
-            <h2 className="mt-1 text-xl font-semibold">图谱驱动模拟面试</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              根据当前 Mastery、到期状态和 prerequisite DAG 自动选 5 道题；本场只做评估，不直接改日常 Mastery。
-            </p>
-          </div>
-          <Link
-            className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-primary/80"
-            href="/interview"
-          >
-            开始模拟面试
+          <Link className="inline-block text-sm font-medium underline underline-offset-4" href="/progress">
+            查看完整进度
           </Link>
-        </div>
-      </section>
+        </DashboardDisclosure>
 
-      <KnowledgeAbilityMap
-        categories={knowledgeCategoryAbility}
-        topics={knowledgeTopicAbility}
-      />
-
-      <KnowledgeLearningPath items={learningPathItems} />
-
-      <section className="grid gap-4 lg:grid-cols-2">
-        <WeaknessCard title="Algorithm 薄弱点">
-          {algorithmWeaknesses.length > 0 ? (
-            algorithmWeaknesses.map((item) => (
-              <div className="flex items-center justify-between border-b py-2 last:border-0" key={item.tag}>
-                <span className="text-sm font-medium">{MISTAKE_LABELS[item.tag] ?? item.tag}</span>
-                <span className="text-xs text-muted-foreground">出现 {item.count} 次</span>
-              </div>
-            ))
-          ) : (
-            <EmptyWeakness>完成带错误标签的算法训练后显示。</EmptyWeakness>
-          )}
-        </WeaknessCard>
-        <WeaknessCard title="Knowledge 薄弱 Topic">
-          {knowledgeWeaknesses.length > 0 ? (
-            knowledgeWeaknesses.map((topic) => (
-              <div className="flex items-center justify-between border-b py-2 last:border-0" key={topic.id}>
-                <div>
-                  <p className="text-sm font-medium">{topic.name}</p>
-                  <p className="text-xs text-muted-foreground">{topic.category}</p>
-                </div>
-                <span className="text-sm font-semibold text-rose-700 dark:text-rose-400">{Math.round(topic.mastery)}%</span>
-              </div>
-            ))
-          ) : (
-            <EmptyWeakness>完成八股 Learn 或 Recall 后显示。</EmptyWeakness>
-          )}
-        </WeaknessCard>
+        <DashboardDisclosure title="学习路径与薄弱点">
+          <KnowledgeLearningPath items={learningPathItems} />
+          <KnowledgeAbilityMap categories={knowledgeCategoryAbility} topics={knowledgeTopicAbility} />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <WeaknessCard title="算法薄弱点">
+              {algorithmWeaknesses.length > 0 ? (
+                algorithmWeaknesses.map((item) => (
+                  <div className="flex items-center justify-between gap-3 border-b py-2 last:border-0" key={item.tag}>
+                    <span className="text-sm font-medium">{MISTAKE_LABELS[item.tag] ?? item.tag}</span>
+                    <span className="shrink-0 text-xs text-muted-foreground">出现 {item.count} 次</span>
+                  </div>
+                ))
+              ) : (
+                <EmptyWeakness>完成带错误标签的算法训练后显示。</EmptyWeakness>
+              )}
+            </WeaknessCard>
+            <WeaknessCard title="八股薄弱主题">
+              {knowledgeWeaknesses.length > 0 ? (
+                knowledgeWeaknesses.map((topic) => (
+                  <div className="flex items-center justify-between gap-3 border-b py-2 last:border-0" key={topic.id}>
+                    <div>
+                      <p className="text-sm font-medium">{topic.name}</p>
+                      <p className="text-xs text-muted-foreground">{topic.category}</p>
+                    </div>
+                    <span className="text-sm font-semibold text-rose-700 dark:text-rose-400">{Math.round(topic.mastery)}%</span>
+                  </div>
+                ))
+              ) : (
+                <EmptyWeakness>完成一次八股学习或回忆后显示。</EmptyWeakness>
+              )}
+            </WeaknessCard>
+          </div>
+        </DashboardDisclosure>
       </section>
     </div>
+  );
+}
+
+function DashboardDisclosure({ children, title }: { children: React.ReactNode; title: string }) {
+  return (
+    <details className="training-disclosure group">
+      <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-medium transition-colors hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring sm:px-5 [&::-webkit-details-marker]:hidden">
+        {title}
+        <span aria-hidden="true" className="mr-1 size-2 shrink-0 -translate-y-0.5 rotate-45 border-r border-b border-muted-foreground group-open:translate-y-0.5 group-open:rotate-[225deg] motion-safe:transition-transform" />
+      </summary>
+      <div className="space-y-4 px-4 pt-2 pb-5 sm:px-5">{children}</div>
+    </details>
   );
 }
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-xs text-slate-400">{label}</p>
-      <p className="mt-1 text-xl font-semibold">{value}</p>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="mt-1 text-sm font-semibold tabular-nums">{value}</dd>
     </div>
   );
 }
 
 function BacklogMetric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-amber-200 bg-white/60 p-3 dark:border-amber-900 dark:bg-black/10">
-      <p className="text-xs text-amber-800/80 dark:text-amber-300/80">{label}</p>
-      <p className="mt-1 text-sm font-semibold text-amber-950 dark:text-amber-100">{value}</p>
+    <div className="rounded-xl bg-muted/50 p-3">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="mt-1 text-sm font-semibold">{value}</p>
     </div>
   );
 }
 
 function TrainingCard({
-  accent,
   counts,
-  description,
   detail,
   href,
   labels,
   title,
 }: {
-  accent: string;
   counts: { completed: number; newCount: number; remaining: number; reviewCount: number; total: number };
-  description: string;
   detail?: string;
   href: string;
   labels: readonly [string, string];
   title: string;
 }) {
   return (
-    <article className="rounded-2xl border bg-card p-6 shadow-sm">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-semibold">{title}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{description}</p>
-        </div>
-        <span className={`rounded-full px-3 py-1 text-xs font-medium ${accent}`}>
-          {counts.completed}/{counts.total} 完成
-        </span>
+    <article className="rounded-xl border px-3 py-3 sm:px-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 className="font-semibold"><Link className="underline-offset-4 hover:underline" href={href}>{title}训练</Link></h3>
+        <span className="text-xs text-muted-foreground">完成 {counts.completed} / {counts.total}</span>
       </div>
-      <div className="mt-5 grid grid-cols-3 gap-3 text-center">
-        <SmallMetric label={labels[0]} value={counts.newCount} />
-        <SmallMetric label={labels[1]} value={counts.reviewCount} />
-        <SmallMetric label="剩余" value={counts.remaining} />
-      </div>
-      {detail ? <p className="mt-3 text-xs text-muted-foreground">{detail}</p> : null}
-      <Link
-        className="mt-5 inline-flex h-9 items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/80"
-        href={href}
-      >
-        进入训练
-      </Link>
+      <p className="mt-2 text-sm text-muted-foreground">
+        {labels[0]} {counts.newCount} · {labels[1]} {counts.reviewCount} · 剩余 {counts.remaining}
+      </p>
+      {detail ? <p className="mt-1 text-xs text-muted-foreground">{detail}</p> : null}
     </article>
-  );
-}
-
-function SmallMetric({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="rounded-xl bg-muted px-2 py-3">
-      <p className="text-lg font-semibold">{value}</p>
-      <p className="mt-1 text-xs text-muted-foreground">{label}</p>
-    </div>
   );
 }
 
 function WeaknessCard({ children, title }: { children: React.ReactNode; title: string }) {
   return (
-    <article className="rounded-2xl border bg-card p-6 shadow-sm">
+    <article className="rounded-xl border p-4">
       <h2 className="font-semibold">{title}</h2>
       <div className="mt-3">{children}</div>
     </article>

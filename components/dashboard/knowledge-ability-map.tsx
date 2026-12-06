@@ -15,19 +15,9 @@ export function KnowledgeAbilityMap({
   topics: readonly KnowledgeAbilityNode[];
 }) {
   return (
-    <section className="rounded-2xl border bg-card p-6 shadow-sm">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-            Knowledge Graph · Sprint 1
-          </p>
-          <h2 className="mt-1 text-xl font-semibold">面试能力地图</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            当前按「领域 → Topic → 题目」聚合现有 Mastery；覆盖率与能力分分开显示，未学习题不会被隐藏。
-          </p>
-        </div>
-        <span className="text-xs text-muted-foreground">依赖关系将在 Sprint 2 加入</span>
-      </div>
+    <section className="rounded-xl border p-4 sm:p-5">
+      <h2 className="font-semibold">面试能力地图</h2>
+      <p className="mt-1 text-sm text-muted-foreground">按领域查看学习覆盖率和掌握度。</p>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {categories.map((category) => {
@@ -59,7 +49,7 @@ export function KnowledgeAbilityMap({
               </div>
               {categoryTopics.length > 0 ? (
                 <div className="mt-4 border-t pt-3">
-                  <p className="text-xs font-medium text-muted-foreground">当前较弱 Topic</p>
+                  <p className="text-xs font-medium text-muted-foreground">当前较弱的主题</p>
                   <div className="mt-2 space-y-2">
                     {categoryTopics.map((topic) => (
                       <div className="flex items-center justify-between gap-3 text-sm" key={topic.id}>
@@ -73,7 +63,7 @@ export function KnowledgeAbilityMap({
                 </div>
               ) : (
                 <p className="mt-4 border-t pt-3 text-xs text-muted-foreground">
-                  完成该领域任一道 Learn / Recall 后开始形成能力画像。
+                  完成该领域任一道学习或回忆题后显示。
                 </p>
               )}
             </article>

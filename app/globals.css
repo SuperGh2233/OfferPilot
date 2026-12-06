@@ -49,6 +49,7 @@
 }
 
 :root {
+  --app-header-height: calc(3.75rem + 1px + env(safe-area-inset-top, 0px));
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -115,6 +116,137 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+}
+
+.training-surface {
+  --background: #f8f7f4;
+  --foreground: #26252d;
+  --card: #fffefa;
+  --card-foreground: var(--foreground);
+  --primary: #4743a3;
+  --primary-foreground: #ffffff;
+  --muted: #eeece7;
+  --muted-foreground: #615d69;
+  --border: #e1ded7;
+  --input: #918b99;
+  --ring: #6861cc;
+  --training-tint: #e9e5ff;
+  --training-primary-end: #5b389e;
+}
+
+.dark .training-surface {
+  --background: #1a1921;
+  --foreground: #f4f1f7;
+  --card: #25242e;
+  --primary: #bdb8ff;
+  --primary-foreground: #232049;
+  --muted: #2c2a36;
+  --muted-foreground: #bcb7c8;
+  --border: #403e4b;
+  --input: #777183;
+  --ring: #bdb8ff;
+  --training-tint: #362f57;
+  --training-primary-end: #a69df8;
+}
+
+@layer components {
+  .training-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-color: color-mix(in srgb, var(--primary) 18%, var(--border));
+    background-image: radial-gradient(ellipse at top right, var(--training-tint), transparent 72%);
+    box-shadow: 0 16px 34px -25px color-mix(in srgb, var(--primary) 55%, transparent);
+  }
+
+  .training-hero::before {
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: 52%;
+    pointer-events: none;
+    background: repeating-radial-gradient(circle at 100% 0%, transparent 0 22px, color-mix(in srgb, var(--primary) 8%, transparent) 23px 24px);
+    mask-image: linear-gradient(125deg, transparent 24%, black 85%);
+    content: "";
+  }
+
+  .training-question {
+    border-inline-start: 3px solid color-mix(in srgb, var(--primary) 56%, var(--border));
+    background-image: radial-gradient(ellipse at top right, var(--training-tint), transparent 70%);
+    box-shadow: 0 10px 24px -20px color-mix(in srgb, var(--primary) 50%, transparent);
+  }
+
+  .training-primary {
+    background-image: linear-gradient(110deg, var(--primary), var(--training-primary-end));
+    box-shadow: 0 6px 14px -8px var(--primary);
+  }
+
+  .training-primary:hover:not(:disabled) {
+    background-image: linear-gradient(
+      110deg,
+      color-mix(in srgb, var(--primary), var(--primary-foreground) 8%),
+      color-mix(in srgb, var(--training-primary-end), var(--primary-foreground) 8%)
+    );
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .training-enter,
+    .training-disclosure[open] > :not(summary) {
+      animation: training-enter 220ms ease-out;
+    }
+
+    .training-success-mark {
+      animation: training-success-mark 260ms cubic-bezier(0.2, 0.8, 0.35, 1);
+    }
+  }
+}
+
+@keyframes training-enter {
+  from {
+    opacity: 0.45;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes training-success-mark {
+  from {
+    opacity: 0.45;
+    transform: scale(0.74);
+  }
+  70% {
+    transform: scale(1.08);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.training-progress {
+  appearance: none;
+  overflow: hidden;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--muted);
+}
+
+.training-progress::-webkit-progress-bar {
+  background: var(--muted);
+}
+
+.training-progress::-webkit-progress-value {
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--primary), var(--training-primary-end));
+}
+
+.training-progress::-moz-progress-bar {
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--primary), var(--training-primary-end));
 }
 
 @layer base {
