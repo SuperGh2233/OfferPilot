@@ -20,6 +20,7 @@ export async function GET(request: NextRequest) {
   const returnPath = loginDestination(request.cookies.get(REVIEW_CONFIRM_COOKIE)?.value);
   const errorPath = returnPath === "/review" ? "/auth/error?next=%2Freview" : "/auth/error";
   const response = NextResponse.redirect(new URL(result.error ? errorPath : returnPath, request.url));
-  response.cookies.set(REVIEW_CONFIRM_COOKIE, "", { path: CONFIRM_PATH, maxAge: 0 });
+  // Preserve the expiry when Next.js merges the Supabase session cookies into this response.
+  response.cookies.set(REVIEW_CONFIRM_COOKIE, "", { path: CONFIRM_PATH, expires: new Date(0) });
   return response;
 }
