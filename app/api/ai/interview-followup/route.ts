@@ -1,55 +1,37 @@
+import { personalAiEnv } from "@/lib/ai/request-settings";
 import {
   fallbackInterviewFollowUp,
   generateInterviewFollowUp,
   type InterviewCoachInput,
-} from "../../../../lib/interview/ai-coach";
-import { createInterviewCoachCompletion } from "../../../../lib/interview/ai-coach-server";
-import { getKnowledgeQuestion } from "../../../../lib/knowledge/catalog";
-import { matchKnowledgeKeyPoints } from "../../../../lib/knowledge/match";
-import { isLocalDemoMode } from "../../../../lib/supabase/env";
-import { personalAiEnv } from "../../../../lib/ai/request-settings";
-import { jsonError, isRecord } from "../../../../lib/validation";
+} from "@/lib/interview/ai-coach";
+import { createInterviewCoachCompletion } from "@/lib/interview/ai-coach-server";
+import { getKnowledgeQuestion } from "@/lib/knowledge/catalog";
+import { matchKnowledgeKeyPoints } from "@/lib/knowledge/match";
+import { jsonError } from "@/lib/validation";
+
+import { readJsonObject, resolveAiScope } from "../_shared";
+
+function isPriorFollowUps(value: unknown): value is string[] | undefined {
+  return value === undefined || (
+    Array.isArray(value)
+    && value.length <= 3
+    && value.every((item) => typeof item === "string" && item.trim().length > 0 && item.length <= 1_000)
+  );
+}
 
 export async function POST(request: Request) {
-  let scope = "demo";
-  if (!isLocalDemoMode()) {
-    try {
-      const { createClient } = await import("../../../../lib/supabase/server");
-      const supabase = await createClient();
-      const { data } = await supabase.auth.getClaims();
-      if (!data?.claims) return jsonError("请先登录后使用模拟面试追问。", 401);
-      if (typeof data.claims.sub !== "string") return jsonError("身份验证暂不可用。", 503);
-      scope = data.claims.sub;
-    } catch {
-      return jsonError("身份验证暂不可用。", 503);
-    }
-  }
+  const scope = await resolveAiScope("请先登录后使用模拟面试追问。");
+  if (!scope.ok) return scope.response;
 
-  let body: unknown;
-  try {
-    const raw = await request.text();
-    if (raw.length > 12_000) return jsonError("请求内容太长。", 413);
-    body = JSON.parse(raw);
-  } catch {
-    return jsonError("请求内容不是有效 JSON。", 400);
-  }
-  if (!isRecord(body)) return jsonError("请求内容无效。", 400);
-
-  const { questionId, answerText, priorFollowUps } = body;
+  const body = await readJsonObject(request, 12_000);
+  if (!body.ok) return body.response;
+  const { questionId, answerText, priorFollowUps } = body.value;
   if (
     typeof questionId !== "string"
     || typeof answerText !== "string"
     || !answerText.trim()
     || answerText.length > 5_000
-    || (
-      priorFollowUps !== undefined
-      && (
-        !Array.isArray(priorFollowUps)
-        || priorFollowUps.length > 3
-        || priorFollowUps.some((value) =>
-          typeof value !== "string" || !value.trim() || value.length > 1_000)
-      )
-    )
+    || !isPriorFollowUps(priorFollowUps)
   ) {
     return jsonError("题目、答案或历史追问不符合要求。", 400);
   }
@@ -70,10 +52,10 @@ export async function POST(request: Request) {
     answer: answerText,
     keyPoints: question.keyPoints,
     missingPoints: match.missingPoints.map(({ index, point }) => ({ index, point })),
-    priorFollowUps: (priorFollowUps ?? []) as string[],
+    priorFollowUps: priorFollowUps ?? [],
   };
 
-  const personal = personalAiEnv(request, scope);
+  const personal = personalAiEnv(request, scope.value);
   if (personal.error) return personal.error;
   try {
     const followUp = await generateInterviewFollowUp(
