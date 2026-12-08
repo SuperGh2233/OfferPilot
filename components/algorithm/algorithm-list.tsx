@@ -305,9 +305,9 @@ export default function AlgorithmList({
   }
 
   return (
-    <main className="min-h-screen bg-muted/30">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">
-        <header className="flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-start sm:justify-between">
+    <main className="min-h-screen">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-5 py-8 sm:px-8 sm:py-16">
+        <header className="flex flex-col gap-4 pb-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <div className="flex items-center gap-3">
               <Link
@@ -319,7 +319,7 @@ export default function AlgorithmList({
               <span className="text-muted-foreground/40">/</span>
               <span className="text-sm font-medium text-muted-foreground">Algorithm</span>
             </div>
-            <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
+            <h1 className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">
               Hot 100 算法训练
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
@@ -327,7 +327,7 @@ export default function AlgorithmList({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
-            <span className="rounded-full bg-primary px-3 py-1.5 text-primary-foreground">
+            <span className="rounded-full border px-3 py-1.5 text-muted-foreground">
               Hot 100 · 快照 2026-09-08
             </span>
             {demoMode ? (

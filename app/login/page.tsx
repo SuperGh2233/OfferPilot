@@ -1,4 +1,5 @@
 import { signIn, signUp } from "@/app/login/actions";
+import { AuthCacheReset } from "@/components/auth-cache-reset";
 import { Button } from "@/components/ui/button";
 import { authErrorMessage, loginDestination } from "@/lib/supabase/auth-feedback";
 
@@ -13,6 +14,7 @@ export default async function LoginPage({
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-muted/40 px-4">
+      <AuthCacheReset />
       <section className="w-full max-w-sm rounded-2xl border bg-card p-6 shadow-sm">
         <div className="mb-6">
           <p className="text-sm font-medium text-muted-foreground">OfferPilot</p>

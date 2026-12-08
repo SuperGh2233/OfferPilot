@@ -322,19 +322,19 @@ export function KnowledgeTraining({
   }) : null;
 
   return (
-    <main className="min-h-screen bg-muted/30">
-      <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
-        <header className="flex items-center justify-between gap-4 border-b pb-5">
+    <main className="min-h-screen">
+      <div className="mx-auto w-full max-w-5xl px-5 py-8 sm:px-8 sm:py-16">
+        <header className="flex items-center justify-between gap-4">
           <KnowledgeCatalogReturnLink className="text-sm font-medium text-muted-foreground hover:text-foreground">
             ← 返回八股训练
           </KnowledgeCatalogReturnLink>
-          <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-900 dark:bg-amber-950/60 dark:text-amber-300">
+          <span className={demoMode ? "rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-900 dark:bg-amber-950/60 dark:text-amber-300" : "text-xs text-muted-foreground"}>
             {demoMode ? "浏览器演示模式" : "持久数据库"}
           </span>
         </header>
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
-          <div className="min-w-0 space-y-5">
+        <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
+          <div className="min-w-0 space-y-8">
             <section>
               <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
                 <span className="rounded-full border bg-card px-2.5 py-1">{question.category}</span>

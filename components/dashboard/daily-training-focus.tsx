@@ -24,7 +24,7 @@ export function DailyTrainingFocus({ focus, paused = false, error, onRetry }: {
     : null;
 
   return (
-    <section aria-label="今日训练行动" className="training-hero training-enter rounded-3xl border bg-card p-5 sm:p-7">
+    <section aria-label="今日训练行动" className="training-hero training-enter rounded-2xl border bg-card p-6 sm:p-10">
       <h2 className="text-2xl font-semibold tracking-tight sm:text-[1.75rem]" aria-live="polite">{title}</h2>
       {paused ? (
         <p className="mt-1 text-sm text-muted-foreground">暂停前的任务仍可继续。 <Link className="underline underline-offset-4" href="/settings">恢复计划</Link></p>
@@ -41,7 +41,7 @@ export function DailyTrainingFocus({ focus, paused = false, error, onRetry }: {
         </div>
       ) : null}
 
-      <div className="mt-5 flex flex-col gap-2 min-[360px]:flex-row sm:gap-3">
+      <div className="mt-8 flex flex-col gap-2 min-[360px]:flex-row sm:gap-3">
         <Link className="training-primary group inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-3 text-center text-sm font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:transition-transform motion-safe:active:scale-[0.98] sm:flex-none sm:px-5" href="/review">
           开始八股复习
           <span aria-hidden="true" className="motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5">→</span>

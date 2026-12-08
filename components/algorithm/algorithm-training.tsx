@@ -591,8 +591,8 @@ export function AlgorithmTraining({
   );
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 py-6 sm:px-6 sm:py-10">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b pb-5">
+    <main className="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-5 py-8 sm:px-8 sm:py-16">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <Link
             className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
@@ -605,13 +605,13 @@ export function AlgorithmTraining({
           </p>
         </div>
         <span
-          className={`rounded-full px-3 py-1 text-xs font-medium ${demoMode ? "bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200" : "bg-muted text-muted-foreground"}`}
+          className={`rounded-full px-3 py-1 text-xs font-medium ${demoMode ? "bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200" : "text-muted-foreground"}`}
         >
           {demoMode ? "浏览器演示模式" : "持久数据库"}
         </span>
       </header>
 
-      <section className="mt-8">
+      <section className="mt-10">
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <span className="rounded-full border px-2.5 py-1">Hot 100 · #{problem.leetcodeId}</span>
             <span
@@ -632,7 +632,7 @@ export function AlgorithmTraining({
             ))}
           </div>
 
-          <h1 className="mt-5 text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 className="mt-5 text-2xl font-semibold tracking-tight sm:text-3xl">
             {problem.title}
           </h1>
           <p className="mt-2 text-base text-muted-foreground">{problem.titleEn}</p>

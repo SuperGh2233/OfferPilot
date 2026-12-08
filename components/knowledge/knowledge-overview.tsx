@@ -170,24 +170,24 @@ export function KnowledgeOverview({
   const completedToday = snapshot?.tasks.filter((task) => task.status === "completed").length ?? 0;
 
   return (
-    <main className="min-h-screen bg-muted/30">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">
-        <header className="flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-start sm:justify-between">
+    <main className="min-h-screen">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-5 py-8 sm:px-8 sm:py-16">
+        <header className="flex flex-col gap-4 pb-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <Link className="text-sm font-medium text-muted-foreground hover:text-foreground" href="/dashboard">
               ← Dashboard
             </Link>
-            <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">八股主动回忆</h1>
+            <h1 className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">八股主动回忆</h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
               先学习关键结论，再用自己的话回忆；关键词覆盖与可选 AI 复核分别保存，改述可能被关键词检测漏计。
             </p>
           </div>
-          <span className="w-fit rounded-full bg-amber-100 px-3 py-1.5 text-xs font-medium text-amber-900 dark:bg-amber-950/60 dark:text-amber-300">
+          <span className={demoMode ? "w-fit rounded-full bg-amber-100 px-3 py-1.5 text-xs font-medium text-amber-900 dark:bg-amber-950/60 dark:text-amber-300" : "w-fit text-xs text-muted-foreground"}>
             {demoMode ? "浏览器 Demo · 仅此浏览器" : "持久数据库"}
           </span>
         </header>
 
-        <section className={`rounded-2xl border px-5 py-4 text-sm ${demoMode ? "border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200" : cloud.error ? "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300" : "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200"}`}>
+        <section className={`rounded-2xl border px-5 py-4 text-sm ${demoMode ? "border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200" : cloud.error ? "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300" : "bg-card text-muted-foreground"}`}>
           {cloud.error ?? `第 ${snapshot?.currentWeek ?? 1} 周 · ${snapshot?.date ?? "正在同步"} · 今日完成 ${completedToday}/${snapshot?.tasks.length ?? 0}`}
         </section>
 

@@ -309,7 +309,7 @@ export function DashboardOverview({
     );
 
   return (
-    <div className="mt-5 space-y-4 sm:mt-6">
+    <div className="mt-8 space-y-6 sm:mt-10">
       <DailyTrainingFocus focus={focus} paused={paused} error={cloud.error} onRetry={retry} />
 
       <section aria-label="更多训练与进度" className="divide-y overflow-hidden rounded-2xl border bg-card">
