@@ -103,13 +103,13 @@ async function reviewFormSignIn(html, credentials) {
 async function verifyBrowserCache(first, second) {
   const { chromium } = await import(pathToFileURL(process.env.OFFERPILOT_QA_PLAYWRIGHT).href);
   const browser = await chromium.launch({ executablePath: process.env.OFFERPILOT_QA_CHROME || undefined, args: ["--no-sandbox"] });
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const context = await browser.newContext({ colorScheme: "light", viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
   page.setDefaultTimeout(15_000);
   const displayName = page.getByPlaceholder("例如：秋招选手");
   const nav = page.getByRole("navigation", { name: "主要导航" });
 
-  async function useSession(session) {
+  async function installSessionCookies(session) {
     await context.clearCookies({ name: /^sb-.*-auth-token(?:\.\d+)?$/u });
     const cookies = session.cookie().split("; ").filter((cookie) => cookie.startsWith("sb-"));
     await context.addCookies(cookies.map((cookie) => {
@@ -126,7 +126,7 @@ async function verifyBrowserCache(first, second) {
       await route("/api/training/snapshot", session);
       success(await admin.from("profiles").update({ display_name: label }).eq("id", session.id), "Label cache-test profile");
     }
-    await useSession(first);
+    await installSessionCookies(first);
     await page.goto(`${base}/settings`);
     await displayName.waitFor();
     assert.equal(await displayName.inputValue(), "OfferPilot QA account A");
@@ -151,7 +151,7 @@ async function verifyBrowserCache(first, second) {
     await previous.ready.promise;
 
     // Change accounts in the same browser tab while the earlier response is delayed.
-    await useSession(second);
+    await installSessionCookies(second);
     await nav.getByRole("link", { name: "设置", exact: true }).click();
     await page.getByText("正在读取训练设置…", { exact: true }).waitFor();
     assert.equal(await displayName.count(), 0, "Previous profile must stay hidden while the new one loads");
