@@ -44,7 +44,7 @@ export function UnderstandingCoach({
 
   return (
     <details
-      className="rounded-xl border border-dashed p-4"
+      className="rounded-2xl border border-dashed p-4"
       onToggle={(event) => {
         if (!event.currentTarget.open) {
           setExplanation(null);
@@ -60,7 +60,7 @@ export function UnderstandingCoach({
         <label className="block text-sm font-medium" htmlFor="understanding-confusion">
           哪里卡住了（可选）
           <textarea
-            className="mt-2 min-h-20 w-full resize-y rounded-lg border bg-background px-3 py-2 text-sm leading-6 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="mt-2 min-h-20 w-full resize-y rounded-xl border bg-background px-3 py-2 text-sm leading-6 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             id="understanding-confusion"
             maxLength={500}
             onChange={(event) => setConfusionText(event.target.value)}
@@ -74,24 +74,24 @@ export function UnderstandingCoach({
         {error ? <p aria-live="assertive" className="text-sm text-destructive">{error}</p> : null}
         {explanation ? (
           <div aria-live="polite" className="space-y-4 border-t pt-4 text-sm">
-            <div className="rounded-xl bg-muted p-4">
-              <p className="font-semibold">先抓住核心</p>
+            <div className="rounded-2xl bg-secondary p-4">
+              <p className="font-medium">先抓住核心</p>
               <p className="mt-2 leading-7">{explanation.coreIdea}</p>
             </div>
             {explanation.prerequisites.length > 0 ? (
               <div>
-                <p className="font-semibold">先认识这些词</p>
+                <p className="font-medium">先认识这些词</p>
                 <ul className="mt-2 list-disc space-y-1 pl-5 leading-6">
                   {explanation.prerequisites.map((item) => <li key={item}>{item}</li>)}
                 </ul>
               </div>
             ) : null}
             <div>
-              <p className="font-semibold">用一个直觉理解</p>
+              <p className="font-medium">用一个直觉理解</p>
               <p className="mt-2 leading-7 text-muted-foreground">{explanation.analogy}</p>
             </div>
             <div>
-              <p className="font-semibold">一步一步看</p>
+              <p className="font-medium">一步一步看</p>
               <ol className="mt-2 space-y-2">
                 {explanation.steps.map((step, index) => (
                   <li className="rounded-lg bg-muted/60 p-3" key={`${step.title}-${index}`}>
@@ -101,22 +101,22 @@ export function UnderstandingCoach({
                 ))}
               </ol>
             </div>
-            <div className="rounded-xl border p-4">
-              <p className="font-semibold">小例子</p>
+            <div className="rounded-2xl border p-4">
+              <p className="font-medium">小例子</p>
               <p className="mt-2 whitespace-pre-wrap leading-7">{explanation.example}</p>
             </div>
             <div>
-              <p className="font-semibold">先记住这几句</p>
+              <p className="font-medium">先记住这几句</p>
               <ul className="mt-2 list-disc space-y-1 pl-5 leading-6">
                 {explanation.takeaways.map((item) => <li key={item}>{item}</li>)}
               </ul>
             </div>
             {explanation.selfCheck.length > 0 ? (
               <div>
-                <p className="font-semibold">现在自己说一遍</p>
+                <p className="font-medium">现在自己说一遍</p>
                 <div className="mt-2 space-y-2">
                   {explanation.selfCheck.map((item) => (
-                    <details className="rounded-lg border p-3" key={item.question}>
+                    <details className="rounded-xl border p-3" key={item.question}>
                       <summary className="cursor-pointer leading-6">{item.question}</summary>
                       <p className="mt-2 leading-6 text-muted-foreground">参考：{item.answer}</p>
                     </details>

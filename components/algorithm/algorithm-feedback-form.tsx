@@ -85,19 +85,19 @@ export function AlgorithmFeedbackForm({
   waCount: string;
 }) {
   return (
-    <form className="mt-7 space-y-6" onSubmit={onSubmit}>
-      <div className="rounded-xl border bg-muted/40 p-4 text-sm">
+    <form className="mt-7 space-y-7" onSubmit={onSubmit}>
+      <div className="rounded-2xl border bg-secondary/60 p-5 text-sm">
         <div className="flex items-center justify-between gap-3">
-          <span className="font-medium">本次用时</span>
-          <span className="font-mono font-semibold tabular-nums">{formatDuration(durationSeconds)}</span>
+          <span className="eyebrow">本次用时</span>
+          <span className="font-mono text-2xl font-medium tabular-nums">{formatDuration(durationSeconds)}</span>
         </div>
         <p className="mt-1 text-xs text-muted-foreground">反馈大约 10 秒完成，提交后会立即更新 mastery 和下次复习时间。</p>
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <label className="grid gap-2 text-sm font-medium" htmlFor="result">
+        <label className="grid gap-2 text-sm font-medium text-foreground/80" htmlFor="result">
           结果
-          <select className="h-10 rounded-lg border bg-background px-3 font-normal outline-none focus-visible:ring-3 focus-visible:ring-ring/50" id="result" onChange={(event) => onResultChange(event.target.value as AlgorithmResult)} value={result}>
+          <select className="h-11 rounded-xl border bg-card px-3.5 font-normal outline-none focus-visible:ring-3 focus-visible:ring-ring/50" id="result" onChange={(event) => onResultChange(event.target.value as AlgorithmResult)} value={result}>
             {resultOptions.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label} · {option.description}
@@ -105,9 +105,9 @@ export function AlgorithmFeedbackForm({
             ))}
           </select>
         </label>
-        <label className="grid gap-2 text-sm font-medium" htmlFor="independence">
+        <label className="grid gap-2 text-sm font-medium text-foreground/80" htmlFor="independence">
           独立性
-          <select className="h-10 rounded-lg border bg-background px-3 font-normal outline-none focus-visible:ring-3 focus-visible:ring-ring/50" id="independence" onChange={(event) => onIndependenceChange(event.target.value as AlgorithmIndependence)} value={independence}>
+          <select className="h-11 rounded-xl border bg-card px-3.5 font-normal outline-none focus-visible:ring-3 focus-visible:ring-ring/50" id="independence" onChange={(event) => onIndependenceChange(event.target.value as AlgorithmIndependence)} value={independence}>
             {independenceOptions.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
@@ -117,9 +117,9 @@ export function AlgorithmFeedbackForm({
         </label>
       </div>
 
-      <label className="grid max-w-xs gap-2 text-sm font-medium" htmlFor="wa-count">
+      <label className="grid max-w-xs gap-2 text-sm font-medium text-foreground/80" htmlFor="wa-count">
         WA 次数（3 表示 3+）
-        <select className="h-10 rounded-lg border bg-background px-3 font-normal outline-none focus-visible:ring-3 focus-visible:ring-ring/50" id="wa-count" onChange={(event) => onWaCountChange(event.target.value)} value={waCount}>
+        <select className="h-11 rounded-xl border bg-card px-3.5 font-normal outline-none focus-visible:ring-3 focus-visible:ring-ring/50" id="wa-count" onChange={(event) => onWaCountChange(event.target.value)} value={waCount}>
           <option value="0">0</option>
           <option value="1">1</option>
           <option value="2">2</option>
@@ -128,11 +128,11 @@ export function AlgorithmFeedbackForm({
       </label>
 
       <fieldset>
-        <legend className="text-sm font-medium">错误标签（可选）</legend>
+        <legend className="text-sm font-medium text-foreground/80">错误标签（可选）</legend>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {mistakeTagOptions.map((option) => (
-            <label className="flex min-h-10 items-center gap-2 rounded-lg border px-3 text-sm transition-colors has-checked:border-primary has-checked:bg-muted" key={option.value}>
-              <input checked={mistakeTags.includes(option.value)} className="size-4 accent-primary" onChange={() => onToggleMistakeTag(option.value)} type="checkbox" />
+            <label className="flex min-h-11 items-center gap-2 rounded-full border bg-card px-4 text-sm transition-colors hover:bg-accent has-checked:border-brand has-checked:bg-brand/10 has-checked:font-medium" key={option.value}>
+              <input checked={mistakeTags.includes(option.value)} className="size-4 accent-[var(--brand)]" onChange={() => onToggleMistakeTag(option.value)} type="checkbox" />
               <span>{option.label}</span>
             </label>
           ))}
@@ -143,7 +143,7 @@ export function AlgorithmFeedbackForm({
 
       <div className="flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-muted-foreground">先按确定性规则保存分数、mastery 和复习间隔；AI 复盘不会阻塞保存。</p>
-        <Button disabled={saving} type="submit">{saving ? "保存中…" : "保存本次反馈"}</Button>
+        <Button className="h-11 rounded-full px-6" disabled={saving} type="submit">{saving ? "保存中…" : "保存本次反馈"}</Button>
       </div>
     </form>
   );

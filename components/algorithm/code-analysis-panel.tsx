@@ -32,7 +32,7 @@ export function CodeAnalysisPanel({ analysis }: { analysis: AlgorithmCodeAnalysi
           <p className="mt-1 text-xs text-muted-foreground">只整理这次代码实际涉及的方法，方便针对性复习。</p>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             {analysis.javaBasics.map((item) => (
-              <article className="rounded-xl border bg-muted/30 p-4" key={`${item.name}-${item.syntax}`}>
+              <article className="rounded-2xl border bg-muted/30 p-4" key={`${item.name}-${item.syntax}`}>
                 <code className="font-semibold text-foreground">{item.name}</code>
                 <p className="mt-2 text-muted-foreground">{item.purpose}</p>
                 <pre className="mt-3 overflow-x-auto rounded-lg bg-background p-3 text-xs"><code>{item.syntax}</code></pre>
@@ -61,7 +61,7 @@ function AnalysisList({ items, title }: { items: readonly string[]; title: strin
 
 export function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border bg-muted/30 p-4">
+    <div className="rounded-2xl border bg-muted/30 p-4">
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className="mt-2 break-words text-sm font-semibold">{value}</p>
     </div>

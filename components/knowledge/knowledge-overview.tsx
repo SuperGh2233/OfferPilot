@@ -170,144 +170,151 @@ export function KnowledgeOverview({
   const completedToday = snapshot?.tasks.filter((task) => task.status === "completed").length ?? 0;
 
   return (
-    <main className="min-h-screen bg-muted/30">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">
-        <header className="flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-start sm:justify-between">
+    <main className="min-h-screen">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-5 py-8 sm:px-8 sm:py-16">
+        <header className="flex flex-col gap-4 pb-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <Link className="text-sm font-medium text-muted-foreground hover:text-foreground" href="/dashboard">
               ← Dashboard
             </Link>
-            <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">八股主动回忆</h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
+            <p className="eyebrow mt-4">Knowledge</p>
+            <h1 className="mt-2 text-3xl sm:text-5xl">八股主动回忆</h1>
+            <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">
               先学习关键结论，再用自己的话回忆；关键词覆盖与可选 AI 复核分别保存，改述可能被关键词检测漏计。
             </p>
           </div>
-          <span className="w-fit rounded-full bg-amber-100 px-3 py-1.5 text-xs font-medium text-amber-900 dark:bg-amber-950/60 dark:text-amber-300">
+          <span className={demoMode ? "w-fit rounded-full bg-amber-100 px-3 py-1.5 text-xs font-medium text-amber-900 dark:bg-amber-950/60 dark:text-amber-300" : "w-fit text-xs text-muted-foreground"}>
             {demoMode ? "浏览器 Demo · 仅此浏览器" : "持久数据库"}
           </span>
         </header>
 
-        <section className={`rounded-2xl border px-5 py-4 text-sm ${demoMode ? "border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200" : cloud.error ? "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300" : "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200"}`}>
-          {cloud.error ?? `第 ${snapshot?.currentWeek ?? 1} 周 · ${snapshot?.date ?? "正在同步"} · 今日完成 ${completedToday}/${snapshot?.tasks.length ?? 0}`}
-        </section>
+        <div className="grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start">
+          <aside aria-label="学习概览" className="space-y-4 lg:sticky lg:top-[calc(var(--app-header-height)+1.5rem)]">
+            <section className="grid grid-cols-2 gap-3">
+              <Stat label="Topic" value={topics.length} detail="完整八股目录" />
+              <Stat label="已学习主问题" value={learnedCount} detail="共 394 道主问题" />
+              <Stat label="已掌握" value={masteredCount} detail="至少一次 Recall" />
+              <Stat label="待复习" value={dueCount} detail="next review 已到期" />
+            </section>
 
-        <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Stat label="Topic" value={topics.length} detail="完整八股目录" />
-          <Stat label="已学习主问题" value={learnedCount} detail="共 394 道主问题" />
-          <Stat label="已掌握" value={masteredCount} detail="至少一次 Recall" />
-          <Stat label="待复习" value={dueCount} detail="next review 已到期" />
-        </section>
+            <section className={`rounded-2xl border px-5 py-4 text-sm ${demoMode ? "border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200" : cloud.error ? "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300" : "bg-card text-muted-foreground"}`}>
+              {cloud.error ?? `第 ${snapshot?.currentWeek ?? 1} 周 · ${snapshot?.date ?? "正在同步"} · 今日完成 ${completedToday}/${snapshot?.tasks.length ?? 0}`}
+            </section>
 
-        <section className="rounded-2xl border bg-card p-5 shadow-sm">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <h2 className="font-semibold">今日 Knowledge</h2>
-              <p className="mt-1 text-sm text-muted-foreground">默认 3 个新学 + 3 个到期复习</p>
-            </div>
-            <span className="text-sm text-muted-foreground">{snapshot?.tasks.length ?? 0} 项</span>
-          </div>
-          <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {(snapshot?.tasks.length ?? 0) === 0 ? (
-              <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground sm:col-span-2 lg:col-span-3">
-                今天没有待完成任务。到期复习出现后会自动加入这里。
-              </p>
-            ) : (snapshot?.tasks ?? []).map((task) => {
-              const question = questionById.get(task.questionId);
-              if (!question) return null;
-              return (
-                <Link
-                  className="rounded-xl border bg-card p-4 transition hover:border-ring hover:shadow-sm"
-                  href={`/knowledge/${question.id}`}
-                  key={question.id}
-                >
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-muted-foreground">{task.taskType === "new" ? "新学" : "复习"}</span>
-                    <span className={task.status === "completed" ? "text-emerald-700 dark:text-emerald-400" : "text-amber-700 dark:text-amber-400"}>
-                      {task.status === "completed" ? "已完成" : "待完成"}
-                    </span>
-                  </div>
-                  <p className="mt-2 line-clamp-2 text-sm font-medium leading-6">{question.question}</p>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
+          </aside>
+          <div className="min-w-0 space-y-8">
+            <section className="rounded-3xl border bg-card p-6 shadow-sm sm:p-7">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <h2 className="text-2xl font-medium">今日 Knowledge</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">默认 3 个新学 + 3 个到期复习</p>
+                </div>
+                <span className="text-sm text-muted-foreground">{snapshot?.tasks.length ?? 0} 项</span>
+              </div>
+              <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {(snapshot?.tasks.length ?? 0) === 0 ? (
+                  <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground sm:col-span-2 lg:col-span-3">
+                    今天没有待完成任务。到期复习出现后会自动加入这里。
+                  </p>
+                ) : (snapshot?.tasks ?? []).map((task) => {
+                  const question = questionById.get(task.questionId);
+                  if (!question) return null;
+                  return (
+                    <Link
+                      className="rounded-2xl border bg-secondary/40 p-4 transition hover:border-brand/60 hover:bg-card hover:shadow-sm"
+                      href={`/knowledge/${question.id}`}
+                      key={question.id}
+                    >
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-medium text-muted-foreground">{task.taskType === "new" ? "新学" : "复习"}</span>
+                        <span className={task.status === "completed" ? "text-emerald-700 dark:text-emerald-400" : "text-amber-700 dark:text-amber-400"}>
+                          {task.status === "completed" ? "已完成" : "待完成"}
+                        </span>
+                      </div>
+                      <p className="mt-2 line-clamp-2 text-sm font-medium leading-6">{question.question}</p>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
 
-        <section className="scroll-mt-20 rounded-2xl border bg-card p-5 shadow-sm" id="due">
-          <h2 className="font-semibold">全部到期复习 · {dueCount} 道</h2>
-          <p className="mt-1 text-sm text-muted-foreground">这里包含未排入今日配额的到期题，可按需继续复习。</p>
-          <div className="mt-4 grid max-h-80 gap-2 overflow-y-auto sm:grid-cols-2">
-            {dueQuestions.length === 0 ? (
-              <p className="text-sm text-muted-foreground">目前没有到期题。</p>
-            ) : dueQuestions.map((question) => (
-              <Link
-                className="rounded-xl border p-3 text-sm font-medium leading-6 hover:border-ring hover:bg-muted"
-                href={`/knowledge/${question.id}`}
-                key={question.id}
-              >
-                {question.question}
-              </Link>
-            ))}
-          </div>
-        </section>
+            <section className="scroll-mt-20 rounded-3xl border bg-card p-6 shadow-sm sm:p-7" id="due">
+              <h2 className="text-2xl font-medium">全部到期复习 · {dueCount} 道</h2>
+              <p className="mt-1 text-sm text-muted-foreground">这里包含未排入今日配额的到期题，可按需继续复习。</p>
+              <div className="mt-4 grid max-h-80 gap-2 overflow-y-auto sm:grid-cols-2">
+                {dueQuestions.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">目前没有到期题。</p>
+                ) : dueQuestions.map((question) => (
+                  <Link
+                    className="rounded-xl border p-3 text-sm font-medium leading-6 hover:border-ring hover:bg-muted"
+                    href={`/knowledge/${question.id}`}
+                    key={question.id}
+                  >
+                    {question.question}
+                  </Link>
+                ))}
+              </div>
+            </section>
 
-        <section className="scroll-mt-20 rounded-2xl border bg-card p-5 shadow-sm" id="backlog">
-          <h2 className="font-semibold">往日待补新学 · {backlogTasks.length} 道</h2>
-          <p className="mt-1 text-sm text-muted-foreground">按原训练日期排列；“补排”表示漏训当日没有生成任务，回来后才分配。</p>
-          <div className="mt-4 grid max-h-80 gap-2 overflow-y-auto sm:grid-cols-2">
-            {backlogTasks.length === 0 ? (
-              <p className="text-sm text-muted-foreground">没有往日待补新学题。</p>
-            ) : backlogTasks.map((task) => (
-              <Link
-                className="rounded-xl border p-3 text-sm font-medium leading-6 hover:border-ring hover:bg-muted"
-                href={`/knowledge/${task.questionId}`}
-                key={`${task.date}-${task.questionId}`}
-              >
-                <span className="block text-xs text-muted-foreground">{task.date} · {task.backfilled ? "补排" : "原定任务"}</span>
-                {questionById.get(task.questionId)?.question ?? "题目不可用"}
-              </Link>
-            ))}
-          </div>
-        </section>
+            <section className="scroll-mt-20 rounded-3xl border bg-card p-6 shadow-sm sm:p-7" id="backlog">
+              <h2 className="text-2xl font-medium">往日待补新学 · {backlogTasks.length} 道</h2>
+              <p className="mt-1 text-sm text-muted-foreground">按原训练日期排列；“补排”表示漏训当日没有生成任务，回来后才分配。</p>
+              <div className="mt-4 grid max-h-80 gap-2 overflow-y-auto sm:grid-cols-2">
+                {backlogTasks.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">没有往日待补新学题。</p>
+                ) : backlogTasks.map((task) => (
+                  <Link
+                    className="rounded-xl border p-3 text-sm font-medium leading-6 hover:border-ring hover:bg-muted"
+                    href={`/knowledge/${task.questionId}`}
+                    key={`${task.date}-${task.questionId}`}
+                  >
+                    <span className="block text-xs text-muted-foreground">{task.date} · {task.backfilled ? "补排" : "原定任务"}</span>
+                    {questionById.get(task.questionId)?.question ?? "题目不可用"}
+                  </Link>
+                ))}
+              </div>
+            </section>
 
-        <Suspense fallback={<p className="text-sm text-muted-foreground">正在加载题库检索…</p>}>
-          <KnowledgeCatalogBrowser questions={questions} topics={topics} data={data} now={now} pauseStartedAt={pauseStartedAt} />
-        </Suspense>
+            <Suspense fallback={<p className="text-sm text-muted-foreground">正在加载题库检索…</p>}>
+              <KnowledgeCatalogBrowser questions={questions} topics={topics} data={data} now={now} pauseStartedAt={pauseStartedAt} />
+            </Suspense>
 
-        <details className="rounded-2xl border bg-card p-5">
-          <summary className="cursor-pointer font-semibold">按主题查看学习进度</summary>
-        <section className="mt-4">
-          <div className="flex flex-wrap gap-2" aria-label="八股分类">
-            {["全部", ...categories].map((item) => (
-              <button
-                aria-pressed={category === item}
-                className={`rounded-full px-3 py-2 text-sm font-medium ${category === item ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-muted hover:text-foreground"}`}
-                key={item}
-                onClick={() => setCategory(item)}
-                type="button"
-              >
-                {item}
-              </button>
-            ))}
+            <details className="rounded-3xl border bg-card p-6 sm:p-7">
+              <summary className="cursor-pointer text-lg font-medium marker:text-brand">按主题查看学习进度</summary>
+            <section className="mt-4">
+              <div className="flex flex-wrap gap-2" aria-label="八股分类">
+                {["全部", ...categories].map((item) => (
+                  <button
+                    aria-pressed={category === item}
+                    className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${category === item ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:bg-accent hover:text-foreground"}`}
+                    key={item}
+                    onClick={() => setCategory(item)}
+                    type="button"
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+              <div className="mt-4 grid gap-3 lg:grid-cols-2">
+                {visibleTopics.map((topic) => {
+                  const topicQuestions = questionsByTopic.get(topic.id) ?? [];
+                  return (
+                    <TopicCard
+                      data={data}
+                      key={topic.id}
+                      now={now}
+                      pauseStartedAt={pauseStartedAt}
+                      questions={topicQuestions}
+                      timeZone={snapshot?.timeZone ?? ALGORITHM_DEMO_TIME_ZONE}
+                      topic={topic}
+                    />
+                  );
+                })}
+              </div>
+            </section>
+            </details>
           </div>
-          <div className="mt-4 grid gap-3 lg:grid-cols-2">
-            {visibleTopics.map((topic) => {
-              const topicQuestions = questionsByTopic.get(topic.id) ?? [];
-              return (
-                <TopicCard
-                  data={data}
-                  key={topic.id}
-                  now={now}
-                  pauseStartedAt={pauseStartedAt}
-                  questions={topicQuestions}
-                  timeZone={snapshot?.timeZone ?? ALGORITHM_DEMO_TIME_ZONE}
-                  topic={topic}
-                />
-              );
-            })}
-          </div>
-        </section>
-        </details>
+        </div>
       </div>
     </main>
   );
@@ -315,9 +322,9 @@ export function KnowledgeOverview({
 
 function Stat({ label, value, detail }: { label: string; value: number; detail: string }) {
   return (
-    <div className="rounded-2xl border bg-card p-4 shadow-sm">
-      <p className="text-xs font-medium text-muted-foreground">{label}</p>
-      <p className="mt-2 text-2xl font-semibold">{value}</p>
+    <div className="rounded-3xl border bg-card px-5 py-5 shadow-sm">
+      <p className="eyebrow !text-muted-foreground">{label}</p>
+      <p className="mt-3 font-serif text-4xl font-medium">{value}</p>
       <p className="mt-1 text-xs text-muted-foreground">{detail}</p>
     </div>
   );
@@ -348,17 +355,17 @@ function TopicCard({
   })));
 
   return (
-    <details className="group rounded-2xl border bg-card p-5 shadow-sm">
+    <details className="group rounded-3xl border bg-card p-6 shadow-sm">
       <summary className="cursor-pointer list-none">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-medium text-muted-foreground">{topic.category}</p>
-            <h2 className="mt-1 font-semibold">{topic.name}</h2>
+            <h2 className="mt-1 font-serif text-xl font-medium">{topic.name}</h2>
           </div>
-          <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium">{Math.round(mastery)}%</span>
+          <span className="rounded-full bg-brand/12 px-2.5 py-1 text-xs font-medium text-primary">{Math.round(mastery)}%</span>
         </div>
         <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-muted">
-          <div className="h-full rounded-full bg-primary" style={{ width: `${mastery}%` }} />
+          <div className="h-full rounded-full bg-brand" style={{ width: `${mastery}%` }} />
         </div>
         <div className="mt-3 flex justify-between text-xs text-muted-foreground">
           <span>{learned}/{mainQuestions.length} 已学习</span>

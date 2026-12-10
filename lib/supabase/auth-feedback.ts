@@ -16,10 +16,24 @@ export function authErrorMessage(message: string) {
   return message;
 }
 
+export const REVIEW_CONFIRM_COOKIE = "offerpilot-review-after-confirm";
+export const CONFIRM_PATH = "/auth/confirm";
+
+export function loginDestination(value: unknown) {
+  return value === "/review" ? "/review" : "/dashboard";
+}
+
+export function loginPath(next: unknown) {
+  return loginDestination(next) === "/review" ? "/login?next=%2Freview" : "/login";
+}
+
 export function loginFeedbackUrl(
   kind: "error" | "message",
   message: string,
+  next?: unknown,
 ) {
   const feedback = kind === "error" ? authErrorMessage(message) : message;
-  return `/login?${kind}=${encodeURIComponent(feedback)}`;
+  const path = loginPath(next);
+  const separator = path.includes("?") ? "&" : "?";
+  return `${path}${separator}${kind}=${encodeURIComponent(feedback)}`;
 }

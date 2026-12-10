@@ -39,7 +39,7 @@ export function RecallHistoryPanel({
   const displayScore = (value: number | null) => value === null ? "—" : `${value}%`;
 
   return (
-    <details className="rounded-2xl border bg-card p-5 shadow-sm" open={expanded || undefined}>
+    <details className="rounded-3xl border bg-card p-5 shadow-sm" open={expanded || undefined}>
       <summary className="cursor-pointer font-semibold">回忆历史对比 · {history.count} 次（查看复习提示）</summary>
       <div className="mt-4 space-y-5 border-t pt-4">
         <div className="text-sm leading-6 text-muted-foreground">
@@ -49,7 +49,7 @@ export function RecallHistoryPanel({
           ) : <p>当前只有一次 Recall；完成下一次后会显示两次之间的遗漏变化。</p>}
         </div>
         {comparison ? (
-          <div className="space-y-3 rounded-xl border p-4">
+          <div className="space-y-3 rounded-2xl border p-4">
             <h3 className="text-sm font-semibold">上一次与本次遗漏对比</h3>
             <p className="text-xs text-muted-foreground">
               对比依据：{comparison.basis === "ai" ? "两次均已保存的 AI 语义关键点" : "两次的确定性关键点（至少一次缺少可用 AI 分析）"}。只对两次可对应的关键点判断变化；实际计分可能采用不同口径。
@@ -64,13 +64,13 @@ export function RecallHistoryPanel({
             ) : null}
           </div>
         ) : null}
-        <div className="rounded-xl bg-muted p-4">
+        <div className="rounded-2xl bg-secondary p-4">
           <h3 className="text-sm font-semibold">下次复习 · 聚焦一个点</h3>
           <p className="mt-2 break-words text-sm leading-6">{history.hint}</p>
           <p className="mt-2 text-xs text-muted-foreground">提示从已保存的遗漏或误区生成，不重新调用 AI，也不修改复习日期或 Mastery。</p>
         </div>
         {analysis ? (
-          <details className="rounded-xl border p-4">
+          <details className="rounded-2xl border p-4">
             <summary className="cursor-pointer text-sm font-semibold">查看最近一次已保存的 AI 复核</summary>
             <div className="mt-4 space-y-3 text-sm leading-6">
               <RecallScoreComparison

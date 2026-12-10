@@ -51,9 +51,9 @@ export function AiInterviewSummaryCard({
   }, [input]);
 
   return (
-    <section className="rounded-2xl border bg-card p-5">
+    <section className="rounded-3xl border bg-card p-6 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-semibold">AI 辅助解读（不计分）</h2>
+        <h2 className="text-lg font-medium">AI 辅助解读（不计分）</h2>
         <span className="rounded-full border px-3 py-1 text-xs text-muted-foreground">
           {loading
             ? "生成中 · 确定性总结已显示"

@@ -113,8 +113,8 @@ export function AiSettings() {
   }
 
   return (
-    <section className="mt-6 rounded-2xl border bg-card p-6 shadow-sm" aria-labelledby="ai-settings-title">
-      <h2 id="ai-settings-title" className="text-xl font-semibold">AI 功能</h2>
+    <section className="mt-6 scroll-mt-24 rounded-3xl border bg-card p-7 shadow-sm" aria-labelledby="ai-settings-title" id="ai">
+      <h2 id="ai-settings-title" className="text-2xl font-medium">AI 功能</h2>
       {info ? <>
         <p className="mt-2 text-sm text-muted-foreground">当前模型：{saved && savedModel ? savedModel : info.model} · {saved ? `使用个人 API Key（${provider === PERSONAL_AI_PROVIDER.qwenPayg ? "千问AI平台按量付费" : "服务器当前网关"}）` : info.defaultConfigured ? "使用服务器默认配置" : "尚未配置 API Key"}</p>
         {!saved && info.defaultConfigured && typeof info.dailyLimit === "number" ? (
@@ -133,12 +133,12 @@ export function AiSettings() {
           <label htmlFor="personal-ai-key" className="block text-sm font-medium">个人 API Key</label>
           <div className="flex flex-wrap gap-2">
             <input id="personal-ai-key" type={visible ? "text" : "password"} autoComplete="off" spellCheck={false} value={key} disabled={testing} onChange={(event) => { setKey(event.target.value); setMessage(""); }} maxLength={512} className="min-w-0 flex-1 rounded-lg border bg-background px-3 py-2 text-sm" placeholder="输入当前服务兼容的 API Key" />
-            <button type="button" onClick={() => setVisible(!visible)} className="rounded-lg border px-3 py-2 text-sm">{visible ? "隐藏" : "显示"}</button>
+            <button type="button" onClick={() => setVisible(!visible)} className="rounded-full border px-4 py-2 text-sm">{visible ? "隐藏" : "显示"}</button>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="submit" disabled={testing} className="rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-50">保存个人设置</button>
-            {saved ? <button type="button" onClick={remove} disabled={testing} className="rounded-lg border px-4 py-2 text-sm disabled:opacity-50">删除个人 Key</button> : null}
-            <button type="button" onClick={testConnection} disabled={testing} className="rounded-lg border px-4 py-2 text-sm disabled:opacity-50">{testing ? "正在测试…" : "测试连接"}</button>
+            <button type="submit" disabled={testing} className="rounded-full bg-primary px-5 py-2 text-sm text-primary-foreground shadow-sm disabled:opacity-50">保存个人设置</button>
+            {saved ? <button type="button" onClick={remove} disabled={testing} className="rounded-full border px-5 py-2 text-sm disabled:opacity-50">删除个人 Key</button> : null}
+            <button type="button" onClick={testConnection} disabled={testing} className="rounded-full border px-5 py-2 text-sm disabled:opacity-50">{testing ? "正在测试…" : "测试连接"}</button>
           </div>
           <p className="text-xs leading-5 text-muted-foreground">测试当前输入的 Key，不会自动保存；未填写时测试服务器默认配置。测试会发起一次短请求，可能产生少量费用。</p>
         </form>

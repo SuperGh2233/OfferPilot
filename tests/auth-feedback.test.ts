@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   authErrorMessage,
+  loginDestination,
   loginFeedbackUrl,
+  loginPath,
 } from "../lib/supabase/auth-feedback";
 
 describe("auth feedback", () => {
@@ -24,5 +26,16 @@ describe("auth feedback", () => {
         "For security purposes, you can only request this after 53 seconds.",
       ),
     ).toBe("请求过于频繁，请等待 53 秒后再试。");
+  });
+
+  it("preserves only the exact review entry and keeps it on form errors", () => {
+    expect(loginPath("/review")).toBe("/login?next=%2Freview");
+    const url = new URL(loginFeedbackUrl("error", "Email not confirmed", "/review"), "https://offerpilot.test");
+    expect(url.searchParams.get("next")).toBe("/review");
+    expect(url.searchParams.get("error")).toContain("邮箱尚未验证");
+    for (const invalid of ["https://other.test/review", "//other.test", "/review?next=other", ["/review"], null]) {
+      expect(loginDestination(invalid)).toBe("/dashboard");
+      expect(loginPath(invalid)).toBe("/login");
+    }
   });
 });

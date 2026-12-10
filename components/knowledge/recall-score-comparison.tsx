@@ -20,12 +20,12 @@ export function RecallScoreComparison({
   const raisedByAi = scored > deterministic;
 
   return (
-    <div className="rounded-xl border bg-card p-4">
+    <div className="rounded-2xl border bg-card p-4">
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
         两个分数口径不同，不必一致
       </p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 dark:border-emerald-900 dark:bg-emerald-950/40">
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 dark:border-emerald-900 dark:bg-emerald-950/40">
           <p className="text-xs text-emerald-800 dark:text-emerald-300">确定性加权覆盖率</p>
           <p className="mt-1 text-xl font-semibold text-emerald-900 dark:text-emerald-200">
             {`${deterministic}%`}
@@ -34,7 +34,7 @@ export function RecallScoreComparison({
             只匹配关键点原文与已登记别名
           </p>
         </div>
-        <div className="rounded-lg border border-sky-200 bg-sky-50 p-3 dark:border-sky-900 dark:bg-sky-950/40">
+        <div className="rounded-xl border border-sky-200 bg-sky-50 p-3 dark:border-sky-900 dark:bg-sky-950/40">
           <p className="text-xs text-sky-800 dark:text-sky-300">
             语义覆盖 · AI 复核{verdictLabel ? ` · ${verdictLabel}` : ""}
           </p>
