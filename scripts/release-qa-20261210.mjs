@@ -154,6 +154,10 @@ async function verifyBrowserCache(first, second) {
     await nav.getByRole("link", { name: "进度", exact: true }).click();
     await progressRequest;
     await page.getByRole("heading", { name: "Algorithm", exact: true }).waitFor();
+    const panel = page.locator(".bg-panel").first();
+    await panel.waitFor();
+    assert.equal(await panel.evaluate((node) => getComputedStyle(node).backgroundColor), "rgb(24, 23, 21)");
+    assert.equal(await panel.evaluate((node) => getComputedStyle(node).color), "rgb(250, 249, 245)");
     await previous.ready.promise;
 
     // Change accounts in the same browser tab while the earlier response is delayed.
@@ -174,7 +178,12 @@ async function verifyBrowserCache(first, second) {
     await page.getByRole("heading", { name: "今日训练", exact: true }).waitFor();
     await nav.getByRole("button", { name: "更多" }).waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
-    console.log("Browser: warm navigation with a pending request, account switch, late old-account response, and narrow dashboard passed.");
+    await page.goto(`${base}/algorithm/1`);
+    const codePanel = page.locator(".bg-code").first();
+    await codePanel.waitFor();
+    assert.equal(await codePanel.evaluate((node) => getComputedStyle(node).backgroundColor), "rgb(31, 30, 27)");
+    assert.equal(await codePanel.evaluate((node) => getComputedStyle(node).color), "rgb(250, 249, 245)");
+    console.log("Browser: account-scoped cache, theme toggling, progress/code surfaces, and narrow dashboard passed.");
   } finally {
     previous.release.resolve();
     next.release.resolve();
