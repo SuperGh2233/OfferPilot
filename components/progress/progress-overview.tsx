@@ -189,18 +189,18 @@ export function ProgressOverview({
 
   return (
     <div className="mt-8 flex flex-col gap-6">
-      <section className="training-hero-dark rounded-3xl bg-[#181715] p-7 text-[#faf9f5] shadow-sm sm:p-10">
+      <section className="training-hero-dark rounded-3xl bg-panel p-7 text-panel-foreground shadow-sm sm:p-10">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="eyebrow">
               第一训练周期 · Day {cycle.day} / 42
             </p>
             <h2 className="mt-4 font-serif text-7xl leading-none font-medium">{overallCompletion}%</h2>
-            <p className="mt-3 text-sm text-[#c9c5bc]">
+            <p className="mt-3 text-sm text-panel-muted">
               已开始 {overallLearned}/{overallTotal} 个核心训练目标
             </p>
           </div>
-          <p className="max-w-sm text-sm leading-7 text-[#a09d96]">
+          <p className="max-w-sm text-sm leading-7 text-panel-subtle">
             这里统计 Hot 100 与核心 120 的学习覆盖；Mastery 和待复习单独展示，不用签到或积分稀释训练信号。
           </p>
         </div>

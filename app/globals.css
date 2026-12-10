@@ -5,6 +5,14 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --color-code: var(--code-surface);
+  --color-code-foreground: var(--code-foreground);
+  --color-code-muted: var(--code-muted);
+  --color-code-caret: var(--code-caret);
+  --color-panel: var(--panel-surface);
+  --color-panel-foreground: var(--panel-foreground);
+  --color-panel-muted: var(--panel-muted);
+  --color-panel-subtle: var(--panel-subtle);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
@@ -139,6 +147,15 @@
   --accent-foreground: var(--foreground);
   --accent: #efe9de;
   --brand: #cc785c;
+  /* 始终为深色的表面（代码窗口 / 数据总览面板），浅色与深色模式共用 */
+  --code-surface: #1f1e1b;
+  --code-foreground: #faf9f5;
+  --code-muted: #a09d96;
+  --code-caret: #d98a6e;
+  --panel-surface: #181715;
+  --panel-foreground: #faf9f5;
+  --panel-muted: #c9c5bc;
+  --panel-subtle: #a09d96;
   --app-header-height: calc(3.75rem + 1px + env(safe-area-inset-top, 0px));
   --destructive: #c64545;
   --chart-1: #cc785c;

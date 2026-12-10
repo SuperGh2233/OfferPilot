@@ -563,7 +563,7 @@ export function AlgorithmTraining({
       <textarea
         autoCapitalize="off"
         autoCorrect="off"
-        className="min-h-80 resize-y rounded-2xl border border-transparent bg-[#1f1e1b] px-5 py-4 font-mono text-sm font-normal leading-7 text-[#faf9f5] caret-[#d98a6e] outline-none placeholder:text-[#a09d96] focus-visible:ring-3 focus-visible:ring-ring/50 lg:min-h-[30rem]"
+        className="min-h-80 resize-y rounded-2xl border border-transparent bg-code px-5 py-4 font-mono text-sm font-normal leading-7 text-code-foreground caret-code-caret outline-none placeholder:text-code-muted focus-visible:ring-3 focus-visible:ring-ring/50 lg:min-h-[30rem]"
         id="java-code"
         maxLength={20_000}
         onChange={(event) => applyCode(event.target.value, activeAttempt.id)}
@@ -581,7 +581,7 @@ export function AlgorithmTraining({
   const starterPreview = (
     <div className="mt-6 rounded-2xl border bg-secondary/60 p-4">
       <p className="text-sm font-medium">Java 初始代码</p>
-      <pre className="mt-3 max-h-80 overflow-auto rounded-xl bg-[#1f1e1b] p-5 font-mono text-sm leading-7 text-[#faf9f5]">
+      <pre className="mt-3 max-h-80 overflow-auto rounded-xl bg-code p-5 font-mono text-sm leading-7 text-code-foreground">
         <code>{problem.javaStarterCode}</code>
       </pre>
       <p className="mt-3 text-xs text-muted-foreground">
