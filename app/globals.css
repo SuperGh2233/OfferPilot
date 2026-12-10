@@ -174,6 +174,13 @@
   --sidebar-ring: #cc785c;
 }
 
+@media (min-width: 1024px) {
+  :root {
+    /* 桌面端导航是左侧边栏，没有顶栏占位 */
+    --app-header-height: 0px;
+  }
+}
+
 .dark {
   --background: #181715;
   --foreground: #faf9f5;

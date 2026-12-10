@@ -26,7 +26,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="training-surface bg-background text-foreground">
-      <main className="mx-auto flex min-h-[calc(100dvh-var(--app-header-height))] w-full max-w-2xl flex-col px-5 py-8 sm:px-8 sm:py-16">
+      <main className="mx-auto flex min-h-[calc(100dvh-var(--app-header-height))] w-full max-w-6xl flex-col px-5 py-8 sm:px-8 sm:py-16">
         <header className="flex items-center justify-between gap-3">
           <h1 className="text-3xl sm:text-4xl">今日训练</h1>
           {localMode ? (

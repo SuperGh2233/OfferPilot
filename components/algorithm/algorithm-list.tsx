@@ -360,145 +360,151 @@ export default function AlgorithmList({
           </section>
         )}
 
-        <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <StatCard label="题库总数" value={problems.length} detail="官方 Hot 100" />
-          <StatCard label="已开始" value={learnedCount} detail={`${problems.length ? Math.round((learnedCount / problems.length) * 100) : 0}% 已学习`} />
-          <StatCard label="已掌握" value={masteredCount} detail="高分且完成间隔复刷" />
-          <StatCard label="待复习" value={dueCount} detail={`今日完成 ${todayCompletedCount}/${snapshot?.tasks.length ?? 0}`} />
-        </section>
+        <div className="grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start">
+          <aside aria-label="筛选与统计" className="space-y-4 lg:sticky lg:top-[calc(var(--app-header-height)+1.5rem)] lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto lg:pr-1">
+            <section className="grid grid-cols-2 gap-3">
+              <StatCard label="题库总数" value={problems.length} detail="官方 Hot 100" />
+              <StatCard label="已开始" value={learnedCount} detail={`${problems.length ? Math.round((learnedCount / problems.length) * 100) : 0}% 已学习`} />
+              <StatCard label="已掌握" value={masteredCount} detail="高分且完成间隔复刷" />
+              <StatCard label="待复习" value={dueCount} detail={`今日完成 ${todayCompletedCount}/${snapshot?.tasks.length ?? 0}`} />
+            </section>
 
-        <details className="rounded-3xl border bg-card shadow-sm">
-          <summary className="cursor-pointer px-5 py-5 text-lg font-medium marker:text-brand sm:px-7">
-            导入做过的题
-          </summary>
-          <form onSubmit={handleImport} className="border-t px-5 py-5 sm:px-7">
-            <label htmlFor="algorithm-import" className="text-sm font-medium">
-              每行粘贴一道题
-            </label>
-            <p className="mt-1 text-sm leading-6 text-muted-foreground">
-              支持题号、[题号]题名或 LeetCode 题目链接。导入后不会直接判定为掌握，也不会覆盖现有训练记录。
-            </p>
-            <textarea
-              id="algorithm-import"
-              value={importText}
-              onChange={(event) => {
-                setImportText(event.target.value);
-                setImportMessage(null);
-              }}
-              rows={5}
-              placeholder={"1\n[49]字母异位词分组\nhttps://leetcode.cn/problems/longest-substring-without-repeating-characters/"}
-              className="mt-3 w-full resize-y rounded-2xl border bg-background px-4 py-3 font-mono text-sm leading-6 outline-none transition"
-            />
-            <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-muted-foreground">
-                已识别 {importPreview.problemIds.length} 道 · 可导入 {importableProblemIds.length} 道
-                {importPreview.unmatchedEntries.length > 0
-                  ? ` · ${importPreview.unmatchedEntries.length} 项未匹配`
-                  : ""}
-              </p>
-              <button
-                type="submit"
-                disabled={!data || importableProblemIds.length === 0 || importing}
-                className="rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-sm transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {importing ? "正在导入…" : `确认导入 ${importableProblemIds.length} 道`}
-              </button>
-            </div>
-            {importMessage ? (
-              <p
-                aria-live="polite"
-                className={`mt-3 text-sm ${importMessage.kind === "success" ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}`}
-              >
-                {importMessage.text}
-              </p>
-            ) : null}
-          </form>
-        </details>
+            <section className="scroll-mt-20 rounded-3xl border bg-card p-5 shadow-sm sm:p-6" id="problems">
+              <div className="flex flex-col gap-4">
+                <div className="flex flex-wrap gap-2" aria-label="训练状态筛选">
+                  {FILTERS.map((item) => {
+                    const selected = item.key === filter;
+                    return (
+                      <button
+                        key={item.key}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => setFilter(item.key)}
+                        className={`rounded-full px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+                          selected
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-secondary text-muted-foreground hover:bg-accent hover:text-foreground"
+                        }`}
+                      >
+                        {item.label}
+                        <span className={`ml-1.5 ${selected ? "text-primary-foreground/90" : "text-muted-foreground"}`}>
+                          {filterCounts[item.key]}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <span className="shrink-0 font-medium text-foreground">算法标签</span>
+                    <select
+                      value={selectedTag}
+                      onChange={(event) => setSelectedTag(event.target.value)}
+                      className="min-w-0 rounded-xl border bg-background px-3.5 py-2 text-sm text-foreground outline-none transition"
+                      aria-label="按算法标签筛选"
+                    >
+                      <option value="">全部标签</option>
+                      {tags.map((tag) => (
+                        <option key={tag} value={tag}>
+                          {tag}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <p className="text-sm text-muted-foreground">
+                    显示 {visibleProblems.length} / {problems.length} 道题
+                    {selectedTag ? ` · 标签：${selectedTag}` : ""}
+                  </p>
+                </div>
+              </div>
+            </section>
 
-        <section className="scroll-mt-20 rounded-3xl border bg-card p-5 shadow-sm sm:p-6" id="problems">
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-wrap gap-2" aria-label="训练状态筛选">
-              {FILTERS.map((item) => {
-                const selected = item.key === filter;
-                return (
+            <details className="rounded-3xl border bg-card shadow-sm">
+              <summary className="cursor-pointer px-5 py-5 text-lg font-medium marker:text-brand sm:px-7">
+                导入做过的题
+              </summary>
+              <form onSubmit={handleImport} className="border-t px-5 py-5 sm:px-7">
+                <label htmlFor="algorithm-import" className="text-sm font-medium">
+                  每行粘贴一道题
+                </label>
+                <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                  支持题号、[题号]题名或 LeetCode 题目链接。导入后不会直接判定为掌握，也不会覆盖现有训练记录。
+                </p>
+                <textarea
+                  id="algorithm-import"
+                  value={importText}
+                  onChange={(event) => {
+                    setImportText(event.target.value);
+                    setImportMessage(null);
+                  }}
+                  rows={5}
+                  placeholder={"1\n[49]字母异位词分组\nhttps://leetcode.cn/problems/longest-substring-without-repeating-characters/"}
+                  className="mt-3 w-full resize-y rounded-2xl border bg-background px-4 py-3 font-mono text-sm leading-6 outline-none transition"
+                />
+                <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-sm text-muted-foreground">
+                    已识别 {importPreview.problemIds.length} 道 · 可导入 {importableProblemIds.length} 道
+                    {importPreview.unmatchedEntries.length > 0
+                      ? ` · ${importPreview.unmatchedEntries.length} 项未匹配`
+                      : ""}
+                  </p>
                   <button
-                    key={item.key}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => setFilter(item.key)}
-                    className={`rounded-full px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
-                      selected
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-secondary text-muted-foreground hover:bg-accent hover:text-foreground"
-                    }`}
+                    type="submit"
+                    disabled={!data || importableProblemIds.length === 0 || importing}
+                    className="rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-sm transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {item.label}
-                    <span className={`ml-1.5 ${selected ? "text-primary-foreground/90" : "text-muted-foreground"}`}>
-                      {filterCounts[item.key]}
-                    </span>
+                    {importing ? "正在导入…" : `确认导入 ${importableProblemIds.length} 道`}
                   </button>
-                );
-              })}
-            </div>
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <label className="flex items-center gap-2 text-sm text-muted-foreground">
-                <span className="shrink-0 font-medium text-foreground">算法标签</span>
-                <select
-                  value={selectedTag}
-                  onChange={(event) => setSelectedTag(event.target.value)}
-                  className="min-w-0 rounded-xl border bg-background px-3.5 py-2 text-sm text-foreground outline-none transition"
-                  aria-label="按算法标签筛选"
-                >
-                  <option value="">全部标签</option>
-                  {tags.map((tag) => (
-                    <option key={tag} value={tag}>
-                      {tag}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <p className="text-sm text-muted-foreground">
-                显示 {visibleProblems.length} / {problems.length} 道题
-                {selectedTag ? ` · 标签：${selectedTag}` : ""}
-              </p>
-            </div>
-          </div>
-        </section>
+                </div>
+                {importMessage ? (
+                  <p
+                    aria-live="polite"
+                    className={`mt-3 text-sm ${importMessage.kind === "success" ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}`}
+                  >
+                    {importMessage.text}
+                  </p>
+                ) : null}
+              </form>
+            </details>
 
-        {visibleProblems.length === 0 ? (
-          <section className="rounded-3xl border border-dashed bg-card px-6 py-16 text-center">
-            <p className="font-serif text-2xl font-medium">这个筛选下还没有题目</p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {filter === "today"
-                ? "今天的任务已经完成，或者计划还没有生成任务。"
-                : "换一个筛选条件，继续浏览 Hot 100。"}
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setFilter("all");
-                setSelectedTag("");
-              }}
-              className="mt-6 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-sm transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              查看全部题目
-            </button>
-          </section>
-        ) : (
-          <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="Hot 100 题目列表">
-            {visibleProblems.map((problem) => (
-              <AlgorithmCard
-                backlogTask={backlogById.get(problem.id)}
-                key={problem.id}
-                problem={problem}
-                data={data}
-                isToday={todayTaskIds.has(problem.id)}
-                now={now}
-                timeZone={snapshot?.timeZone ?? "Asia/Shanghai"}
-              />
-            ))}
-          </section>
-        )}
+          </aside>
+          <div className="min-w-0">
+            {visibleProblems.length === 0 ? (
+              <section className="rounded-3xl border border-dashed bg-card px-6 py-16 text-center">
+                <p className="font-serif text-2xl font-medium">这个筛选下还没有题目</p>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {filter === "today"
+                    ? "今天的任务已经完成，或者计划还没有生成任务。"
+                    : "换一个筛选条件，继续浏览 Hot 100。"}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilter("all");
+                    setSelectedTag("");
+                  }}
+                  className="mt-6 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-sm transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  查看全部题目
+                </button>
+              </section>
+            ) : (
+              <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Hot 100 题目列表">
+                {visibleProblems.map((problem) => (
+                  <AlgorithmCard
+                    backlogTask={backlogById.get(problem.id)}
+                    key={problem.id}
+                    problem={problem}
+                    data={data}
+                    isToday={todayTaskIds.has(problem.id)}
+                    now={now}
+                    timeZone={snapshot?.timeZone ?? "Asia/Shanghai"}
+                  />
+                ))}
+              </section>
+            )}
+          </div>
+        </div>
       </div>
     </main>
   );

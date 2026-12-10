@@ -24,7 +24,7 @@ export function DailyTrainingFocus({ focus, paused = false, error, onRetry }: {
     : null;
 
   return (
-    <section aria-label="今日训练行动" className="training-hero training-enter rounded-3xl border bg-card p-6 sm:p-10">
+    <section aria-label="今日训练行动" className="training-hero training-enter rounded-3xl border bg-card p-6 sm:p-10 lg:flex lg:h-full lg:flex-col lg:justify-center">
       <p className="eyebrow mb-3">Today</p>
       <h2 className="text-3xl leading-tight sm:text-4xl" aria-live="polite">{title}</h2>
       {paused ? (

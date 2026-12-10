@@ -272,7 +272,7 @@ export function ReviewSession({
   const remaining = queue.length;
 
   return (
-    <main className="mx-auto flex min-h-[calc(100dvh-var(--app-header-height))] w-full max-w-xl flex-col px-4 pt-6 sm:pt-10">
+    <main className="mx-auto flex min-h-[calc(100dvh-var(--app-header-height))] w-full max-w-xl flex-col px-4 pt-6 sm:pt-10 lg:max-w-6xl lg:px-8 lg:pt-14">
       <header>
         <p className="eyebrow mb-2">Daily review</p>
         <h1 className="scroll-mt-[calc(var(--app-header-height)+1rem)] text-3xl outline-none sm:text-4xl" ref={sessionHeading} tabIndex={-1}>八股复习</h1>
@@ -289,89 +289,106 @@ export function ReviewSession({
         <LoadIssue message={cardError ?? `有 ${missing.size} 道题暂时未能加载。`} onRetry={retryCards} disabled={status !== "idle"} />
       ) : null}
 
-      {!data ? null : !current ? (
-        <section className="training-enter mt-10 rounded-3xl border bg-card p-8 text-center shadow-sm">
-          <p className="training-success-mark mx-auto grid size-12 place-items-center rounded-full bg-emerald-100 text-xl text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" aria-hidden="true">✓</p>
-          <h2 className="mt-4 text-2xl font-medium">{missing.size ? "已完成当前可用的复习卡片" : "今天的八股复习完成了"}</h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            下一次到期：{formatDateTime(nextKnowledgeReviewAt(data, clock), timeZone)}
-          </p>
-          <div className="mt-6 flex flex-col gap-2">
-            <Link className="training-primary inline-flex h-12 items-center justify-center rounded-full bg-primary text-sm font-medium shadow-sm text-primary-foreground motion-safe:transition-transform motion-safe:active:scale-[0.98]" href="/dashboard">回到今日面板</Link>
-            <Link className="inline-flex h-12 items-center justify-center rounded-full border text-sm font-medium" href="/knowledge">浏览题库</Link>
-          </div>
-        </section>
-      ) : !card ? (
-        cardError ? null : <p className="mt-10 text-center text-sm text-muted-foreground">正在载入题目…</p>
-      ) : recallOutcome ? (
-        <>
-          <ReviewRecallFeedback
-            attempt={recallOutcome.attempt}
-            question={recallOutcome.card.question}
-            mastery={recallOutcome.state.mastery}
-            nextReviewLabel={formatDateTime(recallOutcome.state.nextReviewAt, timeZone)}
-            aiNote={recallOutcome.aiNote}
-            referenceAnswer={recallOutcome.card.shortAnswer}
-          />
-          <ActionBar>
-            <Button className="training-primary h-12 w-full rounded-full text-base motion-safe:active:scale-[0.98]" onClick={next} type="button">下一张</Button>
-          </ActionBar>
-        </>
-      ) : current.mode === "learn" ? (
-        <>
-          <section className="mt-5 flex-1 space-y-4 pb-40 sm:mt-6">
-            <CardHeading key={current.questionId} item={current} card={card} label="新题" />
-            {revealed ? (
-              <div className="training-enter space-y-5 rounded-3xl border bg-card p-6 text-sm">
-                {card.shortAnswer ? <p className="whitespace-pre-wrap rounded-2xl border-l-4 border-brand bg-secondary p-4 font-serif text-lg leading-8">{card.shortAnswer}</p> : null}
-                {card.keyPoints.length > 0 ? (
-                  <div>
-                    <p className="eyebrow">要记住的关键点</p>
-                    <ul className="mt-3 list-disc space-y-2 pl-5 text-[0.95rem] leading-7 text-foreground/80 marker:text-brand">
-                      {card.keyPoints.map((point) => <li key={point}>{point}</li>)}
-                    </ul>
+      <div className="lg:mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start lg:gap-10">
+        <div className="flex min-w-0 flex-1 flex-col">
+          {!data ? null : !current ? (
+            <section className="training-enter mt-10 rounded-3xl border bg-card p-8 text-center shadow-sm">
+              <p className="training-success-mark mx-auto grid size-12 place-items-center rounded-full bg-emerald-100 text-xl text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" aria-hidden="true">✓</p>
+              <h2 className="mt-4 text-2xl font-medium">{missing.size ? "已完成当前可用的复习卡片" : "今天的八股复习完成了"}</h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                下一次到期：{formatDateTime(nextKnowledgeReviewAt(data, clock), timeZone)}
+              </p>
+              <div className="mt-6 flex flex-col gap-2">
+                <Link className="training-primary inline-flex h-12 items-center justify-center rounded-full bg-primary text-sm font-medium shadow-sm text-primary-foreground motion-safe:transition-transform motion-safe:active:scale-[0.98]" href="/dashboard">回到今日面板</Link>
+                <Link className="inline-flex h-12 items-center justify-center rounded-full border text-sm font-medium" href="/knowledge">浏览题库</Link>
+              </div>
+            </section>
+          ) : !card ? (
+            cardError ? null : <p className="mt-10 text-center text-sm text-muted-foreground">正在载入题目…</p>
+          ) : recallOutcome ? (
+            <>
+              <ReviewRecallFeedback
+                attempt={recallOutcome.attempt}
+                question={recallOutcome.card.question}
+                mastery={recallOutcome.state.mastery}
+                nextReviewLabel={formatDateTime(recallOutcome.state.nextReviewAt, timeZone)}
+                aiNote={recallOutcome.aiNote}
+                referenceAnswer={recallOutcome.card.shortAnswer}
+              />
+              <ActionBar>
+                <Button className="training-primary h-12 w-full rounded-full text-base motion-safe:active:scale-[0.98]" onClick={next} type="button">下一张</Button>
+              </ActionBar>
+            </>
+          ) : current.mode === "learn" ? (
+            <>
+              <section className="mt-5 flex-1 space-y-4 pb-40 sm:mt-6 lg:pb-0">
+                <CardHeading key={current.questionId} item={current} card={card} label="新题" />
+                {revealed ? (
+                  <div className="training-enter space-y-5 rounded-3xl border bg-card p-6 text-sm">
+                    {card.shortAnswer ? <p className="whitespace-pre-wrap rounded-2xl border-l-4 border-brand bg-secondary p-4 font-serif text-lg leading-8">{card.shortAnswer}</p> : null}
+                    {card.keyPoints.length > 0 ? (
+                      <div>
+                        <p className="eyebrow">要记住的关键点</p>
+                        <ul className="mt-3 list-disc space-y-2 pl-5 text-[0.95rem] leading-7 text-foreground/80 marker:text-brand">
+                          {card.keyPoints.map((point) => <li key={point}>{point}</li>)}
+                        </ul>
+                      </div>
+                    ) : null}
                   </div>
-                ) : null}
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">先在心里想一想怎么回答，再看答案。</p>
-            )}
-          </section>
-          <ActionBar>
-            {revealed ? (
-              <div className="grid grid-cols-2 gap-2">
-                {KNOWLEDGE_SELF_RATINGS.map((rating) => (
-                  <Button
-                    className="h-12 rounded-full"
-                    disabled={status !== "idle"}
-                    key={rating.value}
-                    onClick={() => void learn(rating.value)}
-                    type="button"
-                    variant={rating.value >= 3 ? "default" : "outline"}
-                  >
-                    {rating.label}
-                  </Button>
-                ))}
-              </div>
-            ) : (
-              <Button className="training-primary h-12 w-full rounded-full text-base motion-safe:active:scale-[0.98]" onClick={() => {
-                setActiveItem(current);
-                setRevealed(true);
-              }} type="button">看答案</Button>
-            )}
-          </ActionBar>
-        </>
-      ) : (
-        <ReviewRecallForm
-          key={current.questionId}
-          item={current}
-          card={card}
-          draftScope={draftScope}
-          status={status}
-          onEdit={() => setActiveItem(current)}
-          onRecall={(answer) => void recall(answer)}
-        />
-      )}
+                ) : (
+                  <p className="text-sm text-muted-foreground">先在心里想一想怎么回答，再看答案。</p>
+                )}
+              </section>
+              <ActionBar>
+                {revealed ? (
+                  <div className="grid grid-cols-2 gap-2">
+                    {KNOWLEDGE_SELF_RATINGS.map((rating) => (
+                      <Button
+                        className="h-12 rounded-full"
+                        disabled={status !== "idle"}
+                        key={rating.value}
+                        onClick={() => void learn(rating.value)}
+                        type="button"
+                        variant={rating.value >= 3 ? "default" : "outline"}
+                      >
+                        {rating.label}
+                      </Button>
+                    ))}
+                  </div>
+                ) : (
+                  <Button className="training-primary h-12 w-full rounded-full text-base motion-safe:active:scale-[0.98]" onClick={() => {
+                    setActiveItem(current);
+                    setRevealed(true);
+                  }} type="button">看答案</Button>
+                )}
+              </ActionBar>
+            </>
+          ) : (
+            <ReviewRecallForm
+              key={current.questionId}
+              item={current}
+              card={card}
+              draftScope={draftScope}
+              status={status}
+              onEdit={() => setActiveItem(current)}
+              onRecall={(answer) => void recall(answer)}
+            />
+          )}
+        </div>
+        <aside aria-label="本次复习概览" className="hidden lg:sticky lg:top-[calc(var(--app-header-height)+2rem)] lg:block">
+          <div className="rounded-3xl border bg-card p-6 shadow-sm">
+            <p className="eyebrow">Session</p>
+            <p className="mt-3 font-serif text-5xl font-medium tabular-nums">{data ? remaining : "–"}</p>
+            <p className="mt-1 text-sm text-muted-foreground">张待复习</p>
+            <progress aria-label="本次复习进度" className="training-progress mt-5 h-1.5 w-full" max={Math.max(1, doneCount + remaining)} value={doneCount} />
+            <dl className="mt-5 space-y-3 border-t pt-4 text-sm">
+              <div className="flex justify-between gap-3"><dt className="text-muted-foreground">本次已完成</dt><dd className="tabular-nums">{doneCount} 张</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-muted-foreground">本次总计</dt><dd className="tabular-nums">{doneCount + remaining} 张</dd></div>
+            </dl>
+          </div>
+          <p className="mt-4 px-2 text-xs leading-6 text-muted-foreground">先在心里回忆再作答；想不起来也如实提交，系统会据此安排下一次复习。</p>
+        </aside>
+      </div>
     </main>
   );
 }
@@ -403,7 +420,7 @@ function ReviewRecallForm({ item, card, draftScope, status, onEdit, onRecall }: 
   }
 
   return (
-    <form className="mt-5 flex flex-1 flex-col pb-32 sm:mt-6" onSubmit={submit}>
+    <form className="mt-5 flex flex-1 flex-col pb-32 sm:mt-6 lg:pb-0" onSubmit={submit}>
       <CardHeading item={item} card={card} label="回忆" />
       <label className="mt-4 text-sm text-muted-foreground" htmlFor="review-answer">
         用自己的话说出要点，可以用键盘上的语音听写输入
@@ -451,8 +468,8 @@ function CardHeading({ item, card, label }: { item: ReviewQueueItem; card: Knowl
 
 function ActionBar({ children }: { children: ReactNode }) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pt-3 pr-[max(1rem,env(safe-area-inset-right))] pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] backdrop-blur sm:inset-x-auto sm:left-1/2 sm:w-full sm:max-w-xl sm:-translate-x-1/2 sm:rounded-t-3xl sm:border-x">
-      <div className="mx-auto w-full max-w-xl">{children}</div>
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 lg:static lg:z-auto lg:mt-6 lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none pt-3 pr-[max(1rem,env(safe-area-inset-right))] pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] backdrop-blur sm:inset-x-auto sm:left-1/2 sm:w-full sm:max-w-xl sm:-translate-x-1/2 sm:rounded-t-3xl sm:border-x lg:left-auto lg:max-w-none lg:translate-x-0 lg:rounded-none lg:border-x-0">
+      <div className="mx-auto w-full max-w-xl lg:max-w-none">{children}</div>
     </div>
   );
 }

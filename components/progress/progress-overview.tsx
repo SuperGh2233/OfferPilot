@@ -207,47 +207,53 @@ export function ProgressOverview({
         <ProgressBar value={overallCompletion} dark />
       </section>
 
-      <section className="grid gap-4 lg:grid-cols-2">
-        <CatalogCard description="LeetCode Hot 100" progress={algorithmProgress} title="Algorithm" />
-        <CatalogCard description="六周核心主问题" progress={knowledgeProgress} title="Knowledge" />
-      </section>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+        <div className="flex min-w-0 flex-col gap-6">
+          <section className="grid gap-4 lg:grid-cols-2">
+            <CatalogCard description="LeetCode Hot 100" progress={algorithmProgress} title="Algorithm" />
+            <CatalogCard description="六周核心主问题" progress={knowledgeProgress} title="Knowledge" />
+          </section>
 
-      <section className="grid gap-4 lg:grid-cols-2">
-        <CategoryCard rows={algorithmCategories} title="算法分类 Mastery" />
-        <CategoryCard rows={knowledgeCategories} title="八股分类 Mastery" />
-      </section>
+          <section className="grid gap-4 lg:grid-cols-2">
+            <CategoryCard rows={algorithmCategories} title="算法分类 Mastery" />
+            <CategoryCard rows={knowledgeCategories} title="八股分类 Mastery" />
+          </section>
 
-      <section className="rounded-3xl border bg-card p-7 shadow-sm">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <h2 className="text-xl font-medium">薄弱 Topic Top 10</h2>
-            <p className="mt-1 text-sm text-muted-foreground">只显示已经开始训练的 Topic。</p>
-          </div>
-          <Link className="text-sm font-medium text-primary underline-offset-4 hover:underline" href="/knowledge">
-            去复习 →
-          </Link>
         </div>
-        {weakTopics.length > 0 ? (
-          <div className="mt-4 divide-y">
-            {weakTopics.map((topic, index) => (
-              <div className="grid grid-cols-[2rem_1fr_auto] items-center gap-3 py-3" key={topic.id}>
-                <span className="font-serif text-lg text-muted-foreground">{index + 1}</span>
-                <div>
-                  <p className="text-sm font-medium">{topic.name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {topic.category} · 已学习 {topic.attempted}{topic.due > 0 ? ` · ${topic.due} 道到期` : ""}
-                  </p>
-                </div>
-                <span className="font-serif text-xl font-medium text-rose-700 dark:text-rose-400">{Math.round(topic.mastery)}%</span>
+        <aside aria-label="薄弱 Topic" className="lg:sticky lg:top-[calc(var(--app-header-height)+1.5rem)]">
+          <section className="rounded-3xl border bg-card p-6 shadow-sm">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-medium">薄弱 Topic Top 10</h2>
+                <p className="mt-1 text-sm text-muted-foreground">只显示已经开始训练的 Topic。</p>
               </div>
-            ))}
-          </div>
-        ) : (
-          <p className="mt-4 rounded-2xl bg-secondary p-5 text-sm text-muted-foreground">
-            完成一次八股 Learn 或 Recall 后，这里会出现真实薄弱 Topic。
-          </p>
-        )}
-      </section>
+              <Link className="text-sm font-medium text-primary underline-offset-4 hover:underline" href="/knowledge">
+                去复习 →
+              </Link>
+            </div>
+            {weakTopics.length > 0 ? (
+              <div className="mt-4 divide-y">
+                {weakTopics.map((topic, index) => (
+                  <div className="grid grid-cols-[2rem_1fr_auto] items-center gap-3 py-3" key={topic.id}>
+                    <span className="font-serif text-lg text-muted-foreground">{index + 1}</span>
+                    <div>
+                      <p className="text-sm font-medium">{topic.name}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {topic.category} · 已学习 {topic.attempted}{topic.due > 0 ? ` · ${topic.due} 道到期` : ""}
+                      </p>
+                    </div>
+                    <span className="font-serif text-xl font-medium text-rose-700 dark:text-rose-400">{Math.round(topic.mastery)}%</span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-4 rounded-2xl bg-secondary p-5 text-sm text-muted-foreground">
+                完成一次八股 Learn 或 Recall 后，这里会出现真实薄弱 Topic。
+              </p>
+            )}
+          </section>
+        </aside>
+      </div>
     </div>
   );
 }

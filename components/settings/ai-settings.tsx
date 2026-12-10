@@ -113,7 +113,7 @@ export function AiSettings() {
   }
 
   return (
-    <section className="mt-6 rounded-3xl border bg-card p-7 shadow-sm" aria-labelledby="ai-settings-title">
+    <section className="mt-6 scroll-mt-24 rounded-3xl border bg-card p-7 shadow-sm" aria-labelledby="ai-settings-title" id="ai">
       <h2 id="ai-settings-title" className="text-2xl font-medium">AI 功能</h2>
       {info ? <>
         <p className="mt-2 text-sm text-muted-foreground">当前模型：{saved && savedModel ? savedModel : info.model} · {saved ? `使用个人 API Key（${provider === PERSONAL_AI_PROVIDER.qwenPayg ? "千问AI平台按量付费" : "服务器当前网关"}）` : info.defaultConfigured ? "使用服务器默认配置" : "尚未配置 API Key"}</p>

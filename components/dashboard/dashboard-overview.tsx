@@ -310,15 +310,49 @@ export function DashboardOverview({
 
   return (
     <div className="mt-8 space-y-6 sm:mt-10">
-      <DailyTrainingFocus focus={focus} paused={paused} error={cloud.error} onRetry={retry} />
+      <div className="grid gap-6 lg:grid-cols-12 lg:items-stretch">
+        <div className="lg:col-span-7">
+          <DailyTrainingFocus focus={focus} paused={paused} error={cloud.error} onRetry={retry} />
+        </div>
+        <aside aria-label="训练进度" className="flex flex-col gap-4 lg:col-span-5">
+          <section className="rounded-3xl border bg-card p-6 shadow-sm">
+            <p className="eyebrow">Progress</p>
+            <dl className="mt-4 grid grid-cols-3 gap-3">
+              <Metric label="训练周期" value={cycle.isFirstCycleComplete ? "持续复习" : `第 ${cycle.day} / 42 天`} />
+              <Metric label="本周任务完成" value={`${weekly.completed} / ${weekly.total}`} />
+              <Metric label="连续训练" value={`${streak} 天`} />
+            </dl>
+            <div className="mt-5 grid gap-3">
+              <TrainingCard
+                counts={algorithmCounts}
+                detail={algorithmMastery === null ? "尚未训练" : `已训练题平均掌握度 ${algorithmMastery}%`}
+                href="/algorithm"
+                labels={["新题", "复习 / 强化"]}
+                title="算法"
+              />
+              <TrainingCard
+                counts={knowledgeCounts}
+                href="/knowledge"
+                labels={["新学", "复习"]}
+                title="八股"
+              />
+            </div>
+            <Link className="mt-4 inline-block text-sm font-medium text-primary underline underline-offset-4" href="/progress">
+              查看完整进度
+            </Link>
+          </section>
+          <Link className="group flex items-center justify-between gap-4 rounded-3xl bg-panel p-6 text-panel-foreground shadow-sm transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:hover:-translate-y-0.5" href="/interview">
+            <span>
+              <span className="eyebrow block">Mock interview</span>
+              <span className="mt-2 block font-serif text-2xl font-medium">开始模拟面试</span>
+            </span>
+            <span aria-hidden="true" className="text-2xl text-brand motion-safe:transition-transform motion-safe:group-hover:translate-x-1">→</span>
+          </Link>
+        </aside>
+      </div>
 
-      <section aria-label="更多训练与进度" className="divide-y overflow-hidden rounded-3xl border bg-card shadow-sm">
-        <Link className="group flex min-h-14 items-center justify-between gap-3 px-5 text-base font-medium transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring sm:px-6" href="/interview">
-          开始模拟面试
-          <span aria-hidden="true" className="text-brand motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5">→</span>
-        </Link>
-        {hasBacklog ? (
-          <DashboardDisclosure title="补做任务">
+      {hasBacklog ? (
+        <DashboardDisclosure defaultOpen title="补做任务">
             <div className="grid gap-3 sm:grid-cols-3">
               <BacklogMetric label="漏训天数" value={`${backlog.missedTrainingDays} 天`} />
               <BacklogMetric
@@ -352,35 +386,9 @@ export function DashboardOverview({
               ) : null}
             </div>
           </DashboardDisclosure>
-        ) : null}
+      ) : null}
 
-        <DashboardDisclosure title="训练进度">
-          <dl className="grid grid-cols-3 gap-3 rounded-2xl bg-secondary px-4 py-5 sm:px-5">
-            <Metric label="训练周期" value={cycle.isFirstCycleComplete ? "持续复习" : `第 ${cycle.day} / 42 天`} />
-            <Metric label="本周任务完成" value={`${weekly.completed} / ${weekly.total}`} />
-            <Metric label="连续训练" value={`${streak} 天`} />
-          </dl>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <TrainingCard
-              counts={algorithmCounts}
-              detail={algorithmMastery === null ? "尚未训练" : `已训练题平均掌握度 ${algorithmMastery}%`}
-              href="/algorithm"
-              labels={["新题", "复习 / 强化"]}
-              title="算法"
-            />
-            <TrainingCard
-              counts={knowledgeCounts}
-              href="/knowledge"
-              labels={["新学", "复习"]}
-              title="八股"
-            />
-          </div>
-          <Link className="inline-block text-sm font-medium text-primary underline underline-offset-4" href="/progress">
-            查看完整进度
-          </Link>
-        </DashboardDisclosure>
-
-        <DashboardDisclosure title="学习路径与薄弱点">
+      <DashboardDisclosure title="学习路径与薄弱点">
           <KnowledgeLearningPath items={learningPathItems} />
           <KnowledgeAbilityMap categories={knowledgeCategoryAbility} topics={knowledgeTopicAbility} />
           <div className="grid gap-3 sm:grid-cols-2">
@@ -413,14 +421,13 @@ export function DashboardOverview({
             </WeaknessCard>
           </div>
         </DashboardDisclosure>
-      </section>
     </div>
   );
 }
 
-function DashboardDisclosure({ children, title }: { children: React.ReactNode; title: string }) {
+function DashboardDisclosure({ children, defaultOpen = false, title }: { children: React.ReactNode; defaultOpen?: boolean; title: string }) {
   return (
-    <details className="training-disclosure group">
+    <details className="training-disclosure group overflow-hidden rounded-3xl border bg-card shadow-sm" open={defaultOpen}>
       <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 text-base font-medium transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring sm:px-6 [&::-webkit-details-marker]:hidden">
         {title}
         <span aria-hidden="true" className="mr-1 size-2 shrink-0 -translate-y-0.5 rotate-45 border-r border-b border-muted-foreground group-open:translate-y-0.5 group-open:rotate-[225deg] motion-safe:transition-transform" />

@@ -33,6 +33,45 @@ const reasonLabel = {
   stretch: "已解锁挑战",
 } as const;
 
+function InterviewRail({ currentIndex, plan, stage }: {
+  currentIndex: number;
+  plan: readonly { category: string; topic: string; reason: keyof typeof reasonLabel }[];
+  stage: "answer" | "follow-up";
+}) {
+  return (
+    <aside aria-label="本场进度" className="lg:sticky lg:top-8">
+      <div className="rounded-3xl border bg-card p-6 shadow-sm">
+        <p className="eyebrow">Progress</p>
+        <p className="mt-3 font-serif text-5xl font-medium tabular-nums">
+          {currentIndex + 1}<span className="text-2xl text-muted-foreground"> / {plan.length}</span>
+        </p>
+        <p className="mt-1 text-sm text-muted-foreground">{stage === "follow-up" ? "当前题追问中" : "当前题作答中"}</p>
+        <ol className="mt-5 space-y-2 border-t pt-4">
+          {plan.map((item, index) => {
+            const done = index < currentIndex;
+            const current = index === currentIndex;
+            return (
+              <li
+                aria-current={current ? "step" : undefined}
+                className={`flex items-start gap-3 rounded-2xl px-3 py-2.5 text-sm ${current ? "bg-brand/12 font-medium text-primary" : done ? "text-foreground" : "text-muted-foreground"}`}
+                key={`${item.category}:${item.topic}:${index}`}
+              >
+                <span aria-hidden="true" className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full text-[11px] ${current ? "bg-brand text-white" : done ? "bg-secondary" : "border"}`}>
+                  {done ? "✓" : index + 1}
+                </span>
+                <span className="min-w-0">
+                  {done || current ? `${item.category} · ${item.topic}` : "待出题"}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+      <p className="mt-4 px-2 text-xs leading-6 text-muted-foreground">按真实面试节奏作答；整场结束后才会展示报告与参考要点。</p>
+    </aside>
+  );
+}
+
 export function InterviewSimulator({
   demoMode,
   dependencyNodes,
@@ -177,7 +216,7 @@ export function InterviewSimulator({
 
   if (report && plan) {
     return (
-      <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-6 px-6 py-10">
+      <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-6 px-6 py-10">
         <header className="flex flex-wrap items-start justify-between gap-4 border-b pb-5">
           <div>
             <p className="eyebrow">Mock Interview · Sprint 3</p>
@@ -195,130 +234,139 @@ export function InterviewSimulator({
           </div>
         </header>
 
-        <section className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-3xl border bg-card p-6 shadow-sm">
-            <h2 className="text-lg font-medium">领域表现</h2>
-            <div className="mt-4 space-y-3">
-              {report.categories.map((category) => (
-                <div key={category.category}>
-                  <div className="flex items-center justify-between gap-3 text-sm">
-                    <span>{category.category}</span>
-                    <span className="font-medium">{category.score}%</span>
-                  </div>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    回答 {category.answered}/{category.total}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-3xl border bg-card p-6 shadow-sm">
-            <h2 className="text-lg font-medium">优先回补</h2>
-            <div className="mt-4 space-y-3">
-              {report.recommendedTopicIds.length > 0 ? report.recommendedTopicIds.map((topicId) => {
-                const topic = topicById.get(topicId);
-                return (
-                  <div className="rounded-2xl border bg-secondary/60 px-4 py-3" key={topicId}>
-                    <p className="text-sm font-medium">{topic?.name ?? topicId}</p>
-                    <p className="text-xs text-muted-foreground">{topic?.category ?? "知识图谱前置节点"}</p>
-                  </div>
-                );
-              }) : (
-                <p className="text-sm text-muted-foreground">本场没有明显需要回补的 Topic。</p>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start">
+          <div className="flex min-w-0 flex-col gap-6">
+            <AiInterviewSummaryCard
+              report={report}
+              recommendedTopicNames={report.recommendedTopicIds.map(
+                (topicId) => topicById.get(topicId)?.name ?? topicId,
               )}
+            />
+
+
+            <section className="rounded-3xl border bg-card p-6 shadow-sm">
+              <h2 className="text-lg font-medium">逐题结果</h2>
+              <div className="mt-4 space-y-4">
+                {responses.map((response, index) => (
+                  <article className="rounded-2xl border bg-secondary/40 p-5" key={response.questionId}>
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <p className="text-xs text-muted-foreground">
+                          第 {index + 1} 题 · {response.category} / {response.topic}
+                        </p>
+                        <p className="mt-1 font-medium">
+                          {questionById.get(response.questionId)?.question}
+                        </p>
+                      </div>
+                      <span className="font-serif text-2xl font-medium">{response.score}%</span>
+                    </div>
+                    {response.skipped ? (
+                      <p className="mt-3 text-sm text-muted-foreground">本题已跳过。</p>
+                    ) : response.missingPoints.length > 0 ? (
+                      <p className="mt-3 text-sm text-muted-foreground">
+                        主要遗漏：{response.missingPoints.slice(0, 3).map((point) => point.point).join("；")}
+                      </p>
+                    ) : (
+                      <p className="mt-3 text-sm text-muted-foreground">关键点覆盖完整。</p>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </section>
+
+            {followUpNotes.length > 0 ? (
+              <section className="rounded-3xl border bg-card p-6 shadow-sm">
+                <h2 className="text-lg font-medium">追问记录（不计分）</h2>
+                <div className="mt-4 space-y-4">
+                  {followUpNotes.map((note, index) => (
+                    <article className="rounded-2xl border bg-secondary/40 p-5" key={`${note.questionId}:${index}`}>
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <p className="text-sm font-medium">{note.followUpQuestion}</p>
+                        <span className="text-xs text-muted-foreground">
+                          {note.source === "ai" ? "AI 追问" : "确定性追问"}
+                        </span>
+                      </div>
+                      <p className="mt-2 text-sm text-muted-foreground">
+                        {note.skipped ? "本条追问已跳过。" : note.answerText}
+                      </p>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+
+
+            <div className="flex flex-wrap gap-3">
+              <Button className="rounded-full px-5" onClick={restartInterview} type="button">再来一场</Button>
+              <Link className="inline-flex h-9 items-center justify-center rounded-full border px-5 text-sm font-medium transition-colors hover:bg-muted" href="/dashboard">
+                返回 Dashboard
+              </Link>
             </div>
           </div>
-        </section>
-
-        <section className="grid gap-4 lg:grid-cols-2">
-          <div className="rounded-3xl border bg-card p-6 shadow-sm">
-            <h2 className="text-lg font-medium">薄弱 Topic</h2>
-            <div className="mt-4 space-y-2">
-              {report.weakestTopics.map((topic) => (
-                <div className="flex items-center justify-between gap-4 text-sm" key={topic.topicId}>
-                  <span>{topic.category} · {topic.topic}</span>
-                  <span className="font-medium">{topic.score}%</span>
+          <aside aria-label="能力概览" className="flex flex-col gap-4 lg:sticky lg:top-8">
+            <section className="grid gap-4">
+              <div className="rounded-3xl border bg-card p-6 shadow-sm">
+                <h2 className="text-lg font-medium">领域表现</h2>
+                <div className="mt-4 space-y-3">
+                  {report.categories.map((category) => (
+                    <div key={category.category}>
+                      <div className="flex items-center justify-between gap-3 text-sm">
+                        <span>{category.category}</span>
+                        <span className="font-medium">{category.score}%</span>
+                      </div>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        回答 {category.answered}/{category.total}
+                      </p>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </div>
+              </div>
 
-          <div className="rounded-3xl border bg-card p-6 shadow-sm">
-            <h2 className="text-lg font-medium">本场遗漏关键点</h2>
-            {report.missingPoints.length > 0 ? (
-              <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
-                {report.missingPoints.map((point) => <li key={point}>• {point}</li>)}
-              </ul>
-            ) : (
-              <p className="mt-4 text-sm text-muted-foreground">本场没有检测到关键点遗漏。</p>
-            )}
-          </div>
-        </section>
-
-        <AiInterviewSummaryCard
-          report={report}
-          recommendedTopicNames={report.recommendedTopicIds.map(
-            (topicId) => topicById.get(topicId)?.name ?? topicId,
-          )}
-        />
-
-        <section className="rounded-3xl border bg-card p-6 shadow-sm">
-          <h2 className="text-lg font-medium">逐题结果</h2>
-          <div className="mt-4 space-y-4">
-            {responses.map((response, index) => (
-              <article className="rounded-2xl border bg-secondary/40 p-5" key={response.questionId}>
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <p className="text-xs text-muted-foreground">
-                      第 {index + 1} 题 · {response.category} / {response.topic}
-                    </p>
-                    <p className="mt-1 font-medium">
-                      {questionById.get(response.questionId)?.question}
-                    </p>
-                  </div>
-                  <span className="font-serif text-2xl font-medium">{response.score}%</span>
+              <div className="rounded-3xl border bg-card p-6 shadow-sm">
+                <h2 className="text-lg font-medium">优先回补</h2>
+                <div className="mt-4 space-y-3">
+                  {report.recommendedTopicIds.length > 0 ? report.recommendedTopicIds.map((topicId) => {
+                    const topic = topicById.get(topicId);
+                    return (
+                      <div className="rounded-2xl border bg-secondary/60 px-4 py-3" key={topicId}>
+                        <p className="text-sm font-medium">{topic?.name ?? topicId}</p>
+                        <p className="text-xs text-muted-foreground">{topic?.category ?? "知识图谱前置节点"}</p>
+                      </div>
+                    );
+                  }) : (
+                    <p className="text-sm text-muted-foreground">本场没有明显需要回补的 Topic。</p>
+                  )}
                 </div>
-                {response.skipped ? (
-                  <p className="mt-3 text-sm text-muted-foreground">本题已跳过。</p>
-                ) : response.missingPoints.length > 0 ? (
-                  <p className="mt-3 text-sm text-muted-foreground">
-                    主要遗漏：{response.missingPoints.slice(0, 3).map((point) => point.point).join("；")}
-                  </p>
+              </div>
+            </section>
+
+
+            <section className="grid gap-4">
+              <div className="rounded-3xl border bg-card p-6 shadow-sm">
+                <h2 className="text-lg font-medium">薄弱 Topic</h2>
+                <div className="mt-4 space-y-2">
+                  {report.weakestTopics.map((topic) => (
+                    <div className="flex items-center justify-between gap-4 text-sm" key={topic.topicId}>
+                      <span>{topic.category} · {topic.topic}</span>
+                      <span className="font-medium">{topic.score}%</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-3xl border bg-card p-6 shadow-sm">
+                <h2 className="text-lg font-medium">本场遗漏关键点</h2>
+                {report.missingPoints.length > 0 ? (
+                  <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+                    {report.missingPoints.map((point) => <li key={point}>• {point}</li>)}
+                  </ul>
                 ) : (
-                  <p className="mt-3 text-sm text-muted-foreground">关键点覆盖完整。</p>
+                  <p className="mt-4 text-sm text-muted-foreground">本场没有检测到关键点遗漏。</p>
                 )}
-              </article>
-            ))}
-          </div>
-        </section>
+              </div>
+            </section>
 
-        {followUpNotes.length > 0 ? (
-          <section className="rounded-3xl border bg-card p-6 shadow-sm">
-            <h2 className="text-lg font-medium">追问记录（不计分）</h2>
-            <div className="mt-4 space-y-4">
-              {followUpNotes.map((note, index) => (
-                <article className="rounded-2xl border bg-secondary/40 p-5" key={`${note.questionId}:${index}`}>
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-sm font-medium">{note.followUpQuestion}</p>
-                    <span className="text-xs text-muted-foreground">
-                      {note.source === "ai" ? "AI 追问" : "确定性追问"}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    {note.skipped ? "本条追问已跳过。" : note.answerText}
-                  </p>
-                </article>
-              ))}
-            </div>
-          </section>
-        ) : null}
-
-        <div className="flex flex-wrap gap-3">
-          <Button className="rounded-full px-5" onClick={restartInterview} type="button">再来一场</Button>
-          <Link className="inline-flex h-9 items-center justify-center rounded-full border px-5 text-sm font-medium transition-colors hover:bg-muted" href="/dashboard">
-            返回 Dashboard
-          </Link>
+          </aside>
         </div>
       </main>
     );
@@ -326,7 +374,7 @@ export function InterviewSimulator({
 
   if (!plan) {
     return (
-      <main className="mx-auto flex min-h-screen w-full max-w-4xl flex-col gap-6 px-6 py-10">
+      <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-6 px-6 py-10">
         <header className="border-b pb-5">
           <p className="eyebrow">Mock Interview · Sprint 3</p>
           <h1 className="mt-2 text-3xl sm:text-4xl">图谱驱动模拟面试</h1>
@@ -336,24 +384,40 @@ export function InterviewSimulator({
           </p>
         </header>
 
-        <section className="rounded-3xl border bg-card p-7 shadow-sm">
-          <h2 className="text-xl font-medium">本场规则</h2>
-          <div className="mt-4 grid gap-3 text-sm text-muted-foreground sm:grid-cols-2">
-            <p>• 支持文本输入，可使用系统听写。</p>
-            <p>• 不展示参考答案，直到整场结束。</p>
-            <p>• 评分复用现有关键点匹配，AI 不决定 Mastery。</p>
-            <p>• 本场不会完成日常任务，也不会改变复习日期。</p>
-          </div>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Button className="h-11 rounded-full px-6" onClick={startInterview} type="button">开始 5 题模拟面试</Button>
-            <Link className="inline-flex h-9 items-center justify-center rounded-full border px-5 text-sm font-medium transition-colors hover:bg-muted" href="/dashboard">
-              返回 Dashboard
-            </Link>
-          </div>
-          {(error || cloud.error) ? (
-            <p className="mt-4 text-sm text-rose-600 dark:text-rose-400">{error ?? cloud.error}</p>
-          ) : null}
-        </section>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start">
+          <section className="rounded-3xl border bg-card p-7 shadow-sm">
+            <h2 className="text-xl font-medium">本场规则</h2>
+            <div className="mt-4 grid gap-3 text-sm text-muted-foreground sm:grid-cols-2">
+              <p>• 支持文本输入，可使用系统听写。</p>
+              <p>• 不展示参考答案，直到整场结束。</p>
+              <p>• 评分复用现有关键点匹配，AI 不决定 Mastery。</p>
+              <p>• 本场不会完成日常任务，也不会改变复习日期。</p>
+            </div>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Button className="h-11 rounded-full px-6" onClick={startInterview} type="button">开始 5 题模拟面试</Button>
+              <Link className="inline-flex h-9 items-center justify-center rounded-full border px-5 text-sm font-medium transition-colors hover:bg-muted" href="/dashboard">
+                返回 Dashboard
+              </Link>
+            </div>
+            {(error || cloud.error) ? (
+              <p className="mt-4 text-sm text-rose-600 dark:text-rose-400">{error ?? cloud.error}</p>
+            ) : null}
+          </section>
+          <aside aria-label="本场流程" className="rounded-3xl bg-panel p-7 text-panel-foreground shadow-sm lg:sticky lg:top-8">
+            <p className="eyebrow">Flow</p>
+            <ol className="mt-5 space-y-5">
+              {[["选题", "按掌握度、到期状态与前置知识挑 5 题"], ["作答", "逐题文本回答，可跳过"], ["追问", "每题后一次追问，不计分"], ["报告", "整场结束后给出能力报告"]].map(([title, detail], index) => (
+                <li className="flex gap-4" key={title}>
+                  <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-brand text-sm text-white">{index + 1}</span>
+                  <span>
+                    <span className="block font-serif text-lg font-medium">{title}</span>
+                    <span className="mt-0.5 block text-sm leading-6 text-panel-muted">{detail}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </aside>
+        </div>
       </main>
     );
   }
@@ -369,7 +433,7 @@ export function InterviewSimulator({
 
   if (pendingResponse) {
     return (
-      <main className="mx-auto flex min-h-screen w-full max-w-4xl flex-col gap-6 px-6 py-10">
+      <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-6 px-6 py-10">
         <header className="border-b pb-5">
           <p className="eyebrow">
             第 {currentIndex + 1} / {plan.length} 题 · 追问
@@ -378,25 +442,30 @@ export function InterviewSimulator({
             {currentItem.category} · {currentItem.topic}
           </h1>
         </header>
-        <AiInterviewFollowUpPanel
-          key={`${currentQuestion.id}:${pendingResponse.answerText}`}
-          onComplete={(note) => {
-            const response = pendingResponse;
-            setFollowUpNotes((current) => [...current, note]);
-            finishMainQuestion(response);
-          }}
-          priorFollowUps={followUpNotes
-            .filter((note) => note.questionId === currentQuestion.id)
-            .map((note) => note.followUpQuestion)}
-          question={currentQuestion}
-          response={pendingResponse}
-        />
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
+          <div className="min-w-0">
+            <AiInterviewFollowUpPanel
+              key={`${currentQuestion.id}:${pendingResponse.answerText}`}
+              onComplete={(note) => {
+                const response = pendingResponse;
+                setFollowUpNotes((current) => [...current, note]);
+                finishMainQuestion(response);
+              }}
+              priorFollowUps={followUpNotes
+                .filter((note) => note.questionId === currentQuestion.id)
+                .map((note) => note.followUpQuestion)}
+              question={currentQuestion}
+              response={pendingResponse}
+            />
+          </div>
+          <InterviewRail currentIndex={currentIndex} plan={plan} stage="follow-up" />
+        </div>
       </main>
     );
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-4xl flex-col gap-6 px-6 py-10">
+    <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-6 px-6 py-10">
       <header className="border-b pb-5">
         <div className="flex items-center justify-between gap-4">
           <div>
@@ -417,32 +486,37 @@ export function InterviewSimulator({
         </div>
       </header>
 
-      <section className="rounded-3xl border bg-card p-6 shadow-sm sm:p-8">
-        <p className="eyebrow">Interviewer</p>
-        <h2 className="mt-4 font-serif text-2xl leading-snug font-medium sm:text-3xl">{currentQuestion.question}</h2>
-        <p className="mt-3 text-sm text-muted-foreground">
-          按真实面试方式回答。系统不会在本题提交后立即展示参考答案，避免影响后续题。
-        </p>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
+        <div className="min-w-0">
+          <section className="rounded-3xl border bg-card p-6 shadow-sm sm:p-8">
+            <p className="eyebrow">Interviewer</p>
+            <h2 className="mt-4 font-serif text-2xl leading-snug font-medium sm:text-3xl">{currentQuestion.question}</h2>
+            <p className="mt-3 text-sm text-muted-foreground">
+              按真实面试方式回答。系统不会在本题提交后立即展示参考答案，避免影响后续题。
+            </p>
 
-        <textarea
-          className="mt-6 min-h-56 w-full resize-y rounded-2xl border bg-background p-5 text-base leading-8 outline-none"
-          maxLength={5000}
-          onChange={(event) => setAnswer(event.target.value)}
-          placeholder="输入你的回答…"
-          value={answer}
-        />
+            <textarea
+              className="mt-6 min-h-56 w-full resize-y rounded-2xl border bg-background p-5 text-base leading-8 outline-none"
+              maxLength={5000}
+              onChange={(event) => setAnswer(event.target.value)}
+              placeholder="输入你的回答…"
+              value={answer}
+            />
 
-        {error ? <p className="mt-3 text-sm text-rose-600 dark:text-rose-400">{error}</p> : null}
+            {error ? <p className="mt-3 text-sm text-rose-600 dark:text-rose-400">{error}</p> : null}
 
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Button className="h-11 rounded-full px-6" onClick={() => submitCurrent(false)} type="button">
-            提交，进入追问
-          </Button>
-          <Button className="h-11 rounded-full px-6" onClick={() => submitCurrent(true)} type="button" variant="outline">
-            跳过本题
-          </Button>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Button className="h-11 rounded-full px-6" onClick={() => submitCurrent(false)} type="button">
+                提交，进入追问
+              </Button>
+              <Button className="h-11 rounded-full px-6" onClick={() => submitCurrent(true)} type="button" variant="outline">
+                跳过本题
+              </Button>
+            </div>
+          </section>
         </div>
-      </section>
+        <InterviewRail currentIndex={currentIndex} plan={plan} stage="answer" />
+      </div>
     </main>
   );
 }

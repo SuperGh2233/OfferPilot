@@ -166,70 +166,73 @@ export function SettingsForm({ demoMode }: { demoMode: boolean }) {
   }
 
   return (
-    <form className="mt-10 space-y-6" onSubmit={submit}>
-      <section className="rounded-3xl border bg-card p-7 shadow-sm">
-        <p className="eyebrow">Plan</p>
-        <h2 className="mt-2 text-2xl font-medium">个人计划</h2>
-        <div className="mt-5 grid gap-5 sm:grid-cols-2">
-          <Field label="显示名">
-            <input
-              className="h-11 w-full rounded-xl border bg-background px-3.5 text-sm outline-none"
-              maxLength={50}
-              onChange={(event) => setProfile({ ...currentProfile, displayName: event.target.value })}
-              placeholder="例如：秋招选手"
-              value={currentProfile.displayName}
-            />
-          </Field>
-          <Field label="计划开始日期">
-            <input
-              className="h-11 w-full rounded-xl border bg-background px-3.5 text-sm outline-none"
-              onChange={(event) => setProfile({ ...currentProfile, planStartDate: event.target.value })}
-              required
-              type="date"
-              value={currentProfile.planStartDate}
-            />
-          </Field>
-          <Field label="时区">
-            <select
-              className="h-11 w-full rounded-xl border bg-background px-3.5 text-sm outline-none"
-              onChange={(event) => setProfile({ ...currentProfile, timeZone: event.target.value as DemoProfile["timeZone"] })}
-              value={currentProfile.timeZone}
+    <form className="space-y-6" onSubmit={submit}>
+      <div className="grid gap-6 xl:grid-cols-2 xl:items-start">
+        <section className="scroll-mt-24 rounded-3xl border bg-card p-7 shadow-sm" id="plan">
+          <p className="eyebrow">Plan</p>
+          <h2 className="mt-2 text-2xl font-medium">个人计划</h2>
+          <div className="mt-5 grid gap-5 sm:grid-cols-2">
+            <Field label="显示名">
+              <input
+                className="h-11 w-full rounded-xl border bg-background px-3.5 text-sm outline-none"
+                maxLength={50}
+                onChange={(event) => setProfile({ ...currentProfile, displayName: event.target.value })}
+                placeholder="例如：秋招选手"
+                value={currentProfile.displayName}
+              />
+            </Field>
+            <Field label="计划开始日期">
+              <input
+                className="h-11 w-full rounded-xl border bg-background px-3.5 text-sm outline-none"
+                onChange={(event) => setProfile({ ...currentProfile, planStartDate: event.target.value })}
+                required
+                type="date"
+                value={currentProfile.planStartDate}
+              />
+            </Field>
+            <Field label="时区">
+              <select
+                className="h-11 w-full rounded-xl border bg-background px-3.5 text-sm outline-none"
+                onChange={(event) => setProfile({ ...currentProfile, timeZone: event.target.value as DemoProfile["timeZone"] })}
+                value={currentProfile.timeZone}
+              >
+                {DEMO_TIME_ZONES.map((timeZone) => (
+                  <option key={timeZone} value={timeZone}>{TIME_ZONE_LABELS[timeZone]}</option>
+                ))}
+              </select>
+            </Field>
+          </div>
+          <div className="mt-6 rounded-2xl border bg-secondary/60 p-5">
+            <p className="font-medium">{isPlanPaused(currentProfile.pausePeriods ?? []) ? "计划已暂停" : "计划进行中"}</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              暂停期间不生成新任务、不计漏训、不推进 42 天周期。恢复后保留历史，暂停期间新到期的复习顺延。
+            </p>
+            <button
+              className="mt-4 h-11 rounded-full border bg-card px-5 text-sm font-medium transition-colors hover:bg-accent disabled:opacity-50"
+              disabled={pausing}
+              onClick={() => void togglePause()}
+              type="button"
             >
-              {DEMO_TIME_ZONES.map((timeZone) => (
-                <option key={timeZone} value={timeZone}>{TIME_ZONE_LABELS[timeZone]}</option>
-              ))}
-            </select>
-          </Field>
-        </div>
-        <div className="mt-6 rounded-2xl border bg-secondary/60 p-5">
-          <p className="font-medium">{isPlanPaused(currentProfile.pausePeriods ?? []) ? "计划已暂停" : "计划进行中"}</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            暂停期间不生成新任务、不计漏训、不推进 42 天周期。恢复后保留历史，暂停期间新到期的复习顺延。
-          </p>
-          <button
-            className="mt-4 h-11 rounded-full border bg-card px-5 text-sm font-medium transition-colors hover:bg-accent disabled:opacity-50"
-            disabled={pausing}
-            onClick={() => void togglePause()}
-            type="button"
-          >
-            {pausing ? "正在保存…" : isPlanPaused(currentProfile.pausePeriods ?? []) ? "恢复计划" : "暂停计划"}
-          </button>
-        </div>
-      </section>
+              {pausing ? "正在保存…" : isPlanPaused(currentProfile.pausePeriods ?? []) ? "恢复计划" : "暂停计划"}
+            </button>
+          </div>
+        </section>
 
-      <section className="rounded-3xl border bg-card p-7 shadow-sm">
-        <p className="eyebrow">Workload</p>
-        <h2 className="mt-2 text-2xl font-medium">每日任务数量</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          已生成的当天任务不会被重写，避免覆盖完成状态。
-        </p>
-        <div className="mt-5 grid gap-5 sm:grid-cols-2">
-          <CountField label="Algorithm 新题" onChange={(value) => updateCount("dailyNewAlgorithmCount", value)} value={currentProfile.dailyNewAlgorithmCount} />
-          <CountField label="Algorithm 复习" onChange={(value) => updateCount("dailyReviewAlgorithmCount", value)} value={currentProfile.dailyReviewAlgorithmCount} />
-          <CountField label="Knowledge 新学" onChange={(value) => updateCount("dailyNewKnowledgeCount", value)} value={currentProfile.dailyNewKnowledgeCount} />
-          <CountField label="Knowledge 复习" onChange={(value) => updateCount("dailyReviewKnowledgeCount", value)} value={currentProfile.dailyReviewKnowledgeCount} />
-        </div>
-      </section>
+        <section className="scroll-mt-24 rounded-3xl border bg-card p-7 shadow-sm" id="workload">
+          <p className="eyebrow">Workload</p>
+          <h2 className="mt-2 text-2xl font-medium">每日任务数量</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            已生成的当天任务不会被重写，避免覆盖完成状态。
+          </p>
+          <div className="mt-5 grid gap-5 sm:grid-cols-2">
+            <CountField label="Algorithm 新题" onChange={(value) => updateCount("dailyNewAlgorithmCount", value)} value={currentProfile.dailyNewAlgorithmCount} />
+            <CountField label="Algorithm 复习" onChange={(value) => updateCount("dailyReviewAlgorithmCount", value)} value={currentProfile.dailyReviewAlgorithmCount} />
+            <CountField label="Knowledge 新学" onChange={(value) => updateCount("dailyNewKnowledgeCount", value)} value={currentProfile.dailyNewKnowledgeCount} />
+            <CountField label="Knowledge 复习" onChange={(value) => updateCount("dailyReviewKnowledgeCount", value)} value={currentProfile.dailyReviewKnowledgeCount} />
+          </div>
+        </section>
+
+      </div>
 
       {error ? <p aria-live="assertive" className="rounded-2xl bg-rose-50 p-4 text-sm text-rose-800 dark:bg-rose-950/40 dark:text-rose-300">{error}</p> : null}
       {message ? <p aria-live="polite" className="rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300" role="status">{message}</p> : null}
