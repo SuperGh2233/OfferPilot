@@ -121,10 +121,7 @@ npm run dev
 ## 质量检查
 
 ```bash
-npm run lint
-npm run typecheck
-npm run test
-npm run build
+npm run quality
 ```
 
 截至 2026-10-29，最近一次本地 Node 26.10 质量门记录为：ESLint、TypeScript、48 个测试文件 / 425 项测试和 Webpack 生产构建通过。该记录是本地验证，不代表最新代码已完成真实账号、真实模型网关或生产部署验收。

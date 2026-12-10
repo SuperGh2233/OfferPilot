@@ -2,6 +2,14 @@
 
 > 本文件是后续开发的执行基准。每次开始开发前先阅读本文件；每次修改代码后，必须在同一轮更新这里的进度、验证结果和变更记录。
 
+## 2026-12-10 本地质量门与 CI 对齐
+
+- 范围：用同一个 npm 命令执行本地和 CI 的现有五项检查；不改应用、数据、迁移或发布流程。
+- 验收：`npm run quality` 按原 CI 顺序执行且任一失败即停止；`seed:check` 仍是干跑；生产验收须另行完成。
+- 干净检出复现：旧 `tsc --noEmit` 缺少 Next.js 生成的 `LayoutProps` 和 `PageProps`；在独立 typecheck 入口先生成路由类型，不依赖之前曾跑 dev 或 build。
+- [x] 本地 Node 26.10.0 完整质量门通过：54 个测试文件、452 项测试、Seed 干跑与 250 个静态页面构建通过。注入测试失败时原样返回退出码 37，未继续执行 Seed 干跑或构建。
+- [ ] GitHub Ubuntu / Node 24 CI 未运行；未执行生产验证。
+
 ## 当前状态
 
 - 最后更新：2026-12-10
@@ -423,10 +431,7 @@
 阶段完整质量门：
 
 ```text
-npm run lint
-npm run typecheck
-npm run test
-npm run build
+npm run quality
 ```
 
 ## 已确认决策

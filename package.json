@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "quality": "npm run lint && npm run typecheck && npm test && npm run seed:check && npm run build",
     "seed": "node --env-file-if-exists=.env.local scripts/seed.mjs",
     "seed:check": "node scripts/seed.mjs --dry-run",
     "knowledge:audit": "node scripts/audit-knowledge.mjs",

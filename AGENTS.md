@@ -10,7 +10,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## OfferPilot development workflow
 
-Before changing implementation code, read `PLAN.md` and work only inside its current roadmap priority. After every code change, update `PLAN.md` in the same turn with checklist progress, validation results, the next task, and the change log. A roadmap item is complete only after its acceptance criteria and all four quality commands pass. The project requires Node.js `>=22.13.0`; verify `node --version` before quality commands and use the installed portable Node 24 runtime when the system PATH still resolves to Node 20.
+Read `PLAN.md` before implementation; stay within its active priority. In the same turn, update its checklist, results, next task and change log. Mark complete only after acceptance and `npm run quality` pass. Check `node --version` (>=22.13.0; use portable Node 24 if PATH resolves to Node 20). Local checks do not authorize or verify push, deployment, migrations, remote Seed or real-account acceptance.
 
 ## Git push and update notes
 
