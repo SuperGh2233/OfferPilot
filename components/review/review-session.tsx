@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { ReviewRecallFeedback } from "@/components/review/review-recall-feedback";
+import { UndoBar, useUndoWindow } from "@/components/training/undo-window";
 import { Button } from "@/components/ui/button";
 import { parseKnowledgeRecallAnalysis, type KnowledgeRecallAnalysis } from "@/lib/ai/knowledge-recall-analysis";
 import { aiRequestHeaders } from "@/lib/ai/personal-key-client";
@@ -79,6 +80,7 @@ export function ReviewSession({
   const submitting = useRef(false);
   const openedAt = useRef<number | null>(null);
   const sessionHeading = useRef<HTMLHeadingElement>(null);
+  const undo = useUndoWindow();
 
   useEffect(() => {
     openedAt.current ??= performance.now();
@@ -340,14 +342,19 @@ export function ReviewSession({
                 )}
               </section>
               <ActionBar>
-                {revealed ? (
+                {undo.label ? (
+                  <UndoBar label={undo.label} onUndo={undo.cancel} onConfirm={undo.flush} />
+                ) : revealed ? (
                   <div className="grid grid-cols-2 gap-2">
                     {KNOWLEDGE_SELF_RATINGS.map((rating) => (
                       <Button
                         className="h-12 rounded-full"
                         disabled={status !== "idle"}
                         key={rating.value}
-                        onClick={() => void learn(rating.value)}
+                        onClick={() => {
+                          setActiveItem(current);
+                          undo.schedule(rating.label, () => void learn(rating.value));
+                        }}
                         type="button"
                         variant={rating.value >= 3 ? "default" : "outline"}
                       >
@@ -413,6 +420,17 @@ function ReviewRecallForm({ item, card, draftScope, status, onEdit, onRecall }: 
   const [answer, setAnswer] = useState(() => readReviewDraft(draftScope, item.questionId));
   const [draftSaved, setDraftSaved] = useState(true);
   const busy = status !== "idle";
+  const undo = useUndoWindow();
+
+  function giveUp() {
+    // 写过内容时已经弹窗确认；空白时一碰就记录，所以给撤销窗口
+    if (answer.trim()) {
+      if (confirmGiveUp(answer, (message) => window.confirm(message))) onRecall("");
+      return;
+    }
+    onEdit();
+    undo.schedule("想不起来", () => onRecall(""));
+  }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -432,6 +450,7 @@ function ReviewRecallForm({ item, card, draftScope, status, onEdit, onRecall }: 
         onFocus={onEdit}
         onChange={(event) => {
           const value = event.target.value;
+          undo.cancel();
           setAnswer(value);
           setDraftSaved(saveReviewDraft(draftScope, item.questionId, value));
         }}
@@ -441,8 +460,9 @@ function ReviewRecallForm({ item, card, draftScope, status, onEdit, onRecall }: 
       />
       {answer ? <p className="mt-2 text-xs text-muted-foreground" role="status">{draftSaved ? "草稿已保存在此设备" : "无法保存草稿，请在离开页面前提交。"}</p> : null}
       <ActionBar>
-        <div className="grid grid-cols-[auto_1fr] gap-2">
-          <Button className="h-12 rounded-full" disabled={busy} onClick={() => { if (confirmGiveUp(answer, (message) => window.confirm(message))) onRecall(""); }} type="button" variant="outline">想不起来</Button>
+        {undo.label ? <UndoBar label={undo.label} onUndo={undo.cancel} onConfirm={undo.flush} /> : null}
+        <div className={undo.label ? "hidden" : "grid grid-cols-[auto_1fr] gap-2"}>
+          <Button className="h-12 rounded-full" disabled={busy} onClick={giveUp} type="button" variant="outline">想不起来</Button>
           <Button className="training-primary h-12 rounded-full text-base motion-safe:active:scale-[0.98]" disabled={!answer.trim() || busy} type="submit">
             {status === "checking" ? "AI 复核中…" : status === "saving" ? "保存中…" : "提交回忆"}
           </Button>

@@ -24,6 +24,8 @@ import {
 import { loadDemoTrainingProfile } from "@/lib/demo/local-training";
 import { changePlanPause, deferStatesAfterPause, isPlanPaused, pauseDurationDays } from "@/lib/profile/pause";
 import { saveCloudProfile, setCloudPlanPaused } from "@/lib/supabase/training-client";
+import { planStartChangeWarning } from "@/lib/profile/plan-start";
+import { buildTrainingExport } from "@/lib/training/export";
 import { useCloudTrainingSnapshot } from "@/lib/supabase/use-cloud-training";
 
 const TIME_ZONE_LABELS: Readonly<Record<string, string>> = {
@@ -116,6 +118,30 @@ export function SettingsForm({ demoMode }: { demoMode: boolean }) {
     }
   }
 
+  function exportData() {
+    setError(null);
+    try {
+      const profile = demoMode ? loadDemoTrainingProfile(window.localStorage) : null;
+      const snapshot = profile
+        ? {
+            profile,
+            algorithm: loadAlgorithmDemoData(window.localStorage, new Date(), profile.timeZone),
+            knowledge: loadKnowledgeDemoData(window.localStorage, new Date(), profile.timeZone),
+          }
+        : cloud.snapshot;
+      if (!snapshot) throw new Error("训练数据尚未加载。");
+      const file = buildTrainingExport(snapshot, new Date());
+      const url = URL.createObjectURL(new Blob([file.content], { type: "application/json" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = file.fileName;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
+    } catch (exportError) {
+      setError(exportError instanceof Error ? exportError.message : "导出失败。");
+    }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
@@ -129,6 +155,16 @@ export function SettingsForm({ demoMode }: { demoMode: boolean }) {
         ? loadDemoTrainingProfile(window.localStorage).pausePeriods ?? []
         : cloud.snapshot?.profile.pausePeriods ?? currentProfile.pausePeriods ?? [],
     };
+    const savedStart = demoMode
+      ? loadDemoTrainingProfile(window.localStorage).planStartDate
+      : cloud.snapshot?.profile.planStartDate ?? nextProfile.planStartDate;
+    const warning = planStartChangeWarning(
+      savedStart,
+      nextProfile.planStartDate,
+      getAlgorithmTrainingDateKey(new Date(), nextProfile.timeZone),
+    );
+    if (warning && !window.confirm(warning)) return;
+
     if (!demoMode) {
       try {
         const result = await saveCloudProfile(nextProfile);
@@ -247,6 +283,11 @@ export function SettingsForm({ demoMode }: { demoMode: boolean }) {
           返回 Dashboard
         </Link>
       </div>
+      <section className="scroll-mt-24 rounded-3xl border bg-card p-7 shadow-sm" id="data">
+        <h2 className="text-2xl font-medium">数据导出</h2>
+        <p className="mt-2 text-sm text-muted-foreground">把训练资料和全部训练记录（含你写过的回答与代码）下载成一个 JSON 文件，用于备份。不包含 AI Key。</p>
+        <button className="mt-4 h-11 rounded-full border bg-card px-5 text-sm font-medium transition-colors hover:bg-accent" onClick={exportData} type="button">导出 JSON</button>
+      </section>
     </form>
   );
 }

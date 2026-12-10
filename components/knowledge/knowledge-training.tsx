@@ -5,6 +5,7 @@ import { aiRequestHeaders } from "@/lib/ai/personal-key-client";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 
+import { UndoBar, useUndoWindow } from "@/components/training/undo-window";
 import { Button } from "@/components/ui/button";
 import { RecallResult } from "@/components/knowledge/recall-result";
 import { RecallHistoryPanel } from "@/components/knowledge/recall-history-panel";
@@ -116,6 +117,7 @@ export function KnowledgeTraining({
   const [aiStatus, setAiStatus] = useState<"idle" | "loading">("idle");
   const [aiError, setAiError] = useState<string | null>(null);
   const pendingAttemptId = useRef<string | null>(null);
+  const undo = useUndoWindow();
   useEffect(() => {
     const timer = window.setInterval(() => setClock(Date.now()), 60_000);
     return () => window.clearInterval(timer);
@@ -244,6 +246,15 @@ export function KnowledgeTraining({
     }
   }
 
+  function giveUp() {
+    // 写过内容时已经弹窗确认；空白时一碰就记录，所以给撤销窗口
+    if (answer.trim()) {
+      if (confirmGiveUp(answer, (message) => window.confirm(message))) void submitRecall("");
+      return;
+    }
+    undo.schedule("想不起来", () => void submitRecall(""));
+  }
+
   function handleRecall(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void submitRecall(answer.trim());
@@ -356,13 +367,14 @@ export function KnowledgeTraining({
                   <AnswerPanel question={question} showUnderstandingCoach />
                   <div className="mt-6 border-t pt-5">
                     <p className="text-sm font-semibold">看完后，你现在理解到什么程度？</p>
-                    <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {undo.label ? <div className="mt-3"><UndoBar label={undo.label} onUndo={undo.cancel} onConfirm={undo.flush} /></div> : null}
+                    <div className={undo.label ? "hidden" : "mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4"}>
                       {KNOWLEDGE_SELF_RATINGS.map((rating) => (
                         <button
                           className="rounded-2xl border bg-card px-4 py-4 text-left transition hover:border-ring hover:bg-accent"
                           key={rating.value}
                           disabled={saving}
-                          onClick={() => void submitLearn(rating.value)}
+                          onClick={() => undo.schedule(rating.label, () => void submitLearn(rating.value))}
                           type="button"
                         >
                           <span className="block text-sm font-medium">{rating.label}</span>
@@ -382,12 +394,13 @@ export function KnowledgeTraining({
                 <textarea
                   className="mt-5 min-h-56 w-full resize-y rounded-2xl border bg-background px-5 py-4 text-base leading-8 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                   id="recall-answer"
-                  onChange={(event) => setAnswer(event.target.value)}
+                  onChange={(event) => { undo.cancel(); setAnswer(event.target.value); }}
                   placeholder="例如：hash、定位桶、链表、resize…"
                   value={answer}
                 />
-                <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                  <Button disabled={saving} onClick={() => { if (confirmGiveUp(answer, (message) => window.confirm(message))) void submitRecall(""); }} type="button" variant="outline">想不起来</Button>
+                {undo.label ? <div className="mt-4"><UndoBar label={undo.label} onUndo={undo.cancel} onConfirm={undo.flush} /></div> : null}
+                <div className={undo.label ? "hidden" : "mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"}>
+                  <Button disabled={saving} onClick={giveUp} type="button" variant="outline">想不起来</Button>
                   <Button disabled={!answer.trim() || saving} type="submit">{saving ? "保存中…" : "提交回忆"}</Button>
                 </div>
               </form>

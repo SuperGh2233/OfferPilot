@@ -36,7 +36,7 @@ export default async function SettingsPage() {
           <nav aria-label="设置分区" className="hidden lg:sticky lg:top-8 lg:block">
             <p className="eyebrow px-3 !text-muted-foreground">本页</p>
             <div className="mt-2 flex flex-col gap-1">
-              {[["#plan", "个人计划"], ["#workload", "每日任务数量"], ["#ai", "AI 功能"]].map(([href, label]) => (
+              {[["#plan", "个人计划"], ["#workload", "每日任务数量"], ["#data", "数据导出"], ["#ai", "AI 功能"]].map(([href, label]) => (
                 <a className="flex min-h-10 items-center rounded-xl px-3 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring" href={href} key={href}>{label}</a>
               ))}
             </div>
