@@ -312,10 +312,10 @@ export function DashboardOverview({
     <div className="mt-8 space-y-6 sm:mt-10">
       <DailyTrainingFocus focus={focus} paused={paused} error={cloud.error} onRetry={retry} />
 
-      <section aria-label="更多训练与进度" className="divide-y overflow-hidden rounded-2xl border bg-card">
-        <Link className="group flex min-h-13 items-center justify-between gap-3 px-4 text-sm font-medium transition-colors hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring sm:px-5" href="/interview">
+      <section aria-label="更多训练与进度" className="divide-y overflow-hidden rounded-3xl border bg-card shadow-sm">
+        <Link className="group flex min-h-14 items-center justify-between gap-3 px-5 text-base font-medium transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring sm:px-6" href="/interview">
           开始模拟面试
-          <span aria-hidden="true" className="text-muted-foreground motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5">→</span>
+          <span aria-hidden="true" className="text-brand motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5">→</span>
         </Link>
         {hasBacklog ? (
           <DashboardDisclosure title="补做任务">
@@ -355,7 +355,7 @@ export function DashboardOverview({
         ) : null}
 
         <DashboardDisclosure title="训练进度">
-          <dl className="grid grid-cols-3 gap-3 rounded-xl bg-muted/50 px-3 py-4 sm:px-4">
+          <dl className="grid grid-cols-3 gap-3 rounded-2xl bg-secondary px-4 py-5 sm:px-5">
             <Metric label="训练周期" value={cycle.isFirstCycleComplete ? "持续复习" : `第 ${cycle.day} / 42 天`} />
             <Metric label="本周任务完成" value={`${weekly.completed} / ${weekly.total}`} />
             <Metric label="连续训练" value={`${streak} 天`} />
@@ -375,7 +375,7 @@ export function DashboardOverview({
               title="八股"
             />
           </div>
-          <Link className="inline-block text-sm font-medium underline underline-offset-4" href="/progress">
+          <Link className="inline-block text-sm font-medium text-primary underline underline-offset-4" href="/progress">
             查看完整进度
           </Link>
         </DashboardDisclosure>
@@ -404,7 +404,7 @@ export function DashboardOverview({
                       <p className="text-sm font-medium">{topic.name}</p>
                       <p className="text-xs text-muted-foreground">{topic.category}</p>
                     </div>
-                    <span className="text-sm font-semibold text-rose-700 dark:text-rose-400">{Math.round(topic.mastery)}%</span>
+                    <span className="font-serif text-lg font-medium text-rose-700 dark:text-rose-400">{Math.round(topic.mastery)}%</span>
                   </div>
                 ))
               ) : (
@@ -421,11 +421,11 @@ export function DashboardOverview({
 function DashboardDisclosure({ children, title }: { children: React.ReactNode; title: string }) {
   return (
     <details className="training-disclosure group">
-      <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-medium transition-colors hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring sm:px-5 [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 text-base font-medium transition-colors hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring sm:px-6 [&::-webkit-details-marker]:hidden">
         {title}
         <span aria-hidden="true" className="mr-1 size-2 shrink-0 -translate-y-0.5 rotate-45 border-r border-b border-muted-foreground group-open:translate-y-0.5 group-open:rotate-[225deg] motion-safe:transition-transform" />
       </summary>
-      <div className="space-y-4 px-4 pt-2 pb-5 sm:px-5">{children}</div>
+      <div className="space-y-5 px-5 pt-2 pb-6 sm:px-6">{children}</div>
     </details>
   );
 }
@@ -434,16 +434,16 @@ function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="mt-1 text-sm font-semibold tabular-nums">{value}</dd>
+      <dd className="mt-1 font-serif text-lg font-medium tabular-nums">{value}</dd>
     </div>
   );
 }
 
 function BacklogMetric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-muted/50 p-3">
+    <div className="rounded-2xl bg-secondary p-4">
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="mt-1 text-sm font-semibold">{value}</p>
+      <p className="mt-1 font-serif text-base font-medium">{value}</p>
     </div>
   );
 }
@@ -462,9 +462,9 @@ function TrainingCard({
   title: string;
 }) {
   return (
-    <article className="rounded-xl border px-3 py-3 sm:px-4">
+    <article className="rounded-2xl border bg-card px-4 py-4 sm:px-5">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="font-semibold"><Link className="underline-offset-4 hover:underline" href={href}>{title}训练</Link></h3>
+        <h3 className="font-serif text-lg font-medium"><Link className="underline-offset-4 hover:underline" href={href}>{title}训练</Link></h3>
         <span className="text-xs text-muted-foreground">完成 {counts.completed} / {counts.total}</span>
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
@@ -477,8 +477,8 @@ function TrainingCard({
 
 function WeaknessCard({ children, title }: { children: React.ReactNode; title: string }) {
   return (
-    <article className="rounded-xl border p-4">
-      <h2 className="font-semibold">{title}</h2>
+    <article className="rounded-2xl border bg-card p-5">
+      <h2 className="font-serif text-lg font-medium">{title}</h2>
       <div className="mt-3">{children}</div>
     </article>
   );

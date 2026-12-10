@@ -177,8 +177,9 @@ export function KnowledgeOverview({
             <Link className="text-sm font-medium text-muted-foreground hover:text-foreground" href="/dashboard">
               ← Dashboard
             </Link>
-            <h1 className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">八股主动回忆</h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
+            <p className="eyebrow mt-4">Knowledge</p>
+            <h1 className="mt-2 text-3xl sm:text-5xl">八股主动回忆</h1>
+            <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">
               先学习关键结论，再用自己的话回忆；关键词覆盖与可选 AI 复核分别保存，改述可能被关键词检测漏计。
             </p>
           </div>
@@ -198,10 +199,10 @@ export function KnowledgeOverview({
           <Stat label="待复习" value={dueCount} detail="next review 已到期" />
         </section>
 
-        <section className="rounded-2xl border bg-card p-5 shadow-sm">
+        <section className="rounded-3xl border bg-card p-6 shadow-sm sm:p-7">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <h2 className="font-semibold">今日 Knowledge</h2>
+              <h2 className="text-2xl font-medium">今日 Knowledge</h2>
               <p className="mt-1 text-sm text-muted-foreground">默认 3 个新学 + 3 个到期复习</p>
             </div>
             <span className="text-sm text-muted-foreground">{snapshot?.tasks.length ?? 0} 项</span>
@@ -216,7 +217,7 @@ export function KnowledgeOverview({
               if (!question) return null;
               return (
                 <Link
-                  className="rounded-xl border bg-card p-4 transition hover:border-ring hover:shadow-sm"
+                  className="rounded-2xl border bg-secondary/40 p-4 transition hover:border-brand/60 hover:bg-card hover:shadow-sm"
                   href={`/knowledge/${question.id}`}
                   key={question.id}
                 >
@@ -233,8 +234,8 @@ export function KnowledgeOverview({
           </div>
         </section>
 
-        <section className="scroll-mt-20 rounded-2xl border bg-card p-5 shadow-sm" id="due">
-          <h2 className="font-semibold">全部到期复习 · {dueCount} 道</h2>
+        <section className="scroll-mt-20 rounded-3xl border bg-card p-6 shadow-sm sm:p-7" id="due">
+          <h2 className="text-2xl font-medium">全部到期复习 · {dueCount} 道</h2>
           <p className="mt-1 text-sm text-muted-foreground">这里包含未排入今日配额的到期题，可按需继续复习。</p>
           <div className="mt-4 grid max-h-80 gap-2 overflow-y-auto sm:grid-cols-2">
             {dueQuestions.length === 0 ? (
@@ -251,8 +252,8 @@ export function KnowledgeOverview({
           </div>
         </section>
 
-        <section className="scroll-mt-20 rounded-2xl border bg-card p-5 shadow-sm" id="backlog">
-          <h2 className="font-semibold">往日待补新学 · {backlogTasks.length} 道</h2>
+        <section className="scroll-mt-20 rounded-3xl border bg-card p-6 shadow-sm sm:p-7" id="backlog">
+          <h2 className="text-2xl font-medium">往日待补新学 · {backlogTasks.length} 道</h2>
           <p className="mt-1 text-sm text-muted-foreground">按原训练日期排列；“补排”表示漏训当日没有生成任务，回来后才分配。</p>
           <div className="mt-4 grid max-h-80 gap-2 overflow-y-auto sm:grid-cols-2">
             {backlogTasks.length === 0 ? (
@@ -274,14 +275,14 @@ export function KnowledgeOverview({
           <KnowledgeCatalogBrowser questions={questions} topics={topics} data={data} now={now} pauseStartedAt={pauseStartedAt} />
         </Suspense>
 
-        <details className="rounded-2xl border bg-card p-5">
-          <summary className="cursor-pointer font-semibold">按主题查看学习进度</summary>
+        <details className="rounded-3xl border bg-card p-6 sm:p-7">
+          <summary className="cursor-pointer text-lg font-medium marker:text-brand">按主题查看学习进度</summary>
         <section className="mt-4">
           <div className="flex flex-wrap gap-2" aria-label="八股分类">
             {["全部", ...categories].map((item) => (
               <button
                 aria-pressed={category === item}
-                className={`rounded-full px-3 py-2 text-sm font-medium ${category === item ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+                className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${category === item ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:bg-accent hover:text-foreground"}`}
                 key={item}
                 onClick={() => setCategory(item)}
                 type="button"
@@ -315,9 +316,9 @@ export function KnowledgeOverview({
 
 function Stat({ label, value, detail }: { label: string; value: number; detail: string }) {
   return (
-    <div className="rounded-2xl border bg-card p-4 shadow-sm">
-      <p className="text-xs font-medium text-muted-foreground">{label}</p>
-      <p className="mt-2 text-2xl font-semibold">{value}</p>
+    <div className="rounded-3xl border bg-card px-5 py-5 shadow-sm">
+      <p className="eyebrow !text-muted-foreground">{label}</p>
+      <p className="mt-3 font-serif text-4xl font-medium">{value}</p>
       <p className="mt-1 text-xs text-muted-foreground">{detail}</p>
     </div>
   );
@@ -348,17 +349,17 @@ function TopicCard({
   })));
 
   return (
-    <details className="group rounded-2xl border bg-card p-5 shadow-sm">
+    <details className="group rounded-3xl border bg-card p-6 shadow-sm">
       <summary className="cursor-pointer list-none">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-medium text-muted-foreground">{topic.category}</p>
-            <h2 className="mt-1 font-semibold">{topic.name}</h2>
+            <h2 className="mt-1 font-serif text-xl font-medium">{topic.name}</h2>
           </div>
-          <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium">{Math.round(mastery)}%</span>
+          <span className="rounded-full bg-brand/12 px-2.5 py-1 text-xs font-medium text-primary">{Math.round(mastery)}%</span>
         </div>
         <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-muted">
-          <div className="h-full rounded-full bg-primary" style={{ width: `${mastery}%` }} />
+          <div className="h-full rounded-full bg-brand" style={{ width: `${mastery}%` }} />
         </div>
         <div className="mt-3 flex justify-between text-xs text-muted-foreground">
           <span>{learned}/{mainQuestions.length} 已学习</span>

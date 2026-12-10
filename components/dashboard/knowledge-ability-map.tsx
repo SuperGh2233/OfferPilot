@@ -15,8 +15,8 @@ export function KnowledgeAbilityMap({
   topics: readonly KnowledgeAbilityNode[];
 }) {
   return (
-    <section className="rounded-xl border p-4 sm:p-5">
-      <h2 className="font-semibold">面试能力地图</h2>
+    <section className="rounded-3xl border bg-card p-5 sm:p-6">
+      <h2 className="font-serif text-xl font-medium">面试能力地图</h2>
       <p className="mt-1 text-sm text-muted-foreground">按领域查看学习覆盖率和掌握度。</p>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -27,29 +27,29 @@ export function KnowledgeAbilityMap({
             .sort((left, right) => left.mastery - right.mastery || left.order - right.order)
             .slice(0, 3);
           return (
-            <article className="rounded-xl border bg-muted/20 p-4" key={category.id}>
+            <article className="rounded-2xl border bg-secondary/50 p-5" key={category.id}>
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 className="font-semibold">{category.name}</h3>
+                  <h3 className="font-medium">{category.name}</h3>
                   <p className="mt-1 text-xs text-muted-foreground">
                     已学习 {category.attemptedQuestions}/{category.totalQuestions} · 覆盖 {Math.round(category.coverage)}%
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xl font-semibold">{Math.round(category.mastery)}%</p>
+                  <p className="font-serif text-2xl font-medium">{Math.round(category.mastery)}%</p>
                   <p className="text-xs text-muted-foreground">{scoreLabel(category)}</p>
                 </div>
               </div>
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
                 <div
                   aria-label={`${category.name} 能力 ${Math.round(category.mastery)}%`}
-                  className="h-full rounded-full bg-primary"
+                  className="h-full rounded-full bg-brand"
                   style={{ width: `${Math.max(0, Math.min(100, category.mastery))}%` }}
                 />
               </div>
               {categoryTopics.length > 0 ? (
                 <div className="mt-4 border-t pt-3">
-                  <p className="text-xs font-medium text-muted-foreground">当前较弱的主题</p>
+                  <p className="eyebrow !text-muted-foreground">当前较弱的主题</p>
                   <div className="mt-2 space-y-2">
                     {categoryTopics.map((topic) => (
                       <div className="flex items-center justify-between gap-3 text-sm" key={topic.id}>

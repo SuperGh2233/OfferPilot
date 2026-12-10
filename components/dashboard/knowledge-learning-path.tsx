@@ -16,13 +16,13 @@ export function KnowledgeLearningPath({
   const blocked = items.filter((item) => item.status === "blocked").slice(0, 4);
 
   return (
-    <section className="rounded-xl border p-4 sm:p-5">
-      <h2 className="font-semibold">当前学习路径</h2>
+    <section className="rounded-3xl border bg-card p-5 sm:p-6">
+      <h2 className="font-serif text-xl font-medium">当前学习路径</h2>
       <p className="mt-1 text-sm text-muted-foreground">先掌握基础主题，再解锁后续新题。到期复习可随时继续。</p>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-2">
-        <div className="rounded-xl border bg-emerald-50/60 p-4 dark:bg-emerald-950/20">
-          <h3 className="font-semibold text-emerald-900 dark:text-emerald-200">现在可以继续学</h3>
+        <div className="rounded-2xl border bg-emerald-50/60 p-5 dark:bg-emerald-950/20">
+          <h3 className="font-medium text-emerald-900 dark:text-emerald-200">现在可以继续学</h3>
           <div className="mt-3 space-y-2">
             {ready.length > 0 ? ready.map((item) => (
               <div className="flex items-center justify-between gap-3" key={item.topicId}>
@@ -38,8 +38,8 @@ export function KnowledgeLearningPath({
           </div>
         </div>
 
-        <div className="rounded-xl border bg-muted/20 p-4">
-          <h3 className="font-semibold">尚未解锁</h3>
+        <div className="rounded-2xl border bg-secondary/50 p-5">
+          <h3 className="font-medium">尚未解锁</h3>
           <div className="mt-3 space-y-3">
             {blocked.length > 0 ? blocked.map((item) => (
               <div key={item.topicId}>

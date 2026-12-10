@@ -166,13 +166,14 @@ export function SettingsForm({ demoMode }: { demoMode: boolean }) {
   }
 
   return (
-    <form className="mt-8 space-y-6" onSubmit={submit}>
-      <section className="rounded-2xl border bg-card p-6 shadow-sm">
-        <h2 className="font-semibold">个人计划</h2>
+    <form className="mt-10 space-y-6" onSubmit={submit}>
+      <section className="rounded-3xl border bg-card p-7 shadow-sm">
+        <p className="eyebrow">Plan</p>
+        <h2 className="mt-2 text-2xl font-medium">个人计划</h2>
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <Field label="显示名">
             <input
-              className="h-10 w-full rounded-lg border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+              className="h-11 w-full rounded-xl border bg-background px-3.5 text-sm outline-none"
               maxLength={50}
               onChange={(event) => setProfile({ ...currentProfile, displayName: event.target.value })}
               placeholder="例如：秋招选手"
@@ -181,7 +182,7 @@ export function SettingsForm({ demoMode }: { demoMode: boolean }) {
           </Field>
           <Field label="计划开始日期">
             <input
-              className="h-10 w-full rounded-lg border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+              className="h-11 w-full rounded-xl border bg-background px-3.5 text-sm outline-none"
               onChange={(event) => setProfile({ ...currentProfile, planStartDate: event.target.value })}
               required
               type="date"
@@ -190,7 +191,7 @@ export function SettingsForm({ demoMode }: { demoMode: boolean }) {
           </Field>
           <Field label="时区">
             <select
-              className="h-10 w-full rounded-lg border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+              className="h-11 w-full rounded-xl border bg-background px-3.5 text-sm outline-none"
               onChange={(event) => setProfile({ ...currentProfile, timeZone: event.target.value as DemoProfile["timeZone"] })}
               value={currentProfile.timeZone}
             >
@@ -200,13 +201,13 @@ export function SettingsForm({ demoMode }: { demoMode: boolean }) {
             </select>
           </Field>
         </div>
-        <div className="mt-6 rounded-xl border bg-muted/30 p-4">
+        <div className="mt-6 rounded-2xl border bg-secondary/60 p-5">
           <p className="font-medium">{isPlanPaused(currentProfile.pausePeriods ?? []) ? "计划已暂停" : "计划进行中"}</p>
           <p className="mt-1 text-sm text-muted-foreground">
             暂停期间不生成新任务、不计漏训、不推进 42 天周期。恢复后保留历史，暂停期间新到期的复习顺延。
           </p>
           <button
-            className="mt-3 h-10 rounded-lg border bg-background px-4 text-sm font-medium hover:bg-accent disabled:opacity-50"
+            className="mt-4 h-11 rounded-full border bg-card px-5 text-sm font-medium transition-colors hover:bg-accent disabled:opacity-50"
             disabled={pausing}
             onClick={() => void togglePause()}
             type="button"
@@ -216,8 +217,9 @@ export function SettingsForm({ demoMode }: { demoMode: boolean }) {
         </div>
       </section>
 
-      <section className="rounded-2xl border bg-card p-6 shadow-sm">
-        <h2 className="font-semibold">每日任务数量</h2>
+      <section className="rounded-3xl border bg-card p-7 shadow-sm">
+        <p className="eyebrow">Workload</p>
+        <h2 className="mt-2 text-2xl font-medium">每日任务数量</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           已生成的当天任务不会被重写，避免覆盖完成状态。
         </p>
@@ -229,11 +231,11 @@ export function SettingsForm({ demoMode }: { demoMode: boolean }) {
         </div>
       </section>
 
-      {error ? <p aria-live="assertive" className="rounded-xl bg-rose-50 p-4 text-sm text-rose-800 dark:bg-rose-950/40 dark:text-rose-300">{error}</p> : null}
-      {message ? <p aria-live="polite" className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300" role="status">{message}</p> : null}
+      {error ? <p aria-live="assertive" className="rounded-2xl bg-rose-50 p-4 text-sm text-rose-800 dark:bg-rose-950/40 dark:text-rose-300">{error}</p> : null}
+      {message ? <p aria-live="polite" className="rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300" role="status">{message}</p> : null}
 
       <div className="flex flex-wrap items-center gap-4">
-        <button className="h-10 rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-primary/85" type="submit">
+        <button className="h-11 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground shadow-sm hover:bg-primary/90" type="submit">
           保存设置
         </button>
         <Link className="text-sm font-medium text-muted-foreground underline-offset-4 hover:underline" href="/dashboard">
@@ -246,7 +248,7 @@ export function SettingsForm({ demoMode }: { demoMode: boolean }) {
 
 function Field({ children, label }: { children: React.ReactNode; label: string }) {
   return (
-    <label className="space-y-2 text-sm font-medium">
+    <label className="space-y-2 text-sm font-medium text-foreground/80">
       <span>{label}</span>
       {children}
     </label>
@@ -265,7 +267,7 @@ function CountField({
   return (
     <Field label={label}>
       <input
-        className="h-10 w-full rounded-lg border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+        className="h-11 w-full rounded-xl border bg-background px-3.5 text-sm outline-none"
         max={100}
         min={0}
         onChange={(event) => onChange(event.target.value)}

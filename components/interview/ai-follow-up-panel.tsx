@@ -87,13 +87,13 @@ export function AiInterviewFollowUpPanel({
   }
 
   return (
-    <section className="rounded-2xl border bg-card p-6">
+    <section className="rounded-3xl border bg-card p-6 shadow-sm sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
             Interviewer · Follow-up
           </p>
-          <h2 className="mt-2 text-xl font-semibold">面试官追问</h2>
+          <h2 className="mt-2 font-serif text-2xl font-medium">面试官追问</h2>
         </div>
         <span className="rounded-full border px-3 py-1 text-xs text-muted-foreground">
           {followUp?.source === "ai" ? "AI 追问" : "确定性追问"}

@@ -42,7 +42,7 @@ export default async function ProgressPage() {
             <Link className="text-sm font-medium text-muted-foreground hover:text-foreground" href="/dashboard">
               ← Dashboard
             </Link>
-            <h1 className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">训练进度</h1>
+            <h1 className="mt-4 text-3xl sm:text-4xl">训练进度</h1>
             <p className="mt-2 text-sm text-muted-foreground">只看覆盖、掌握度、到期复习和真实薄弱项。</p>
           </div>
           <span className={localMode ? "w-fit rounded-full bg-amber-100 px-3 py-1.5 text-xs font-medium text-amber-900 dark:bg-amber-950/60 dark:text-amber-300" : "w-fit text-xs text-muted-foreground"}>

@@ -8,10 +8,10 @@ export function AnswerContent({ text }: { text: string }) {
     cursor = match.index + match[0].length;
   }
   if (cursor < text.length) parts.push({ code: false, text: text.slice(cursor) });
-  return <div className="space-y-3 text-sm leading-7 text-foreground/80">{parts.map((part, index) => part.code ? (
-    <div key={index} className="min-w-0 overflow-hidden rounded-xl border bg-muted">
-      <p className="border-b px-3 py-1 text-xs text-muted-foreground">代码{part.language ? ` · ${part.language}` : ""}</p>
-      <pre tabIndex={0} aria-label="参考代码" className="max-w-full overflow-x-auto p-3 font-mono text-xs leading-6"><code>{part.text}</code></pre>
+  return <div className="space-y-4 text-[0.95rem] leading-8 text-foreground/80">{parts.map((part, index) => part.code ? (
+    <div key={index} className="min-w-0 overflow-hidden rounded-2xl border border-transparent bg-[#1f1e1b] text-[#faf9f5]">
+      <p className="border-b border-white/10 px-4 py-1.5 text-xs text-[#a09d96]">代码{part.language ? ` · ${part.language}` : ""}</p>
+      <pre tabIndex={0} aria-label="参考代码" className="max-w-full overflow-x-auto p-4 font-mono text-xs leading-6"><code>{part.text}</code></pre>
     </div>
   ) : <p key={index} className="whitespace-pre-wrap break-words">{part.text}</p>)}</div>;
 }

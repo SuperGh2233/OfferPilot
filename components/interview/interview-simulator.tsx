@@ -180,15 +180,15 @@ export function InterviewSimulator({
       <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-6 px-6 py-10">
         <header className="flex flex-wrap items-start justify-between gap-4 border-b pb-5">
           <div>
-            <p className="text-sm font-medium text-muted-foreground">Mock Interview · Sprint 3</p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight">模拟面试能力报告</h1>
+            <p className="eyebrow">Mock Interview · Sprint 3</p>
+            <h1 className="mt-2 text-3xl sm:text-4xl">模拟面试能力报告</h1>
             <p className="mt-2 text-sm text-muted-foreground">
               本场结果只用于评估，不会直接改写日常 Mastery 或复习时间。
             </p>
           </div>
-          <div className="rounded-2xl border bg-card px-6 py-4 text-center">
-            <p className="text-xs text-muted-foreground">本场总分</p>
-            <p className="mt-1 text-4xl font-semibold">{report.overallScore}</p>
+          <div className="rounded-3xl border bg-card px-8 py-5 text-center shadow-sm">
+            <p className="eyebrow">本场总分</p>
+            <p className="mt-1 font-serif text-6xl font-medium">{report.overallScore}</p>
             <p className="mt-1 text-xs text-muted-foreground">
               回答 {report.answered} · 跳过 {report.skipped}
             </p>
@@ -196,8 +196,8 @@ export function InterviewSimulator({
         </header>
 
         <section className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-2xl border bg-card p-5">
-            <h2 className="font-semibold">领域表现</h2>
+          <div className="rounded-3xl border bg-card p-6 shadow-sm">
+            <h2 className="text-lg font-medium">领域表现</h2>
             <div className="mt-4 space-y-3">
               {report.categories.map((category) => (
                 <div key={category.category}>
@@ -213,13 +213,13 @@ export function InterviewSimulator({
             </div>
           </div>
 
-          <div className="rounded-2xl border bg-card p-5">
-            <h2 className="font-semibold">优先回补</h2>
+          <div className="rounded-3xl border bg-card p-6 shadow-sm">
+            <h2 className="text-lg font-medium">优先回补</h2>
             <div className="mt-4 space-y-3">
               {report.recommendedTopicIds.length > 0 ? report.recommendedTopicIds.map((topicId) => {
                 const topic = topicById.get(topicId);
                 return (
-                  <div className="rounded-xl border bg-muted/20 px-3 py-2" key={topicId}>
+                  <div className="rounded-2xl border bg-secondary/60 px-4 py-3" key={topicId}>
                     <p className="text-sm font-medium">{topic?.name ?? topicId}</p>
                     <p className="text-xs text-muted-foreground">{topic?.category ?? "知识图谱前置节点"}</p>
                   </div>
@@ -232,8 +232,8 @@ export function InterviewSimulator({
         </section>
 
         <section className="grid gap-4 lg:grid-cols-2">
-          <div className="rounded-2xl border bg-card p-5">
-            <h2 className="font-semibold">薄弱 Topic</h2>
+          <div className="rounded-3xl border bg-card p-6 shadow-sm">
+            <h2 className="text-lg font-medium">薄弱 Topic</h2>
             <div className="mt-4 space-y-2">
               {report.weakestTopics.map((topic) => (
                 <div className="flex items-center justify-between gap-4 text-sm" key={topic.topicId}>
@@ -244,8 +244,8 @@ export function InterviewSimulator({
             </div>
           </div>
 
-          <div className="rounded-2xl border bg-card p-5">
-            <h2 className="font-semibold">本场遗漏关键点</h2>
+          <div className="rounded-3xl border bg-card p-6 shadow-sm">
+            <h2 className="text-lg font-medium">本场遗漏关键点</h2>
             {report.missingPoints.length > 0 ? (
               <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
                 {report.missingPoints.map((point) => <li key={point}>• {point}</li>)}
@@ -263,11 +263,11 @@ export function InterviewSimulator({
           )}
         />
 
-        <section className="rounded-2xl border bg-card p-5">
-          <h2 className="font-semibold">逐题结果</h2>
+        <section className="rounded-3xl border bg-card p-6 shadow-sm">
+          <h2 className="text-lg font-medium">逐题结果</h2>
           <div className="mt-4 space-y-4">
             {responses.map((response, index) => (
-              <article className="rounded-xl border p-4" key={response.questionId}>
+              <article className="rounded-2xl border bg-secondary/40 p-5" key={response.questionId}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="text-xs text-muted-foreground">
@@ -277,7 +277,7 @@ export function InterviewSimulator({
                       {questionById.get(response.questionId)?.question}
                     </p>
                   </div>
-                  <span className="text-lg font-semibold">{response.score}%</span>
+                  <span className="font-serif text-2xl font-medium">{response.score}%</span>
                 </div>
                 {response.skipped ? (
                   <p className="mt-3 text-sm text-muted-foreground">本题已跳过。</p>
@@ -294,11 +294,11 @@ export function InterviewSimulator({
         </section>
 
         {followUpNotes.length > 0 ? (
-          <section className="rounded-2xl border bg-card p-5">
-            <h2 className="font-semibold">追问记录（不计分）</h2>
+          <section className="rounded-3xl border bg-card p-6 shadow-sm">
+            <h2 className="text-lg font-medium">追问记录（不计分）</h2>
             <div className="mt-4 space-y-4">
               {followUpNotes.map((note, index) => (
-                <article className="rounded-xl border p-4" key={`${note.questionId}:${index}`}>
+                <article className="rounded-2xl border bg-secondary/40 p-5" key={`${note.questionId}:${index}`}>
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <p className="text-sm font-medium">{note.followUpQuestion}</p>
                     <span className="text-xs text-muted-foreground">
@@ -315,8 +315,8 @@ export function InterviewSimulator({
         ) : null}
 
         <div className="flex flex-wrap gap-3">
-          <Button onClick={restartInterview} type="button">再来一场</Button>
-          <Link className="inline-flex h-9 items-center justify-center rounded-lg border px-4 text-sm font-medium" href="/dashboard">
+          <Button className="rounded-full px-5" onClick={restartInterview} type="button">再来一场</Button>
+          <Link className="inline-flex h-9 items-center justify-center rounded-full border px-5 text-sm font-medium transition-colors hover:bg-muted" href="/dashboard">
             返回 Dashboard
           </Link>
         </div>
@@ -328,16 +328,16 @@ export function InterviewSimulator({
     return (
       <main className="mx-auto flex min-h-screen w-full max-w-4xl flex-col gap-6 px-6 py-10">
         <header className="border-b pb-5">
-          <p className="text-sm font-medium text-muted-foreground">Mock Interview · Sprint 3</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight">图谱驱动模拟面试</h1>
+          <p className="eyebrow">Mock Interview · Sprint 3</p>
+          <h1 className="mt-2 text-3xl sm:text-4xl">图谱驱动模拟面试</h1>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
             系统会根据你的现有 Mastery、到期状态和 prerequisite DAG 选 5 道题：
             优先薄弱和到期知识，再加入已经解锁的挑战题。同一 Topic 默认只抽一题。
           </p>
         </header>
 
-        <section className="rounded-2xl border bg-card p-6">
-          <h2 className="font-semibold">本场规则</h2>
+        <section className="rounded-3xl border bg-card p-7 shadow-sm">
+          <h2 className="text-xl font-medium">本场规则</h2>
           <div className="mt-4 grid gap-3 text-sm text-muted-foreground sm:grid-cols-2">
             <p>• 支持文本输入，可使用系统听写。</p>
             <p>• 不展示参考答案，直到整场结束。</p>
@@ -345,8 +345,8 @@ export function InterviewSimulator({
             <p>• 本场不会完成日常任务，也不会改变复习日期。</p>
           </div>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Button onClick={startInterview} type="button">开始 5 题模拟面试</Button>
-            <Link className="inline-flex h-9 items-center justify-center rounded-lg border px-4 text-sm font-medium" href="/dashboard">
+            <Button className="h-11 rounded-full px-6" onClick={startInterview} type="button">开始 5 题模拟面试</Button>
+            <Link className="inline-flex h-9 items-center justify-center rounded-full border px-5 text-sm font-medium transition-colors hover:bg-muted" href="/dashboard">
               返回 Dashboard
             </Link>
           </div>
@@ -371,10 +371,10 @@ export function InterviewSimulator({
     return (
       <main className="mx-auto flex min-h-screen w-full max-w-4xl flex-col gap-6 px-6 py-10">
         <header className="border-b pb-5">
-          <p className="text-sm font-medium text-muted-foreground">
+          <p className="eyebrow">
             第 {currentIndex + 1} / {plan.length} 题 · 追问
           </p>
-          <h1 className="mt-1 text-xl font-semibold">
+          <h1 className="mt-2 text-2xl sm:text-3xl">
             {currentItem.category} · {currentItem.topic}
           </h1>
         </header>
@@ -400,10 +400,10 @@ export function InterviewSimulator({
       <header className="border-b pb-5">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <p className="text-sm font-medium text-muted-foreground">
+            <p className="eyebrow">
               第 {currentIndex + 1} / {plan.length} 题
             </p>
-            <h1 className="mt-1 text-xl font-semibold">{currentItem.category} · {currentItem.topic}</h1>
+            <h1 className="mt-2 text-2xl sm:text-3xl">{currentItem.category} · {currentItem.topic}</h1>
           </div>
           <span className="rounded-full border px-3 py-1 text-xs text-muted-foreground">
             {reasonLabel[currentItem.reason]}
@@ -411,21 +411,21 @@ export function InterviewSimulator({
         </div>
         <div className="mt-4 h-2 overflow-hidden rounded-full bg-muted">
           <div
-            className="h-full rounded-full bg-primary"
+            className="h-full rounded-full bg-brand"
             style={{ width: `${Math.round((currentIndex + 1) / plan.length * 100)}%` }}
           />
         </div>
       </header>
 
-      <section className="rounded-2xl border bg-card p-6">
-        <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">Interviewer</p>
-        <h2 className="mt-3 text-xl font-semibold leading-relaxed">{currentQuestion.question}</h2>
+      <section className="rounded-3xl border bg-card p-6 shadow-sm sm:p-8">
+        <p className="eyebrow">Interviewer</p>
+        <h2 className="mt-4 font-serif text-2xl leading-snug font-medium sm:text-3xl">{currentQuestion.question}</h2>
         <p className="mt-3 text-sm text-muted-foreground">
           按真实面试方式回答。系统不会在本题提交后立即展示参考答案，避免影响后续题。
         </p>
 
         <textarea
-          className="mt-6 min-h-48 w-full resize-y rounded-xl border bg-background p-4 text-sm outline-none ring-offset-background focus:ring-2 focus:ring-ring"
+          className="mt-6 min-h-56 w-full resize-y rounded-2xl border bg-background p-5 text-base leading-8 outline-none"
           maxLength={5000}
           onChange={(event) => setAnswer(event.target.value)}
           placeholder="输入你的回答…"
@@ -435,10 +435,10 @@ export function InterviewSimulator({
         {error ? <p className="mt-3 text-sm text-rose-600 dark:text-rose-400">{error}</p> : null}
 
         <div className="mt-6 flex flex-wrap gap-3">
-          <Button onClick={() => submitCurrent(false)} type="button">
+          <Button className="h-11 rounded-full px-6" onClick={() => submitCurrent(false)} type="button">
             提交，进入追问
           </Button>
-          <Button onClick={() => submitCurrent(true)} type="button" variant="outline">
+          <Button className="h-11 rounded-full px-6" onClick={() => submitCurrent(true)} type="button" variant="outline">
             跳过本题
           </Button>
         </div>

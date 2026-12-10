@@ -57,13 +57,13 @@ export function KnowledgeCatalogBrowser({ questions, topics, data, now, pauseSta
 
   const returnTo = `/knowledge${params.toString() ? `?${params.toString()}` : ""}`;
   return (
-    <section id="catalog" aria-label="查找八股题目" className="scroll-mt-20 rounded-2xl border bg-card p-5 shadow-sm">
-      <h2 className="text-lg font-semibold">查找题目</h2>
+    <section id="catalog" aria-label="查找八股题目" className="scroll-mt-20 rounded-3xl border bg-card p-6 shadow-sm sm:p-7">
+      <h2 className="text-2xl font-medium">查找题目</h2>
       <p className="mt-1 text-sm text-muted-foreground">临时查资料或定位薄弱题；打开题目后，学习与回忆仍由你提交。</p>
       <form onSubmit={search} className="mt-4 flex gap-2">
         <label className="sr-only" htmlFor="knowledge-search">搜索题目、主题或技术缩写</label>
         <input key={query.keyword} id="knowledge-search" name="q" type="search" maxLength={200} defaultValue={query.keyword} placeholder="搜索题目、主题或缩写，如 CHM、Redis 持久化" className="min-w-0 flex-1 rounded-lg border bg-background px-3 py-2 text-sm" />
-        <button type="submit" className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">搜索</button>
+        <button type="submit" className="rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground shadow-sm">搜索</button>
       </form>
       <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
         <label>分类 <select aria-label="题目分类" value={category} onChange={(event) => navigate({ category: event.target.value === "全部" ? "" : event.target.value })} className="rounded-lg border bg-background px-2 py-2">
@@ -81,7 +81,7 @@ export function KnowledgeCatalogBrowser({ questions, topics, data, now, pauseSta
           {items.length === 0 ? <p className="py-6 text-sm text-muted-foreground">没有找到匹配的题目，试试更短的关键词或清除筛选。</p> : items.map((question) => {
             const topic = topicsById.get(question.topicId);
             const state = data?.states[question.id];
-            return <Link key={question.id} prefetch={false} className="block rounded-lg px-2 py-3 hover:bg-muted" href={`/knowledge/${question.id}?returnTo=${encodeURIComponent(returnTo)}`}>
+            return <Link key={question.id} prefetch={false} className="block rounded-xl px-3 py-3 hover:bg-accent" href={`/knowledge/${question.id}?returnTo=${encodeURIComponent(returnTo)}`}>
               <p className="text-sm font-medium leading-6">{question.question}</p>
               <p className="mt-1 text-xs leading-5 text-muted-foreground">{topic?.category} · {topic?.name} · {question.questionType === "follow_up" ? "追问" : "主问题"}{question.isCore6Weeks ? " · 核心题" : ""}{state ? ` · 掌握度 ${Math.round(state.mastery)}%` : ""}</p>
             </Link>;
@@ -89,9 +89,9 @@ export function KnowledgeCatalogBrowser({ questions, topics, data, now, pauseSta
         </div>
       ) : null}
       <nav aria-label="题库分页" className="mt-4 flex items-center justify-between gap-3">
-        <button type="button" disabled={page <= 1 || waitingForState} onClick={() => navigate({ page: String(page - 1) }, true)} className="rounded-lg border px-3 py-2 text-sm disabled:opacity-40">上一页</button>
+        <button type="button" disabled={page <= 1 || waitingForState} onClick={() => navigate({ page: String(page - 1) }, true)} className="rounded-full border px-4 py-2 text-sm disabled:opacity-40">上一页</button>
         <span className="text-xs text-muted-foreground">每页 {KNOWLEDGE_BROWSER_PAGE_SIZE} 道</span>
-        <button type="button" disabled={page >= pageCount || waitingForState} onClick={() => navigate({ page: String(page + 1) }, true)} className="rounded-lg border px-3 py-2 text-sm disabled:opacity-40">下一页</button>
+        <button type="button" disabled={page >= pageCount || waitingForState} onClick={() => navigate({ page: String(page + 1) }, true)} className="rounded-full border px-4 py-2 text-sm disabled:opacity-40">下一页</button>
       </nav>
     </section>
   );

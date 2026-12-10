@@ -317,12 +317,12 @@ export default function AlgorithmList({
                 ← Dashboard
               </Link>
               <span className="text-muted-foreground/40">/</span>
-              <span className="text-sm font-medium text-muted-foreground">Algorithm</span>
+              <span className="eyebrow">Algorithm</span>
             </div>
-            <h1 className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">
+            <h1 className="mt-4 text-3xl sm:text-5xl">
               Hot 100 算法训练
             </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
+            <p className="mt-2 max-w-2xl text-base leading-7 text-muted-foreground">
               用一次短反馈记录真实掌握度，今天练什么由复习日期和薄弱标签决定。
             </p>
           </div>
@@ -343,7 +343,7 @@ export default function AlgorithmList({
         </header>
 
         {demoMode ? (
-          <section className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200 sm:px-5">
+          <section className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200 sm:px-5">
             <p className="font-medium">浏览器演示模式</p>
             <p className="mt-1 text-amber-900/80 dark:text-amber-300/80">
               训练记录保存在浏览器 localStorage，刷新页面不会丢失；当前为第 {snapshot?.currentWeek ?? 1} 周，
@@ -367,11 +367,11 @@ export default function AlgorithmList({
           <StatCard label="待复习" value={dueCount} detail={`今日完成 ${todayCompletedCount}/${snapshot?.tasks.length ?? 0}`} />
         </section>
 
-        <details className="rounded-2xl border bg-card shadow-sm">
-          <summary className="cursor-pointer px-4 py-4 font-semibold marker:text-muted-foreground sm:px-5">
+        <details className="rounded-3xl border bg-card shadow-sm">
+          <summary className="cursor-pointer px-5 py-5 text-lg font-medium marker:text-brand sm:px-7">
             导入做过的题
           </summary>
-          <form onSubmit={handleImport} className="border-t px-4 py-4 sm:px-5">
+          <form onSubmit={handleImport} className="border-t px-5 py-5 sm:px-7">
             <label htmlFor="algorithm-import" className="text-sm font-medium">
               每行粘贴一道题
             </label>
@@ -387,7 +387,7 @@ export default function AlgorithmList({
               }}
               rows={5}
               placeholder={"1\n[49]字母异位词分组\nhttps://leetcode.cn/problems/longest-substring-without-repeating-characters/"}
-              className="mt-3 w-full resize-y rounded-xl border bg-background px-3 py-2 font-mono text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/30"
+              className="mt-3 w-full resize-y rounded-2xl border bg-background px-4 py-3 font-mono text-sm leading-6 outline-none transition"
             />
             <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-muted-foreground">
@@ -399,7 +399,7 @@ export default function AlgorithmList({
               <button
                 type="submit"
                 disabled={!data || importableProblemIds.length === 0 || importing}
-                className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:bg-primary/80 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-sm transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {importing ? "正在导入…" : `确认导入 ${importableProblemIds.length} 道`}
               </button>
@@ -415,7 +415,7 @@ export default function AlgorithmList({
           </form>
         </details>
 
-        <section className="scroll-mt-20 rounded-2xl border bg-card p-4 shadow-sm sm:p-5" id="problems">
+        <section className="scroll-mt-20 rounded-3xl border bg-card p-5 shadow-sm sm:p-6" id="problems">
           <div className="flex flex-col gap-4">
             <div className="flex flex-wrap gap-2" aria-label="训练状态筛选">
               {FILTERS.map((item) => {
@@ -426,14 +426,14 @@ export default function AlgorithmList({
                     type="button"
                     aria-pressed={selected}
                     onClick={() => setFilter(item.key)}
-                    className={`rounded-full px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+                    className={`rounded-full px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
                       selected
                         ? "bg-primary text-primary-foreground"
-                        : "bg-muted text-muted-foreground hover:text-foreground"
+                        : "bg-secondary text-muted-foreground hover:bg-accent hover:text-foreground"
                     }`}
                   >
                     {item.label}
-                    <span className={`ml-1.5 ${selected ? "text-primary-foreground/70" : "text-muted-foreground/70"}`}>
+                    <span className={`ml-1.5 ${selected ? "text-primary-foreground/90" : "text-muted-foreground"}`}>
                       {filterCounts[item.key]}
                     </span>
                   </button>
@@ -446,7 +446,7 @@ export default function AlgorithmList({
                 <select
                   value={selectedTag}
                   onChange={(event) => setSelectedTag(event.target.value)}
-                  className="min-w-0 rounded-lg border bg-background px-3 py-2 text-sm text-foreground shadow-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/30"
+                  className="min-w-0 rounded-xl border bg-background px-3.5 py-2 text-sm text-foreground outline-none transition"
                   aria-label="按算法标签筛选"
                 >
                   <option value="">全部标签</option>
@@ -466,8 +466,8 @@ export default function AlgorithmList({
         </section>
 
         {visibleProblems.length === 0 ? (
-          <section className="rounded-2xl border border-dashed bg-card px-6 py-14 text-center">
-            <p className="text-base font-semibold">这个筛选下还没有题目</p>
+          <section className="rounded-3xl border border-dashed bg-card px-6 py-16 text-center">
+            <p className="font-serif text-2xl font-medium">这个筛选下还没有题目</p>
             <p className="mt-2 text-sm text-muted-foreground">
               {filter === "today"
                 ? "今天的任务已经完成，或者计划还没有生成任务。"
@@ -479,7 +479,7 @@ export default function AlgorithmList({
                 setFilter("all");
                 setSelectedTag("");
               }}
-              className="mt-5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:bg-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              className="mt-6 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-sm transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               查看全部题目
             </button>
@@ -506,9 +506,9 @@ export default function AlgorithmList({
 
 function StatCard({ label, value, detail }: { label: string; value: number; detail: string }) {
   return (
-    <div className="rounded-2xl border bg-card px-4 py-4 shadow-sm sm:px-5">
-      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
-      <p className="mt-2 text-2xl font-semibold tracking-tight">{value}</p>
+    <div className="rounded-3xl border bg-card px-5 py-5 shadow-sm sm:px-6">
+      <p className="eyebrow !text-muted-foreground">{label}</p>
+      <p className="mt-3 font-serif text-4xl font-medium">{value}</p>
       <p className="mt-1 text-xs text-muted-foreground">{detail}</p>
     </div>
   );
@@ -537,7 +537,7 @@ function AlgorithmCard({
   return (
     <Link
       href={`/algorithm/${problem.id}`}
-      className="group flex min-h-56 flex-col rounded-2xl border bg-card p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-ring hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:p-5"
+      className="group flex min-h-56 flex-col rounded-3xl border bg-card p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-brand/60 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:p-6"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
@@ -553,7 +553,7 @@ function AlgorithmCard({
         </span>
       </div>
 
-      <h2 className="mt-4 line-clamp-2 text-base font-semibold leading-6 group-hover:text-foreground/70">
+      <h2 className="mt-4 line-clamp-2 font-serif text-xl leading-7 font-medium group-hover:text-primary">
         {problem.title}
       </h2>
       <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">{problem.titleEn}</p>
@@ -561,12 +561,12 @@ function AlgorithmCard({
 
       <div className="mt-4 flex flex-wrap gap-1.5">
         {problem.tags.slice(0, 3).map((tag) => (
-          <span key={tag} className="rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
+          <span key={tag} className="rounded-full bg-secondary px-2.5 py-1 text-xs text-muted-foreground">
             {tag}
           </span>
         ))}
         {problem.tags.length > 3 ? (
-          <span className="rounded-md bg-muted/50 px-2 py-1 text-xs text-muted-foreground/70">
+          <span className="rounded-full bg-secondary/60 px-2.5 py-1 text-xs text-muted-foreground/70">
             +{problem.tags.length - 3}
           </span>
         ) : null}
@@ -575,7 +575,7 @@ function AlgorithmCard({
       <div className="mt-auto pt-5">
         <div className="mb-2 flex items-center justify-between text-xs">
           <span className="text-muted-foreground">掌握度</span>
-          <span className="font-semibold">{mastery === undefined ? "—" : `${Math.round(mastery)}%`}</span>
+          <span className="font-serif text-sm font-medium">{mastery === undefined ? "—" : `${Math.round(mastery)}%`}</span>
         </div>
         <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
           <div

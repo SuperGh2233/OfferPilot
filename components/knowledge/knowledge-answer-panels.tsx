@@ -10,23 +10,23 @@ export function AnswerPanel({ question, collapsed = false, showUnderstandingCoac
   showUnderstandingCoach?: boolean;
 }) {
   const content = (
-    <div className="space-y-4">
-      <div className="rounded-xl bg-muted p-4">
-        <p className="text-xs font-medium text-muted-foreground">一句话答案</p>
-        <p className="mt-2 text-sm leading-7">{question.shortAnswer || "暂无简答"}</p>
+    <div className="space-y-6">
+      <div className="rounded-2xl border-l-4 border-brand bg-secondary p-5">
+        <p className="eyebrow">一句话答案</p>
+        <p className="mt-2 font-serif text-lg leading-8">{question.shortAnswer || "暂无简答"}</p>
       </div>
       <div>
-        <h2 className="text-sm font-semibold">面试回答</h2>
+        <h2 className="text-lg font-medium">面试回答</h2>
         <div className="mt-2"><AnswerContent text={question.interviewAnswer || "暂无面试答案"} /></div>
       </div>
-      <details className="rounded-xl border p-4">
-        <summary className="cursor-pointer text-sm font-semibold">展开完整答案</summary>
+      <details className="rounded-2xl border bg-card p-5">
+        <summary className="cursor-pointer text-sm font-medium">展开完整答案</summary>
         <div className="mt-3"><AnswerContent text={question.fullAnswer || "暂无完整答案"} /></div>
       </details>
       <div>
-        <h2 className="text-sm font-semibold">关键点</h2>
+        <h2 className="text-lg font-medium">关键点</h2>
         {question.keyPoints.length > 0 ? (
-          <ul className="mt-2 space-y-2 text-sm leading-6 text-foreground/80">
+          <ul className="mt-3 space-y-2.5 text-[0.95rem] leading-7 text-foreground/80 marker:text-brand">
             {question.keyPoints.map((point, index) => <li key={`${index}-${point}`}>• {point}</li>)}
           </ul>
         ) : <p className="mt-2 text-sm text-muted-foreground">本题暂无结构化关键点。</p>}
@@ -42,8 +42,8 @@ export function AnswerPanel({ question, collapsed = false, showUnderstandingCoac
 
   if (!collapsed) return <div className="mt-5">{content}</div>;
   return (
-    <details className="mt-5 rounded-xl border p-4">
-      <summary className="cursor-pointer text-sm font-semibold">查看参考答案</summary>
+    <details className="mt-5 rounded-2xl border bg-card p-5">
+      <summary className="cursor-pointer text-sm font-medium">查看参考答案</summary>
       <div className="mt-4">{content}</div>
     </details>
   );
@@ -71,8 +71,8 @@ export function RecallAiPanel({
 }) {
   return (
     <div className="mt-4 space-y-4 border-t pt-4 text-sm">
-      <div className="rounded-xl bg-muted p-4">
-        <p className="font-medium">复核结论</p>
+      <div className="rounded-2xl bg-secondary p-5">
+        <p className="eyebrow">复核结论</p>
         <p className="mt-1 leading-6 text-muted-foreground">{analysis.summary}</p>
       </div>
       {supplemental ? (
@@ -80,7 +80,7 @@ export function RecallAiPanel({
       ) : (
         <p className="text-xs text-muted-foreground">AI 语义覆盖 {analysis.semanticScore}% · {verdictLabels[analysis.verdict]}</p>
       )}
-      <details className="rounded-xl border p-4">
+      <details className="rounded-2xl border bg-card p-5">
         <summary className="cursor-pointer font-medium">查看详细复核</summary>
         <div className="mt-4 space-y-4">
           {!supplemental ? (
@@ -121,7 +121,7 @@ export function RecallAiPanel({
           ) : null}
           <div>
             <p className="font-medium">更完整的面试表达</p>
-            <p className="mt-2 whitespace-pre-wrap rounded-xl bg-muted p-4 leading-7">{analysis.improvedAnswer}</p>
+            <p className="mt-2 whitespace-pre-wrap rounded-2xl border-l-4 border-brand bg-secondary p-5 font-serif leading-8">{analysis.improvedAnswer}</p>
           </div>
         </div>
       </details>

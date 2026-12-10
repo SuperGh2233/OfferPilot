@@ -13,12 +13,12 @@ export default async function LoginPage({
   const reviewEntry = loginDestination(params.next) === "/review";
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-muted/40 px-4">
+    <main className="flex min-h-screen items-center justify-center bg-background px-4">
       <AuthCacheReset />
-      <section className="w-full max-w-sm rounded-2xl border bg-card p-6 shadow-sm">
+      <section className="w-full max-w-sm rounded-3xl border bg-card p-8 shadow-sm">
         <div className="mb-6">
-          <p className="text-sm font-medium text-muted-foreground">OfferPilot</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight">{reviewEntry ? "登录后开始八股复习" : "登录训练系统"}</h1>
+          <p className="eyebrow">OfferPilot</p>
+          <h1 className="mt-1 text-3xl">{reviewEntry ? "登录后开始八股复习" : "登录训练系统"}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             记录真实训练表现，按掌握度安排下一次复习。
           </p>

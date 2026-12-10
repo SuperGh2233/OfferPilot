@@ -23,7 +23,7 @@ export default async function SettingsPage() {
             <Link className="text-sm font-medium text-muted-foreground hover:text-foreground" href="/dashboard">
               ← Dashboard
             </Link>
-            <h1 className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">训练设置</h1>
+            <h1 className="mt-4 text-3xl sm:text-4xl">训练设置</h1>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
               配置第一周期起点、训练日边界和每天的任务数量。
             </p>

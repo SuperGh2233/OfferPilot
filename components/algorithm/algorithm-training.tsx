@@ -563,7 +563,7 @@ export function AlgorithmTraining({
       <textarea
         autoCapitalize="off"
         autoCorrect="off"
-        className="min-h-80 resize-y rounded-lg border bg-background px-4 py-3 font-mono text-sm font-normal leading-6 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 lg:min-h-[30rem]"
+        className="min-h-80 resize-y rounded-2xl border border-transparent bg-[#1f1e1b] px-5 py-4 font-mono text-sm font-normal leading-7 text-[#faf9f5] caret-[#d98a6e] outline-none placeholder:text-[#a09d96] focus-visible:ring-3 focus-visible:ring-ring/50 lg:min-h-[30rem]"
         id="java-code"
         maxLength={20_000}
         onChange={(event) => applyCode(event.target.value, activeAttempt.id)}
@@ -579,9 +579,9 @@ export function AlgorithmTraining({
     </div>
   ) : null;
   const starterPreview = (
-    <div className="mt-6 rounded-xl border bg-muted/20 p-4">
+    <div className="mt-6 rounded-2xl border bg-secondary/60 p-4">
       <p className="text-sm font-medium">Java 初始代码</p>
-      <pre className="mt-3 max-h-80 overflow-auto rounded-lg bg-background p-4 text-sm leading-6">
+      <pre className="mt-3 max-h-80 overflow-auto rounded-xl bg-[#1f1e1b] p-5 font-mono text-sm leading-7 text-[#faf9f5]">
         <code>{problem.javaStarterCode}</code>
       </pre>
       <p className="mt-3 text-xs text-muted-foreground">
@@ -600,7 +600,7 @@ export function AlgorithmTraining({
           >
             ← 返回 Hot 100
           </Link>
-          <p className="mt-3 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+          <p className="eyebrow mt-3">
             Algorithm training
           </p>
         </div>
@@ -632,12 +632,12 @@ export function AlgorithmTraining({
             ))}
           </div>
 
-          <h1 className="mt-5 text-2xl font-semibold tracking-tight sm:text-3xl">
+          <h1 className="mt-5 text-3xl leading-tight sm:text-5xl">
             {problem.title}
           </h1>
-          <p className="mt-2 text-base text-muted-foreground">{problem.titleEn}</p>
+          <p className="mt-2 font-serif text-lg text-muted-foreground italic">{problem.titleEn}</p>
 
-          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border bg-card px-4 py-3 text-sm shadow-sm">
+          <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3 rounded-2xl border bg-card px-5 py-4 text-sm text-muted-foreground shadow-sm [&_strong]:ml-1 [&_strong]:font-medium [&_strong]:text-foreground">
             <span>
               Mastery <strong className={masteryColor(mastery)}>{mastery}/100</strong>
             </span>
@@ -663,7 +663,7 @@ export function AlgorithmTraining({
           <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
           <details
             aria-labelledby="problem-statement-heading"
-            className="order-2 overflow-hidden rounded-2xl border bg-muted/20 lg:order-1 lg:h-[calc(100vh-19rem)] lg:min-h-[36rem] lg:overflow-y-auto"
+            className="order-2 overflow-hidden rounded-3xl border bg-secondary/60 lg:order-1 lg:h-[calc(100vh-19rem)] lg:min-h-[36rem] lg:overflow-y-auto"
             open
           >
             <summary className="cursor-pointer px-5 py-4 text-sm font-semibold lg:hidden">
@@ -671,22 +671,22 @@ export function AlgorithmTraining({
               <span className="ml-2 font-normal text-muted-foreground">点击收起/展开</span>
             </summary>
             <div className="hidden items-center justify-between gap-3 px-5 pt-5 lg:flex lg:px-6 lg:pt-6">
-              <h2 className="text-lg font-semibold" id="problem-statement-heading">
+              <h2 className="text-xl font-medium" id="problem-statement-heading">
                 题目说明
               </h2>
               <span className="rounded-full bg-background px-2.5 py-1 text-xs text-muted-foreground">
                 静态快照
               </span>
             </div>
-            <p className="whitespace-pre-wrap break-words border-t px-5 py-5 text-sm leading-7 text-muted-foreground lg:mt-4 lg:border-0 lg:px-6 lg:pt-0">
+            <p className="whitespace-pre-wrap break-words border-t px-5 py-5 text-[0.95rem] leading-8 text-foreground/80 lg:mt-4 lg:border-0 lg:px-6 lg:pt-0">
               {problem.statement}
             </p>
           </details>
 
-          <div className="order-1 min-w-0 rounded-2xl border bg-card p-5 shadow-sm sm:p-7 lg:order-2 lg:h-[calc(100vh-19rem)] lg:min-h-[36rem] lg:overflow-y-auto">
+          <div className="order-1 min-w-0 rounded-3xl border bg-card p-5 shadow-sm sm:p-8 lg:order-2 lg:h-[calc(100vh-19rem)] lg:min-h-[36rem] lg:overflow-y-auto">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p className="text-sm font-semibold">当前刷次</p>
+                <p className="eyebrow">当前刷次</p>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {currentTask?.status === "completed"
                     ? "今日任务已完成，可以继续巩固。"
@@ -703,19 +703,19 @@ export function AlgorithmTraining({
 
             {mode === "timing" && activeAttempt ? (
               <div className="mt-8 space-y-5">
-                <div className="rounded-xl bg-primary px-5 py-6 text-primary-foreground sm:flex sm:items-center sm:justify-between sm:gap-6">
+                <div className="rounded-2xl bg-primary px-6 py-7 text-primary-foreground shadow-sm sm:flex sm:items-center sm:justify-between sm:gap-6">
                   <div>
-                    <p className="text-sm text-primary-foreground/70">本次已用时</p>
+                    <p className="text-sm text-primary-foreground/90">本次已用时</p>
                     <p aria-live="polite" className="mt-1 font-mono text-4xl font-semibold tabular-nums">
                       {formatDuration(elapsedSeconds)}
                     </p>
-                    <p className="mt-2 text-xs text-primary-foreground/70">
+                    <p className="mt-2 text-xs text-primary-foreground/90">
                       开始于 {formatDate(activeAttempt.startedAt, timeZone)} · 刷新页面会继续计时
                     </p>
                   </div>
                   <div className="mt-5 flex w-full flex-col-reverse gap-2 sm:mt-0 sm:w-auto sm:flex-row">
                     <Button
-                      className="text-primary-foreground/80 hover:bg-white/10 hover:text-primary-foreground"
+                      className="text-primary-foreground/90 hover:bg-white/10 hover:text-primary-foreground"
                       disabled={saving}
                       onClick={handleCancel}
                       type="button"
@@ -749,7 +749,7 @@ export function AlgorithmTraining({
               />
             ) : mode === "complete" && completion ? (
               <div aria-live="polite" className="mt-7 space-y-5">
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 dark:border-emerald-900 dark:bg-emerald-950/30">
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 dark:border-emerald-900 dark:bg-emerald-950/30">
                   <p className="text-sm font-semibold text-emerald-900 dark:text-emerald-200">本次训练已保存</p>
                   <p className="mt-1 text-sm text-emerald-800/80 dark:text-emerald-300/80">分数和复习计划已经写入{demoMode ? "浏览器 Demo" : "数据库"}，下一次到期会重新进入任务。</p>
                 </div>
@@ -759,7 +759,7 @@ export function AlgorithmTraining({
                   <Metric label="下次复习" value={formatDate(completion.state.nextReviewAt, timeZone)} />
                 </div>
                 {completion.attempt.code ? (
-                  <div className="rounded-xl border bg-muted/30 p-4">
+                  <div className="rounded-2xl border bg-secondary/60 p-4">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       <div>
                         <p className="text-sm font-medium">AI 代码复盘（可选）</p>
@@ -780,7 +780,7 @@ export function AlgorithmTraining({
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                   {nextTask ? (
                     <Link
-                      className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/80"
+                      className="inline-flex h-10 items-center justify-center rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground shadow-sm hover:bg-primary/90"
                       href={`/algorithm/${nextTask.id}`}
                     >
                       {nextTrainingTaskLabel(nextTask)}

@@ -10,14 +10,14 @@ export function RecallResult({ attempt, variant = "detail" }: {
 
   return (
     <div className="space-y-3">
-      <div className="rounded-2xl border bg-muted/30 p-5">
+      <div className="rounded-3xl border bg-muted/30 p-5">
         <Heading className="font-semibold">我的回答</Heading>
         <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-foreground/80">
           {hasAnswer ? attempt.answerText : "本次选择：想不起来"}
         </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-2xl border border-emerald-200 bg-card p-5 dark:border-emerald-900">
+        <div className="rounded-3xl border border-emerald-200 bg-card p-5 dark:border-emerald-900">
           <Heading className="font-semibold text-emerald-800 dark:text-emerald-400">{review ? "规则已匹配" : "你记住了"} · {attempt.matchedPoints.length}</Heading>
           {attempt.matchedPoints.length > 0 ? (
             <details className="mt-3 text-sm">
@@ -28,7 +28,7 @@ export function RecallResult({ attempt, variant = "detail" }: {
             </details>
           ) : <p className="mt-3 text-sm text-muted-foreground">暂无匹配关键点</p>}
         </div>
-        <div className="rounded-2xl border border-amber-200 bg-card p-5 dark:border-amber-900">
+        <div className="rounded-3xl border border-amber-200 bg-card p-5 dark:border-amber-900">
           <Heading className="font-semibold text-amber-800 dark:text-amber-400">{review ? "规则未匹配" : "还遗漏"} · {attempt.missingPoints.length}</Heading>
           <ul className="mt-3 space-y-2 text-sm leading-6">
             {attempt.missingPoints.map((point) => <li key={point.index}>△ {point.point}</li>)}

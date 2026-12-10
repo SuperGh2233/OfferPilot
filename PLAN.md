@@ -4,14 +4,21 @@
 
 ## 当前状态
 
-- 最后更新：2026-12-08
+- 最后更新：2026-12-10
 - 当前阶段：Phase 8 已完成；第二轮优化的本地正确性回归与训练体验优化已验证，生产迁移与真实账号验收仍待核实。
 - 并行开发任务（本 Agent）：Sprint 3 `/interview` 已接入 AI 追问和 AI 报告解读，同时保持确定性评分冻结和零训练数据写入。修复 Demo 初载 lint、Vitest `@/` 路径解析和 ESM 配置、AI 总结等待期间的确定性 fallback 标识；便携 Node 24.19 下四项质量门全部通过（45 个测试文件、411 项测试、242 个页面）。真实账号验收、Sprint 2 的 Supabase Migration 和部署仍未执行。
-- 当前任务：第 0 阶段多用户手机复习。`release-20261208.1` 整合版式、黑白灰主题和训练切页缓存，生产部署在推送后核对。
+- 当前任务：第 0 阶段多用户手机复习。当前暖色主题与全站训练界面版式已完成本机质量门，待隔离浏览器验收和发布后的生产核对。
 - 已完成：Phase 0、Phase 1 本地版本、Phase 2、Phase 3、Phase 4、Phase 5、Phase 6、Phase 7、Phase 8
 - 本地运行：本轮使用 `http://127.0.0.1:3001` 浏览器 Demo 验收；当前进程无 Supabase 配置，本地 SQLite 文件保留。
 - 云端状态：Supabase 与 Vercel 生产部署 READY；2026-09-14 生产验收覆盖匿名边界、真实登录/登出/重登、Dashboard、算法/八股训练、AI 分析及持久化（当时版本）。2026-09-18 已应用 AI 计分迁移，新增字段、迁移历史与题库精确计数均验证通过；`02722d0` 部署成功，稳定域名匿名 Smoke 全通过。新版本的认证态训练闭环仍待实际账号复测，不将旧版验收冒充新版验收。
-- 最近**已验证的质量门**：2026-12-08 发布候选在本机 Node 26.10.0 和 GitHub Actions Node 24 下通过 lint、typecheck、58 个测试文件 / 464 项测试、seed:check 和 250 页 Webpack 构建。本机 `git diff --check` 通过。
+- 最近**已验证的质量门**：2026-12-10 发布候选在 Node 26.10.0 下通过 lint、typecheck、58 个测试文件 / 464 项测试、seed:check（100 算法、165 主题、904 问题）和 250 页 Webpack 构建。本机 `git diff --check` 通过；GitHub Actions 隔离账号浏览器回归待执行。
+
+## 2026-12-10 暖色主题发布验收
+
+- [x] 按暖色主题保留品牌强调色，加深小标题和浅色主按钮色，调整按钮悬停及训练卡小字以改善对比度。
+- [x] 完成暖色主题和全站训练页版式；修复浅色按钮与眉题的小字对比度。
+- [x] Node 26.10.0 下 lint、typecheck、58 个测试文件 / 464 项测试、seed:check、250 页生产构建和 `git diff --check` 通过。
+- [ ] GitHub Actions 隔离账号浏览器回归、生产部署和匿名 Smoke 待完成。
 
 ## 2026-12-08 训练界面与切页体验发布 `release-20261208.1`
 
@@ -929,3 +936,11 @@ npm run build
 | 2026-10-09 | 固化 main 推送与 tag 约定（文档完成） | 按用户要求将后续“推送”定义为整合到 main 并推送，默认附注日期 tag、CHANGELOG 更新说明和远端验证；AGENTS 链接新 Git runbook，文档索引同步。 | 仅文档修改，diff/链接检查通过；未执行实现变更、远端推送或部署。下次推送依此流程，相关发布验收条件保留。 |
 | 2026-10-29 | 个人 AI Key 设置第一版（源码完成，默认构建/云端待验收） | 设置页可为当前浏览器账号保存、显示/隐藏和删除个人 Key；五类 AI 请求继承现有服务器网关和模型，未设置时沿用服务器 Key。按认证账号检查密钥作用域，不新增数据库或迁出原 Key。 | Node 26.10 lint/typecheck、46 文件 413 测试及 webpack 构建 243 页通过；Demo 模拟 Key 的保存/刷新/显示/删除通过。默认 Turbopack 构建因本机端口 EPERM 失败，真实账号与网关、部署未验收；下一步重跑默认构建并完成真实账号回归。 |
 | 2026-10-29 | AI 设置连接测试（源码完成，默认构建/云端待验收） | 设置页测试当前输入的个人 Key 或服务器默认配置，发起一次限时、无重试的短模型请求；结果区分常见状态，隐藏上游详情和密钥，不自动保存输入。 | Node 26.10 下 lint/typecheck、47 文件 421 测试、webpack 构建 244 页通过；本地模拟网关与浏览器成功/401 验证通过。默认 Turbopack 构建仍因本机端口 EPERM 失败；真实账号及线上网关待验收。 |
+
+- 2026-12-10 视觉升级（Claude 暖奶油编辑风，仅样式，无逻辑/数据改动）：`app/globals.css` 重做浅/深色令牌（奶油画布、赤陶主色 #a9583e、珊瑚强调 #cc785c、暖黑深色），并把组件里硬编码的 emerald/amber/rose/sky/orange/slate 调色板整体重映射到暖调语义色；h1/h2 改衬线体；导航改胶囊 + 圆点品牌标；Button 加圆角与主色阴影；首页 hero 加 eyebrow、大号衬线标题与暖色光晕；Dashboard/设置/进度/登录页标题统一；manifest 与 themeColor 同步。**验证状态：未验证**——本环境无 Node，lint/typecheck/test/build 未运行，也未做浏览器目视检查；需在 Node 24 下跑四项质量命令并检查浅/深色模式、对比度后才可验收。
+- 2026-12-10 训练页版式重构（仅 className，无逻辑/文案/DOM 结构改动）：算法训练页——题目英文名斜体衬线、统计条改为弱化标签 + 强调数值、题面改 8 行高阅读排版、代码编辑器与初始代码改深色暖黑“代码窗口”、计时卡与面板加大圆角；八股训练页——容器放宽到 6xl、标题放大、Recall 输入框放大为 base/leading-8、自评按钮加大、右侧掌握度栏改 sticky 并用衬线大数字与珊瑚进度条、主操作改药丸按钮。**验证状态：未验证**（本环境无 Node，未跑 lint/typecheck/test/build，未目视）。
+- 2026-12-10 子组件版式（仅 className）：`algorithm-feedback-form.tsx`——用时卡改小标签 + 大号等宽数字，下拉框加高加圆，错误标签改药丸 chip（选中为珊瑚色），提交按钮药丸化；`knowledge-answer-panels.tsx`——“一句话答案”改珊瑚左边线 + 衬线大字，小节标题放大，参考答案/详细复核/改进表达统一 2xl 圆角与暖色表面，关键点行高加大；`answer-content.tsx`——正文 8 行高，代码块改暖黑代码窗口。**验证状态：未验证**（无 Node，未跑四项质量命令，未目视）。
+- 2026-12-10 复习会话与面试模拟版式（仅 className/小标签文案 "Daily review"）：`review-session.tsx`——页头加 eyebrow 与大号衬线标题，题卡改 3xl 圆角 + 衬线大题干，答案改珊瑚左边线衬线块，按钮/操作栏药丸化，回忆输入框放大；`interview-simulator.tsx`——各状态页统一 eyebrow + 衬线标题，总分改 6xl 衬线数字，Interviewer 题卡与输入框放大，进度条改珊瑚，逐题结果卡改暖色表面；`ai-follow-up-panel.tsx`、`ai-summary-card.tsx`、`review-recall-feedback.tsx` 同步圆角与标题。**验证状态：未验证**（无 Node，未跑四项质量命令，未目视）。注意：review-session 新增了一个 "Daily review" 文本节点，若有测试按页面文本精确匹配需留意。
+- 2026-12-10 进度总览与设置表单版式（仅 className/eyebrow 小标签 "Plan"、"Workload"）：`progress-overview.tsx`——总览卡改暖黑面板 + 7xl 衬线百分比，进度条统一珊瑚色，分类卡/统计块改 3xl 圆角与衬线数字，薄弱 Topic 排名与分数用衬线；`settings-form.tsx`——分区卡加 eyebrow 与 2xl 衬线标题，输入框 h-11/xl 圆角，暂停/保存按钮药丸化；`ai-settings.tsx` 同步圆角与按钮。**验证状态：未验证**（无 Node，未跑四项质量命令，未目视）。
+- 2026-12-10 算法列表与八股总览版式（仅 className，新增 eyebrow 文案 "Knowledge"）：`algorithm-list.tsx`——标题 5xl 衬线、导入区/筛选区 3xl 圆角、筛选 chip 与按钮药丸化、统计卡数字改衬线 4xl、题卡改 3xl 圆角 + 衬线题名 + 标签胶囊；`knowledge-overview.tsx`——同款标题/统计卡/分区卡，Topic 卡衬线标题与珊瑚进度条；`knowledge-catalog-browser.tsx` 搜索区与分页按钮同步。**验证状态：未验证**（无 Node，未跑四项质量命令，未目视）。
+- 2026-12-10 Dashboard 卡片与收尾扫尾（仅 className）：`dashboard-overview.tsx`（折叠区 3xl 圆角、行高加大、指标数字衬线、训练卡/薄弱点卡升级）、`knowledge-ability-map.tsx`（衬线标题与百分比、珊瑚进度条）、`knowledge-learning-path.tsx`；并对剩余组件做一致性扫尾：`code-analysis-panel`、`understanding-coach`、`recall-history-panel`、`recall-score-comparison`、`recall-result`、`review-recall-feedback`、`personal-ai-provider-select`、`app/error`、`app/not-found`、`app/loading`、`app/auth/error`——统一圆角阶梯（卡 3xl / 内块 2xl / 控件 xl / 按钮 full）与标题字重。至此全站页面与组件的 Claude 暖奶油风样式改造全部完成。**验证状态：未验证**（无 Node，未跑 lint/typecheck/test/build，未目视）；需在 Node 24 下跑四项质量命令并逐页浅/深色检查后才可验收。

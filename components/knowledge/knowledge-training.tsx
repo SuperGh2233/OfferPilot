@@ -323,7 +323,7 @@ export function KnowledgeTraining({
 
   return (
     <main className="min-h-screen">
-      <div className="mx-auto w-full max-w-5xl px-5 py-8 sm:px-8 sm:py-16">
+      <div className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-14">
         <header className="flex items-center justify-between gap-4">
           <KnowledgeCatalogReturnLink className="text-sm font-medium text-muted-foreground hover:text-foreground">
             ← 返回八股训练
@@ -333,7 +333,7 @@ export function KnowledgeTraining({
           </span>
         </header>
 
-        <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_19rem]">
           <div className="min-w-0 space-y-8">
             <section>
               <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
@@ -341,7 +341,7 @@ export function KnowledgeTraining({
                 <span className="rounded-full border bg-card px-2.5 py-1">{question.topic}</span>
                 <span className="rounded-full border bg-card px-2.5 py-1">重要度 {question.importance}</span>
               </div>
-              <h1 className="mt-4 text-2xl font-semibold leading-9 tracking-tight sm:text-3xl">
+              <h1 className="mt-5 text-3xl leading-snug sm:text-4xl sm:leading-tight">
                 {question.question}
               </h1>
             </section>
@@ -350,15 +350,15 @@ export function KnowledgeTraining({
               <section className="rounded-2xl border bg-card p-6 text-sm text-muted-foreground">正在读取学习状态…</section>
             ) : showLearn ? (
               <>
-                <section className="rounded-2xl border bg-card p-5 shadow-sm sm:p-6">
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Learn · 首次学习</p>
+                <section className="rounded-3xl border bg-card p-6 shadow-sm sm:p-8">
+                  <p className="eyebrow">Learn · 首次学习</p>
                   <AnswerPanel question={question} showUnderstandingCoach />
                   <div className="mt-6 border-t pt-5">
                     <p className="text-sm font-semibold">看完后，你现在理解到什么程度？</p>
                     <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                       {KNOWLEDGE_SELF_RATINGS.map((rating) => (
                         <button
-                          className="rounded-xl border bg-card px-3 py-3 text-left transition hover:border-ring hover:bg-muted"
+                          className="rounded-2xl border bg-card px-4 py-4 text-left transition hover:border-ring hover:bg-accent"
                           key={rating.value}
                           disabled={saving}
                           onClick={() => void submitLearn(rating.value)}
@@ -373,13 +373,13 @@ export function KnowledgeTraining({
                 </section>
               </>
             ) : showRecall ? (
-              <form className="rounded-2xl border bg-card p-5 shadow-sm sm:p-6" onSubmit={handleRecall}>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Recall · 主动回忆</p>
-                <h2 className="mt-3 font-semibold">先不要看答案</h2>
+              <form className="rounded-3xl border bg-card p-6 shadow-sm sm:p-8" onSubmit={handleRecall}>
+                <p className="eyebrow">Recall · 主动回忆</p>
+                <h2 className="mt-3 text-2xl font-medium">先不要看答案</h2>
                 <p className="mt-1 text-sm text-muted-foreground">请写下你能记得的关键点，也可使用系统听写。关键词、短句都可以。</p>
                 <label className="sr-only" htmlFor="recall-answer">回忆内容</label>
                 <textarea
-                  className="mt-4 min-h-44 w-full resize-y rounded-xl border bg-background px-4 py-3 text-sm leading-6 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="mt-5 min-h-56 w-full resize-y rounded-2xl border bg-background px-5 py-4 text-base leading-8 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                   id="recall-answer"
                   onChange={(event) => setAnswer(event.target.value)}
                   placeholder="例如：hash、定位桶、链表、resize…"
@@ -437,7 +437,7 @@ export function KnowledgeTraining({
                 <div className="flex flex-wrap gap-3">
                   {nextTask ? (
                     <Link
-                      className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/80"
+                      className="inline-flex h-10 items-center justify-center rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground shadow-sm hover:bg-primary/90"
                       href={`/knowledge/${nextTask.id}`}
                     >
                       {nextTrainingTaskLabel(nextTask, submission.attempt.mode === "learn")}
@@ -454,7 +454,7 @@ export function KnowledgeTraining({
                   }} type="button" variant="outline">
                     {submission.attempt.mode === "learn" ? "进入 Recall 模式" : "再回忆一次"}
                   </Button>
-                  <KnowledgeCatalogReturnLink className="inline-flex h-9 items-center justify-center rounded-lg border px-4 text-sm font-medium text-muted-foreground hover:bg-muted">
+                  <KnowledgeCatalogReturnLink className="inline-flex h-10 items-center justify-center rounded-full border px-5 text-sm font-medium text-muted-foreground hover:bg-muted">
                     返回题库
                   </KnowledgeCatalogReturnLink>
                 </div>
@@ -481,17 +481,17 @@ export function KnowledgeTraining({
             ) : null}
           </div>
 
-          <aside className="space-y-4">
-            <div className="rounded-2xl border bg-card p-5 shadow-sm">
+          <aside className="space-y-4 lg:sticky lg:top-[calc(var(--app-header-height)+1rem)] lg:self-start">
+            <div className="rounded-3xl border bg-card p-6 shadow-sm">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-sm font-semibold">掌握度</p>
-                  <p className="mt-2 text-4xl font-semibold">{visibleState?.mastery ?? 0}<span className="ml-1 text-base font-normal text-muted-foreground">/100</span></p>
+                  <p className="eyebrow">掌握度</p>
+                  <p className="mt-2 font-serif text-5xl font-medium">{visibleState?.mastery ?? 0}<span className="ml-1 text-base font-normal text-muted-foreground">/100</span></p>
                 </div>
                 <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${visibleStatus.className}`}>{visibleStatus.label}</span>
               </div>
               <div className="mt-4 h-2 overflow-hidden rounded-full bg-muted">
-                <div className="h-full rounded-full bg-primary" style={{ width: `${visibleState?.mastery ?? 0}%` }} />
+                <div className="h-full rounded-full bg-brand" style={{ width: `${visibleState?.mastery ?? 0}%` }} />
               </div>
               <dl className="mt-5 space-y-3 border-t pt-4 text-sm">
                 <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Learn</dt><dd>{visibleState?.learnCount ?? 0} 次</dd></div>

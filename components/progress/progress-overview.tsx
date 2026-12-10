@@ -189,18 +189,18 @@ export function ProgressOverview({
 
   return (
     <div className="mt-8 flex flex-col gap-6">
-      <section className="rounded-3xl bg-slate-950 p-6 text-white shadow-sm sm:p-8">
+      <section className="training-hero-dark rounded-3xl bg-[#181715] p-7 text-[#faf9f5] shadow-sm sm:p-10">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
+            <p className="eyebrow">
               第一训练周期 · Day {cycle.day} / 42
             </p>
-            <h2 className="mt-3 text-4xl font-semibold">{overallCompletion}%</h2>
-            <p className="mt-2 text-sm text-slate-300">
+            <h2 className="mt-4 font-serif text-7xl leading-none font-medium">{overallCompletion}%</h2>
+            <p className="mt-3 text-sm text-[#c9c5bc]">
               已开始 {overallLearned}/{overallTotal} 个核心训练目标
             </p>
           </div>
-          <p className="max-w-sm text-sm leading-6 text-slate-400">
+          <p className="max-w-sm text-sm leading-7 text-[#a09d96]">
             这里统计 Hot 100 与核心 120 的学习覆盖；Mastery 和待复习单独展示，不用签到或积分稀释训练信号。
           </p>
         </div>
@@ -217,13 +217,13 @@ export function ProgressOverview({
         <CategoryCard rows={knowledgeCategories} title="八股分类 Mastery" />
       </section>
 
-      <section className="rounded-2xl border bg-card p-6 shadow-sm">
+      <section className="rounded-3xl border bg-card p-7 shadow-sm">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h2 className="font-semibold">薄弱 Topic Top 10</h2>
+            <h2 className="text-xl font-medium">薄弱 Topic Top 10</h2>
             <p className="mt-1 text-sm text-muted-foreground">只显示已经开始训练的 Topic。</p>
           </div>
-          <Link className="text-sm font-medium underline-offset-4 hover:underline" href="/knowledge">
+          <Link className="text-sm font-medium text-primary underline-offset-4 hover:underline" href="/knowledge">
             去复习 →
           </Link>
         </div>
@@ -231,19 +231,19 @@ export function ProgressOverview({
           <div className="mt-4 divide-y">
             {weakTopics.map((topic, index) => (
               <div className="grid grid-cols-[2rem_1fr_auto] items-center gap-3 py-3" key={topic.id}>
-                <span className="text-sm text-muted-foreground">{index + 1}</span>
+                <span className="font-serif text-lg text-muted-foreground">{index + 1}</span>
                 <div>
                   <p className="text-sm font-medium">{topic.name}</p>
                   <p className="text-xs text-muted-foreground">
                     {topic.category} · 已学习 {topic.attempted}{topic.due > 0 ? ` · ${topic.due} 道到期` : ""}
                   </p>
                 </div>
-                <span className="text-sm font-semibold text-rose-700 dark:text-rose-400">{Math.round(topic.mastery)}%</span>
+                <span className="font-serif text-xl font-medium text-rose-700 dark:text-rose-400">{Math.round(topic.mastery)}%</span>
               </div>
             ))}
           </div>
         ) : (
-          <p className="mt-4 rounded-xl bg-muted p-4 text-sm text-muted-foreground">
+          <p className="mt-4 rounded-2xl bg-secondary p-5 text-sm text-muted-foreground">
             完成一次八股 Learn 或 Recall 后，这里会出现真实薄弱 Topic。
           </p>
         )}
@@ -254,8 +254,8 @@ export function ProgressOverview({
 
 function CloudError({ message }: { message: string }) {
   return (
-    <section aria-live="assertive" className="mt-8 rounded-2xl border border-rose-200 bg-rose-50 p-6 text-rose-800 shadow-sm dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
-      <h2 className="text-xl font-semibold">云端进度读取失败</h2>
+    <section aria-live="assertive" className="mt-8 rounded-3xl border border-rose-200 bg-rose-50 p-6 text-rose-800 shadow-sm dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+      <h2 className="text-xl font-medium">云端进度读取失败</h2>
       <p className="mt-2 text-sm">{message}</p>
     </section>
   );
@@ -263,8 +263,8 @@ function CloudError({ message }: { message: string }) {
 
 function ProgressBar({ dark = false, value }: { dark?: boolean; value: number }) {
   return (
-    <div className={`mt-5 h-2 overflow-hidden rounded-full ${dark ? "bg-slate-800" : "bg-muted"}`}>
-      <div className="h-full rounded-full bg-emerald-500" style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
+    <div className={`mt-5 h-2 overflow-hidden rounded-full ${dark ? "bg-white/15" : "bg-muted"}`}>
+      <div className="h-full rounded-full bg-brand" style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
     </div>
   );
 }
@@ -279,13 +279,13 @@ function CatalogCard({
   title: string;
 }) {
   return (
-    <article className="rounded-2xl border bg-card p-6 shadow-sm">
+    <article className="rounded-3xl border bg-card p-7 shadow-sm">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-xl font-semibold">{title}</h2>
+          <h2 className="font-serif text-2xl font-medium">{title}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{description}</p>
         </div>
-        <span className="text-2xl font-semibold">{progress.completion}%</span>
+        <span className="font-serif text-4xl font-medium">{progress.completion}%</span>
       </div>
       <ProgressBar value={progress.completion} />
       <div className="mt-5 grid grid-cols-4 gap-2 text-center">
@@ -300,8 +300,8 @@ function CatalogCard({
 
 function Count({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-xl bg-muted px-2 py-3">
-      <p className="font-semibold">{value}</p>
+    <div className="rounded-2xl bg-secondary px-2 py-3.5">
+      <p className="font-serif text-xl font-medium">{value}</p>
       <p className="mt-1 text-[11px] text-muted-foreground sm:text-xs">{label}</p>
     </div>
   );
@@ -315,8 +315,8 @@ function CategoryCard({
   title: string;
 }) {
   return (
-    <article className="rounded-2xl border bg-card p-6 shadow-sm">
-      <h2 className="font-semibold">{title}</h2>
+    <article className="rounded-3xl border bg-card p-7 shadow-sm">
+      <h2 className="text-xl font-medium">{title}</h2>
       <div className="mt-4 max-h-[30rem] space-y-4 overflow-y-auto pr-2">
         {rows.map((row) => (
           <div key={row.label}>
