@@ -5,7 +5,8 @@
 - 全站改为暖奶油底色、暖墨文字和赤陶主色，统一衬线标题、胶囊导航、卡片圆角与按钮反馈；算法、八股、复习、模拟面试、进度和设置页面同步整理层级与留白。
 - 增加浅色和深色配色，PWA 主题色同步更新。未新增数据库迁移或生产配置。
 - Node 26.10.0 本机及 Node 24 GitHub Actions 通过 lint、typecheck、58 个测试文件 / 464 项测试、seed:check 和 250 页生产构建。Seed 校验覆盖 100 道算法、165 个主题、904 道八股题。
-- [隔离 Supabase 浏览器验收](https://github.com/SuperGh2233/OfferPilot/actions/runs/48500784090) 通过双账号数据隔离、登录/邮箱确认、训练保存与重登、切换账号时的旧请求隔离、浅深色切换和 390px 窄屏布局。生产部署和匿名 Smoke 在推送后核对。
+- [隔离 Supabase 浏览器验收](https://github.com/SuperGh2233/OfferPilot/actions/runs/48500784090) 通过双账号数据隔离、登录/邮箱确认、训练保存与重登、切换账号时的旧请求隔离、浅深色切换和 390px 窄屏布局。
+- Vercel 已将主分支提交 `7bdaa906` 部署到生产。[稳定域名匿名 Smoke](https://github.com/SuperGh2233/OfferPilot/actions/runs/48501850139) 确认暖色主题、复习登录回跳、PWA 资源和应用路由可用。
 
 ## release-20261208.1
 

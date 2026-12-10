@@ -7,11 +7,11 @@
 - 最后更新：2026-12-10
 - 当前阶段：Phase 8 已完成；第二轮优化的本地正确性回归与训练体验优化已验证，生产迁移与真实账号验收仍待核实。
 - 并行开发任务（本 Agent）：Sprint 3 `/interview` 已接入 AI 追问和 AI 报告解读，同时保持确定性评分冻结和零训练数据写入。修复 Demo 初载 lint、Vitest `@/` 路径解析和 ESM 配置、AI 总结等待期间的确定性 fallback 标识；便携 Node 24.19 下四项质量门全部通过（45 个测试文件、411 项测试、242 个页面）。真实账号验收、Sprint 2 的 Supabase Migration 和部署仍未执行。
-- 当前任务：第 0 阶段多用户手机复习。暖色主题与全站训练界面版式已完成本机质量门和隔离账号浏览器验收，生产部署与匿名 Smoke 待核对。
+- 当前任务：第 0 阶段多用户手机复习。暖色主题与全站训练界面版式已在 `release-20261210.1` 发布并通过生产 Smoke；下一步在 iPhone Safari 检查显示、键盘和安全区。
 - 已完成：Phase 0、Phase 1 本地版本、Phase 2、Phase 3、Phase 4、Phase 5、Phase 6、Phase 7、Phase 8
 - 本地运行：本轮使用 `http://127.0.0.1:3001` 浏览器 Demo 验收；当前进程无 Supabase 配置，本地 SQLite 文件保留。
 - 云端状态：Supabase 与 Vercel 生产部署 READY；2026-09-14 生产验收覆盖匿名边界、真实登录/登出/重登、Dashboard、算法/八股训练、AI 分析及持久化（当时版本）。2026-09-18 已应用 AI 计分迁移，新增字段、迁移历史与题库精确计数均验证通过；`02722d0` 部署成功，稳定域名匿名 Smoke 全通过。新版本的认证态训练闭环仍待实际账号复测，不将旧版验收冒充新版验收。
-- 最近**已验证的质量门**：2026-12-10 发布候选在 Node 26.10.0 和 GitHub Actions Node 24 下通过 lint、typecheck、58 个测试文件 / 464 项测试、seed:check（100 算法、165 主题、904 问题）和 250 页 Webpack 构建。本机 `git diff --check` 通过；[隔离 Supabase 双账号、登录态训练与明暗/窄屏浏览器验收](https://github.com/SuperGh2233/OfferPilot/actions/runs/48500784090) 通过。生产部署与匿名 Smoke 待发布后核对。
+- 最近**已验证的质量门**：2026-12-10 发布候选在 Node 26.10.0 和 GitHub Actions Node 24 下通过 lint、typecheck、58 个测试文件 / 464 项测试、seed:check（100 算法、165 主题、904 问题）和 250 页 Webpack 构建。本机 `git diff --check` 通过；[隔离 Supabase 双账号、登录态训练与明暗/窄屏浏览器验收](https://github.com/SuperGh2233/OfferPilot/actions/runs/48500784090) 通过；[主分支质量门](https://github.com/SuperGh2233/OfferPilot/actions/runs/48501685329) 与[生产匿名 Smoke](https://github.com/SuperGh2233/OfferPilot/actions/runs/48501850139) 通过。Vercel 已部署提交 `7bdaa906`。
 
 ## 2026-12-10 暖色主题发布验收 `release-20261210.1`
 
@@ -19,7 +19,8 @@
 - [x] 完成暖色主题和全站训练页版式；修复浅色按钮与眉题的小字对比度。
 - [x] Node 26.10.0 下 lint、typecheck、58 个测试文件 / 464 项测试、seed:check、250 页生产构建和 `git diff --check` 通过。
 - [x] [GitHub Actions 隔离账号验收](https://github.com/SuperGh2233/OfferPilot/actions/runs/48500784090) 通过：临时 Supabase 双用户隔离、登录和邮件确认、算法/八股保存与重登持久化、同标签换账号旧响应隔离、浅深色切换和 390px 窄屏无横向溢出。
-- [ ] 推送 `main` 和发布 tag 后，核对生产部署提交及稳定域名匿名 Smoke。
+- [x] `main` 提交 `7bdaa906` 已由 Vercel 成功部署；稳定域名匿名 Smoke 验证暖色 CSS、中文字体、`/review` 登录回跳、PWA manifest 和 Smoke 路由通过。
+- 下一步：在 iPhone Safari 检查导航、版面、软键盘与安全区，并记录真实训练切页耗时。
 
 ## 2026-12-08 训练界面与切页体验发布 `release-20261208.1`
 
