@@ -125,9 +125,9 @@ export function AlgorithmTraining({
   const [feedbackEndedAt, setFeedbackEndedAt] = useState<number | null>(null);
   const [completion, setCompletion] =
     useState<CompleteAlgorithmAttemptResult | null>(null);
-  const [result, setResult] = useState<AlgorithmResult>("first_ac");
+  const [result, setResult] = useState<AlgorithmResult | "">("");
   const [independence, setIndependence] =
-    useState<AlgorithmIndependence>("independent");
+    useState<AlgorithmIndependence | "">("");
   const [waCount, setWaCount] = useState("0");
   const [mistakeTags, setMistakeTags] = useState<AlgorithmMistakeTag[]>([]);
   const [code, setCode] = useState("");
@@ -440,6 +440,11 @@ export function AlgorithmTraining({
   async function handleSubmitFeedback(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!data || !activeAttempt || saving) return;
+    // 不给默认值：默认最好成绩会让随手保存把没掌握的题记成已掌握
+    if (!result || !independence) {
+      setError("请先选择结果和独立性。");
+      return;
+    }
 
     const parsedWaCount = Number(waCount);
     const submittedCode = code.trim() && code !== problem.javaStarterCode ? code : null;
@@ -500,8 +505,8 @@ export function AlgorithmTraining({
 
   function handleTrainAgain() {
     setCompletion(null);
-    setResult("first_ac");
-    setIndependence("independent");
+    setResult("");
+    setIndependence("");
     setWaCount("0");
     setMistakeTags([]);
     setCode("");

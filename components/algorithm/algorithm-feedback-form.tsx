@@ -73,14 +73,14 @@ export function AlgorithmFeedbackForm({
 }: {
   codeEditor: ReactNode;
   durationSeconds: number;
-  independence: AlgorithmIndependence;
+  independence: AlgorithmIndependence | "";
   mistakeTags: readonly AlgorithmMistakeTag[];
   onIndependenceChange: (value: AlgorithmIndependence) => void;
   onResultChange: (value: AlgorithmResult) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   onToggleMistakeTag: (tag: AlgorithmMistakeTag) => void;
   onWaCountChange: (value: string) => void;
-  result: AlgorithmResult;
+  result: AlgorithmResult | "";
   saving: boolean;
   waCount: string;
 }) {
@@ -97,7 +97,8 @@ export function AlgorithmFeedbackForm({
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="grid gap-2 text-sm font-medium text-foreground/80" htmlFor="result">
           结果
-          <select className="h-11 rounded-xl border bg-card px-3.5 font-normal outline-none focus-visible:ring-3 focus-visible:ring-ring/50" id="result" onChange={(event) => onResultChange(event.target.value as AlgorithmResult)} value={result}>
+          <select className="h-11 rounded-xl border bg-card px-3.5 font-normal outline-none focus-visible:ring-3 focus-visible:ring-ring/50" id="result" required onChange={(event) => onResultChange(event.target.value as AlgorithmResult)} value={result}>
+            <option value="" disabled>请选择</option>
             {resultOptions.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label} · {option.description}
@@ -107,7 +108,8 @@ export function AlgorithmFeedbackForm({
         </label>
         <label className="grid gap-2 text-sm font-medium text-foreground/80" htmlFor="independence">
           独立性
-          <select className="h-11 rounded-xl border bg-card px-3.5 font-normal outline-none focus-visible:ring-3 focus-visible:ring-ring/50" id="independence" onChange={(event) => onIndependenceChange(event.target.value as AlgorithmIndependence)} value={independence}>
+          <select className="h-11 rounded-xl border bg-card px-3.5 font-normal outline-none focus-visible:ring-3 focus-visible:ring-ring/50" id="independence" required onChange={(event) => onIndependenceChange(event.target.value as AlgorithmIndependence)} value={independence}>
+            <option value="" disabled>请选择</option>
             {independenceOptions.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}

@@ -18,6 +18,7 @@ import {
   getAlgorithmTrainingDateKey,
   getTrainingDayStart,
 } from "@/lib/algorithm/demo-store";
+import { confirmGiveUp } from "@/lib/knowledge/review-draft";
 import type {
   KnowledgeAttemptPayload,
   KnowledgeStatePayload,
@@ -386,7 +387,7 @@ export function KnowledgeTraining({
                   value={answer}
                 />
                 <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                  <Button disabled={saving} onClick={() => void submitRecall("")} type="button" variant="outline">想不起来</Button>
+                  <Button disabled={saving} onClick={() => { if (confirmGiveUp(answer, (message) => window.confirm(message))) void submitRecall(""); }} type="button" variant="outline">想不起来</Button>
                   <Button disabled={!answer.trim() || saving} type="submit">{saving ? "保存中…" : "提交回忆"}</Button>
                 </div>
               </form>

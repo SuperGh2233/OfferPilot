@@ -23,7 +23,7 @@ import {
   type KnowledgeDemoData,
 } from "@/lib/knowledge/demo-store";
 import { KNOWLEDGE_SELF_RATINGS, type KnowledgeReviewCard } from "@/lib/knowledge/review-card";
-import { REVIEW_ANSWER_MAX_LENGTH, readReviewDraft, saveReviewDraft } from "@/lib/knowledge/review-draft";
+import { REVIEW_ANSWER_MAX_LENGTH, confirmGiveUp, readReviewDraft, saveReviewDraft } from "@/lib/knowledge/review-draft";
 import { buildKnowledgeReviewQueue, nextKnowledgeReviewAt, type ReviewQueueItem } from "@/lib/knowledge/review-queue";
 import type { KnowledgeSelfRating } from "@/lib/mastery/knowledge";
 import type { KnowledgePlannerQuestion } from "@/lib/planner/knowledge";
@@ -442,7 +442,7 @@ function ReviewRecallForm({ item, card, draftScope, status, onEdit, onRecall }: 
       {answer ? <p className="mt-2 text-xs text-muted-foreground" role="status">{draftSaved ? "草稿已保存在此设备" : "无法保存草稿，请在离开页面前提交。"}</p> : null}
       <ActionBar>
         <div className="grid grid-cols-[auto_1fr] gap-2">
-          <Button className="h-12 rounded-full" disabled={busy} onClick={() => onRecall("")} type="button" variant="outline">想不起来</Button>
+          <Button className="h-12 rounded-full" disabled={busy} onClick={() => { if (confirmGiveUp(answer, (message) => window.confirm(message))) onRecall(""); }} type="button" variant="outline">想不起来</Button>
           <Button className="training-primary h-12 rounded-full text-base motion-safe:active:scale-[0.98]" disabled={!answer.trim() || busy} type="submit">
             {status === "checking" ? "AI 复核中…" : status === "saving" ? "保存中…" : "提交回忆"}
           </Button>

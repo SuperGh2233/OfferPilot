@@ -26,3 +26,8 @@ export function saveReviewDraft(scope: string, questionId: string, answer: strin
     return false;
   }
 }
+
+/** “想不起来”会记一次空回忆并清掉草稿，已经写了内容时必须先确认。 */
+export function confirmGiveUp(answer: string, confirm: (message: string) => boolean) {
+  return !answer.trim() || confirm("已经写的内容会被丢弃，本次按“想不起来”记录且无法撤销。确定吗？");
+}
