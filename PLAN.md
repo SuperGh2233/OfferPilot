@@ -7,18 +7,19 @@
 - 最后更新：2026-12-10
 - 当前阶段：Phase 8 已完成；第二轮优化的本地正确性回归与训练体验优化已验证，生产迁移与真实账号验收仍待核实。
 - 并行开发任务（本 Agent）：Sprint 3 `/interview` 已接入 AI 追问和 AI 报告解读，同时保持确定性评分冻结和零训练数据写入。修复 Demo 初载 lint、Vitest `@/` 路径解析和 ESM 配置、AI 总结等待期间的确定性 fallback 标识；便携 Node 24.19 下四项质量门全部通过（45 个测试文件、411 项测试、242 个页面）。真实账号验收、Sprint 2 的 Supabase Migration 和部署仍未执行。
-- 当前任务：第 0 阶段多用户手机复习。当前暖色主题与全站训练界面版式已完成本机质量门，待隔离浏览器验收和发布后的生产核对。
+- 当前任务：第 0 阶段多用户手机复习。暖色主题与全站训练界面版式已完成本机质量门和隔离账号浏览器验收，生产部署与匿名 Smoke 待核对。
 - 已完成：Phase 0、Phase 1 本地版本、Phase 2、Phase 3、Phase 4、Phase 5、Phase 6、Phase 7、Phase 8
 - 本地运行：本轮使用 `http://127.0.0.1:3001` 浏览器 Demo 验收；当前进程无 Supabase 配置，本地 SQLite 文件保留。
 - 云端状态：Supabase 与 Vercel 生产部署 READY；2026-09-14 生产验收覆盖匿名边界、真实登录/登出/重登、Dashboard、算法/八股训练、AI 分析及持久化（当时版本）。2026-09-18 已应用 AI 计分迁移，新增字段、迁移历史与题库精确计数均验证通过；`02722d0` 部署成功，稳定域名匿名 Smoke 全通过。新版本的认证态训练闭环仍待实际账号复测，不将旧版验收冒充新版验收。
-- 最近**已验证的质量门**：2026-12-10 发布候选在 Node 26.10.0 下通过 lint、typecheck、58 个测试文件 / 464 项测试、seed:check（100 算法、165 主题、904 问题）和 250 页 Webpack 构建。本机 `git diff --check` 通过；GitHub Actions 隔离账号浏览器回归待执行。
+- 最近**已验证的质量门**：2026-12-10 发布候选在 Node 26.10.0 和 GitHub Actions Node 24 下通过 lint、typecheck、58 个测试文件 / 464 项测试、seed:check（100 算法、165 主题、904 问题）和 250 页 Webpack 构建。本机 `git diff --check` 通过；[隔离 Supabase 双账号、登录态训练与明暗/窄屏浏览器验收](https://github.com/SuperGh2233/OfferPilot/actions/runs/48500784090) 通过。生产部署与匿名 Smoke 待发布后核对。
 
-## 2026-12-10 暖色主题发布验收
+## 2026-12-10 暖色主题发布验收 `release-20261210.1`
 
 - [x] 按暖色主题保留品牌强调色，加深小标题和浅色主按钮色，调整按钮悬停及训练卡小字以改善对比度。
 - [x] 完成暖色主题和全站训练页版式；修复浅色按钮与眉题的小字对比度。
 - [x] Node 26.10.0 下 lint、typecheck、58 个测试文件 / 464 项测试、seed:check、250 页生产构建和 `git diff --check` 通过。
-- [ ] GitHub Actions 隔离账号浏览器回归、生产部署和匿名 Smoke 待完成。
+- [x] [GitHub Actions 隔离账号验收](https://github.com/SuperGh2233/OfferPilot/actions/runs/48500784090) 通过：临时 Supabase 双用户隔离、登录和邮件确认、算法/八股保存与重登持久化、同标签换账号旧响应隔离、浅深色切换和 390px 窄屏无横向溢出。
+- [ ] 推送 `main` 和发布 tag 后，核对生产部署提交及稳定域名匿名 Smoke。
 
 ## 2026-12-08 训练界面与切页体验发布 `release-20261208.1`
 
@@ -944,3 +945,4 @@ npm run build
 - 2026-12-10 进度总览与设置表单版式（仅 className/eyebrow 小标签 "Plan"、"Workload"）：`progress-overview.tsx`——总览卡改暖黑面板 + 7xl 衬线百分比，进度条统一珊瑚色，分类卡/统计块改 3xl 圆角与衬线数字，薄弱 Topic 排名与分数用衬线；`settings-form.tsx`——分区卡加 eyebrow 与 2xl 衬线标题，输入框 h-11/xl 圆角，暂停/保存按钮药丸化；`ai-settings.tsx` 同步圆角与按钮。**验证状态：未验证**（无 Node，未跑四项质量命令，未目视）。
 - 2026-12-10 算法列表与八股总览版式（仅 className，新增 eyebrow 文案 "Knowledge"）：`algorithm-list.tsx`——标题 5xl 衬线、导入区/筛选区 3xl 圆角、筛选 chip 与按钮药丸化、统计卡数字改衬线 4xl、题卡改 3xl 圆角 + 衬线题名 + 标签胶囊；`knowledge-overview.tsx`——同款标题/统计卡/分区卡，Topic 卡衬线标题与珊瑚进度条；`knowledge-catalog-browser.tsx` 搜索区与分页按钮同步。**验证状态：未验证**（无 Node，未跑四项质量命令，未目视）。
 - 2026-12-10 Dashboard 卡片与收尾扫尾（仅 className）：`dashboard-overview.tsx`（折叠区 3xl 圆角、行高加大、指标数字衬线、训练卡/薄弱点卡升级）、`knowledge-ability-map.tsx`（衬线标题与百分比、珊瑚进度条）、`knowledge-learning-path.tsx`；并对剩余组件做一致性扫尾：`code-analysis-panel`、`understanding-coach`、`recall-history-panel`、`recall-score-comparison`、`recall-result`、`review-recall-feedback`、`personal-ai-provider-select`、`app/error`、`app/not-found`、`app/loading`、`app/auth/error`——统一圆角阶梯（卡 3xl / 内块 2xl / 控件 xl / 按钮 full）与标题字重。至此全站页面与组件的 Claude 暖奶油风样式改造全部完成。**验证状态：未验证**（无 Node，未跑 lint/typecheck/test/build，未目视）；需在 Node 24 下跑四项质量命令并逐页浅/深色检查后才可验收。
+- 2026-12-10 收口写死色值：新增令牌 `--code-surface/--code-foreground/--code-muted/--code-caret` 与 `--panel-surface/--panel-foreground/--panel-muted/--panel-subtle`（`:root` 定义，`@theme inline` 暴露为 `bg-code`、`text-code-foreground`、`bg-panel` 等工具类，浅/深色共用深色值）；替换 `algorithm-training.tsx`、`answer-content.tsx`、`progress-overview.tsx` 中全部 13 处 `[#hex]`，grep 复查为 0 处。色值本身未变，视觉应与之前一致。**验证状态：未验证**（无 Node，未跑四项质量命令；需确认 Tailwind v4 能解析 `bg-code`/`text-code-foreground`/`caret-code-caret`/`placeholder:text-code-muted` 等新工具类）。
