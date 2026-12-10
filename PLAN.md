@@ -7,11 +7,11 @@
 - 最后更新：2026-12-10
 - 当前阶段：Phase 8 已完成；第二轮优化的本地正确性回归与训练体验优化已验证，生产迁移与真实账号验收仍待核实。
 - 并行开发任务（本 Agent）：Sprint 3 `/interview` 已接入 AI 追问和 AI 报告解读，同时保持确定性评分冻结和零训练数据写入。修复 Demo 初载 lint、Vitest `@/` 路径解析和 ESM 配置、AI 总结等待期间的确定性 fallback 标识；便携 Node 24.19 下四项质量门全部通过（45 个测试文件、411 项测试、242 个页面）。真实账号验收、Sprint 2 的 Supabase Migration 和部署仍未执行。
-- 当前任务：第 0 阶段多用户手机复习。生产版 `release-20261210.2` 已通过 Smoke；4 处代码窗口与进度卡片视觉收尾的本机质量门已过，隔离验收和再次部署检查进行中。
+- 当前任务：第 0 阶段多用户手机复习。最新代码窗口与进度卡片视觉收尾已通过本机质量门及隔离 Supabase 浏览器验收，等待主分支发布和生产 Smoke。
 - 已完成：Phase 0、Phase 1 本地版本、Phase 2、Phase 3、Phase 4、Phase 5、Phase 6、Phase 7、Phase 8
 - 本地运行：本轮使用 `http://127.0.0.1:3001` 浏览器 Demo 验收；当前进程无 Supabase 配置，本地 SQLite 文件保留。
 - 云端状态：Supabase 与 Vercel 生产部署 READY；2026-09-14 生产验收覆盖匿名边界、真实登录/登出/重登、Dashboard、算法/八股训练、AI 分析及持久化（当时版本）。2026-09-18 已应用 AI 计分迁移，新增字段、迁移历史与题库精确计数均验证通过；`02722d0` 部署成功，稳定域名匿名 Smoke 全通过。新版本的认证态训练闭环仍待实际账号复测，不将旧版验收冒充新版验收。
-- 最近**已验证的质量门**：2026-12-10 发布候选在 Node 26.10.0 和 GitHub Actions Node 24 下通过 lint、typecheck、58 个测试文件 / 464 项测试、seed:check（100 算法、165 主题、904 问题）和 250 页 Webpack 构建。本机 `git diff --check` 通过；[隔离 Supabase 双账号、登录态训练与明暗/窄屏浏览器验收](https://github.com/SuperGh2233/OfferPilot/actions/runs/48500784090) 通过；[主分支质量门](https://github.com/SuperGh2233/OfferPilot/actions/runs/48501685329) 与[生产匿名 Smoke](https://github.com/SuperGh2233/OfferPilot/actions/runs/48501850139) 通过。Vercel 已部署提交 `06cc81c5`。其后的 4 个源文件视觉收尾也已在 Node 26.10.0 下通过 lint、typecheck、58 文件 / 464 测试、seed:check 和 250 页构建；对应隔离验收待完成。
+- 最近**已验证的质量门**：2026-12-10 最新代码候选在 Node 26.10.0 下通过 lint、typecheck、58 个测试文件 / 464 项测试、seed:check（100 算法、165 主题、904 问题）、250 页 Webpack 构建和 `git diff --check`；[GitHub Actions Node 24 隔离 Supabase 验收](https://github.com/SuperGh2233/OfferPilot/actions/runs/48503670541) 通过语义色、双账号与训练闭环浏览器回归。上一版 `06cc81c5` 的主分支质量门和生产部署已通过，新候选发布后的主分支质量门及生产 Smoke 待完成。
 
 ## 2026-12-10 暖色主题发布验收 `release-20261210.1`
 
@@ -26,7 +26,8 @@
 
 - [x] 将代码窗口和深色进度总览面板的颜色抽为命名主题令牌，复用于算法编辑器、八股参考代码和进度卡，避免重复硬编码。
 - [x] 最新 4 个源文件在 Node 26.10.0 下通过 lint、typecheck、58 个测试文件 / 464 项测试、seed:check、250 页生产构建和 `git diff --check`。
-- [ ] GitHub Actions 验证 `bg-code`、`bg-panel` 语义色和双账号浏览器流；再发布并核对生产部署与稳定域名 Smoke。
+- [x] [GitHub Actions 隔离验收](https://github.com/SuperGh2233/OfferPilot/actions/runs/48503670541) 验证 `bg-code`、`bg-panel` 的实际渲染色、明暗主题切换、双账号浏览器流及 390px 窄屏。
+- [ ] 发布后核对主分支质量门、最新 Vercel 部署提交和稳定域名 Smoke。
 
 ## 2026-12-08 训练界面与切页体验发布 `release-20261208.1`
 
@@ -690,6 +691,7 @@ npm run build
 
 | 日期 | 阶段 | 变更 | 验证 |
 | --- | --- | --- | --- |
+| 2026-12-10 | release-20261210.3 | 代码编辑器、八股参考代码和进度面板统一使用暖墨代码/面板语义令牌。 | Node 26 本机质量门与 GitHub Actions Node 24 隔离 Supabase 浏览器验收通过；无新增迁移，生产 Smoke 待推送后核对。 |
 | 2026-12-08 | release-20261208.1 | 整合黑白灰主题与版式改进，按登录会话缓存切页快照。 | 本机与 CI 质量门、真实测试账号和浏览器回归通过；无新增迁移，生产 Smoke 在推送后运行。 |
 | 2026-12-06 | release-20261206.2 | 整合手机复习、导航、今日首屏及动效，修复确认成功时回跳 Cookie 的过期处理。 | 本机质量门与隔离 Supabase 登录态验收通过；无新增迁移，生产 Smoke 在推送后运行。 |
 | 2026-12-06 | 第 0 阶段手机复习 | 丰富今日主卡片、复习题卡和结果样式，增加进场、展开和按压动效。 | 四项质量门、seed:check、DOM 回归、对比度与动效媒体条件检查通过；真机及发布待验收。 |
@@ -953,3 +955,4 @@ npm run build
 - 2026-12-10 算法列表与八股总览版式（仅 className，新增 eyebrow 文案 "Knowledge"）：`algorithm-list.tsx`——标题 5xl 衬线、导入区/筛选区 3xl 圆角、筛选 chip 与按钮药丸化、统计卡数字改衬线 4xl、题卡改 3xl 圆角 + 衬线题名 + 标签胶囊；`knowledge-overview.tsx`——同款标题/统计卡/分区卡，Topic 卡衬线标题与珊瑚进度条；`knowledge-catalog-browser.tsx` 搜索区与分页按钮同步。**验证状态：未验证**（无 Node，未跑四项质量命令，未目视）。
 - 2026-12-10 Dashboard 卡片与收尾扫尾（仅 className）：`dashboard-overview.tsx`（折叠区 3xl 圆角、行高加大、指标数字衬线、训练卡/薄弱点卡升级）、`knowledge-ability-map.tsx`（衬线标题与百分比、珊瑚进度条）、`knowledge-learning-path.tsx`；并对剩余组件做一致性扫尾：`code-analysis-panel`、`understanding-coach`、`recall-history-panel`、`recall-score-comparison`、`recall-result`、`review-recall-feedback`、`personal-ai-provider-select`、`app/error`、`app/not-found`、`app/loading`、`app/auth/error`——统一圆角阶梯（卡 3xl / 内块 2xl / 控件 xl / 按钮 full）与标题字重。至此全站页面与组件的 Claude 暖奶油风样式改造全部完成。**验证状态：未验证**（无 Node，未跑 lint/typecheck/test/build，未目视）；需在 Node 24 下跑四项质量命令并逐页浅/深色检查后才可验收。
 - 2026-12-10 收口写死色值：新增令牌 `--code-surface/--code-foreground/--code-muted/--code-caret` 与 `--panel-surface/--panel-foreground/--panel-muted/--panel-subtle`（`:root` 定义，`@theme inline` 暴露为 `bg-code`、`text-code-foreground`、`bg-panel` 等工具类，浅/深色共用深色值）；替换 `algorithm-training.tsx`、`answer-content.tsx`、`progress-overview.tsx` 中全部 13 处 `[#hex]`，grep 复查为 0 处。色值本身未变，视觉应与之前一致。**验证状态：未验证**（无 Node，未跑四项质量命令；需确认 Tailwind v4 能解析 `bg-code`/`text-code-foreground`/`caret-code-caret`/`placeholder:text-code-muted` 等新工具类）。
+- 2026-12-10 结构层改造（用户反馈“框架/布局几乎没变”后）：①应用外壳——`app-navigation.tsx` 桌面（≥lg）改为左侧固定边栏（分组“每日/训练/我的”，新增“模拟面试”入口与主题切换），移动/平板保留顶栏（`lg:hidden`）；跳转链接移到两者之外；`layout.tsx` body 在 lg 用 flex-row；`globals.css` 桌面 `--app-header-height:0px`。②Dashboard——改 12 栏便当式：左 7 栏 hero，右 5 栏常驻“进度/指标/两张训练卡 + 暖黑模拟面试入口”，补做任务有债务时默认展开，学习路径与薄弱点保留折叠；页面容器 max-w-6xl；折叠区改为独立卡片。③算法列表与八股总览——改为“左侧 17rem 吸顶窄栏（统计 + 筛选/导入 / 状态）+ 右侧主内容”，题目网格 sm:2/xl:3 列。④skill 手册新增 §5.5 结构层改造并修订“只动视觉”规则。**验证状态：未验证**（无 Node，未跑四项质量命令，未目视）。风险点：JSX 由脚本切片重排，需靠 typecheck/build 确认标签配平；`tests/training-experience.test.tsx` 仅断言 DailyTrainingFocus 的文案/属性，预计不受影响；桌面边栏与移动顶栏各有一个 aria-label="主要导航" 的 nav（其一 display:none）。
