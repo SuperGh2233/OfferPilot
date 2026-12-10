@@ -441,7 +441,7 @@ function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="mt-1 font-serif text-lg font-medium tabular-nums">{value}</dd>
+      <dd className="mt-1 font-serif text-base font-medium whitespace-nowrap tabular-nums sm:text-lg">{value}</dd>
     </div>
   );
 }

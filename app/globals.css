@@ -206,6 +206,8 @@
   --chart-3: #e8a55a;
   --chart-4: #a09d96;
   --chart-5: #faf9f5;
+  /* 深色模式下深色面板需比页面底色抬高一层，否则会与背景融为一体 */
+  --panel-surface: #2b2824;
   --sidebar: #1f1e1b;
   --sidebar-foreground: #faf9f5;
   --sidebar-primary: #d98a6e;

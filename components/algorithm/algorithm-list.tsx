@@ -394,13 +394,13 @@ export default function AlgorithmList({
                     );
                   })}
                 </div>
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between lg:flex-col lg:items-stretch">
                   <label className="flex items-center gap-2 text-sm text-muted-foreground">
                     <span className="shrink-0 font-medium text-foreground">算法标签</span>
                     <select
                       value={selectedTag}
                       onChange={(event) => setSelectedTag(event.target.value)}
-                      className="min-w-0 rounded-xl border bg-background px-3.5 py-2 text-sm text-foreground outline-none transition"
+                      className="min-w-0 rounded-xl border bg-background px-3.5 py-2 text-sm text-foreground outline-none transition lg:flex-1"
                       aria-label="按算法标签筛选"
                     >
                       <option value="">全部标签</option>

@@ -6,6 +6,8 @@
 | --- | --- | --- |
 | [`docs/plans/active/PLAN-20261029-personal-ai-key.md`](plans/active/PLAN-20261029-personal-ai-key.md) | active | Implementing and validating personal AI key settings. |
 | [`docs/plans/active/PLAN-20261206-phase0-mobile-review.md`](plans/active/PLAN-20261206-phase0-mobile-review.md) | active | Implementing phase 0: server AI daily quota, mobile review cards, PWA install and simplified AI settings. |
+| [`docs/architecture/ADR-20261210-confirmed-decisions.md`](architecture/ADR-20261210-confirmed-decisions.md) | active | Before changing mastery, review intervals, recall scoring, planner, catch-up or daily reset. |
+| `docs/archive/PLAN-log-20261210.md` | archived | Frozen full history of the old PLAN.md; grep only when tracing why a change was made. |
 | `README.md` | active | Setting up the Next.js application and existing Supabase/Vercel workflow. |
 | `AGENTS.md` | active | Changing code or running the repository quality gates. |
 

@@ -190,17 +190,19 @@ export function SettingsForm({ demoMode }: { demoMode: boolean }) {
                 value={currentProfile.planStartDate}
               />
             </Field>
-            <Field label="时区">
-              <select
-                className="h-11 w-full rounded-xl border bg-background px-3.5 text-sm outline-none"
-                onChange={(event) => setProfile({ ...currentProfile, timeZone: event.target.value as DemoProfile["timeZone"] })}
-                value={currentProfile.timeZone}
-              >
-                {DEMO_TIME_ZONES.map((timeZone) => (
-                  <option key={timeZone} value={timeZone}>{TIME_ZONE_LABELS[timeZone]}</option>
-                ))}
-              </select>
-            </Field>
+            <div className="sm:col-span-2">
+              <Field label="时区">
+                <select
+                  className="h-11 w-full rounded-xl border bg-background px-3.5 text-sm outline-none"
+                  onChange={(event) => setProfile({ ...currentProfile, timeZone: event.target.value as DemoProfile["timeZone"] })}
+                  value={currentProfile.timeZone}
+                >
+                  {DEMO_TIME_ZONES.map((timeZone) => (
+                    <option key={timeZone} value={timeZone}>{TIME_ZONE_LABELS[timeZone]}</option>
+                  ))}
+                </select>
+              </Field>
+            </div>
           </div>
           <div className="mt-6 rounded-2xl border bg-secondary/60 p-5">
             <p className="font-medium">{isPlanPaused(currentProfile.pausePeriods ?? []) ? "计划已暂停" : "计划进行中"}</p>

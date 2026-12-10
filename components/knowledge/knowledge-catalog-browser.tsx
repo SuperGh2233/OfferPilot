@@ -77,7 +77,7 @@ export function KnowledgeCatalogBrowser({ questions, topics, data, now, pauseSta
       </div>
       <p role="status" className="mt-4 text-xs text-muted-foreground">{waitingForState ? "正在同步训练状态…" : `${results.length} 道题 · 第 ${page}/${pageCount} 页`}</p>
       {!waitingForState ? (
-        <div className="mt-2 divide-y">
+        <div className="mt-2 space-y-1">
           {items.length === 0 ? <p className="py-6 text-sm text-muted-foreground">没有找到匹配的题目，试试更短的关键词或清除筛选。</p> : items.map((question) => {
             const topic = topicsById.get(question.topicId);
             const state = data?.states[question.id];
