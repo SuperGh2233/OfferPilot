@@ -1,0 +1,62 @@
+name: OfferPilot 2026-12-10 production smoke
+on:
+  push:
+    branches:
+      - codex/offerpilot-20261210-1-qa
+
+permissions:
+  contents: read
+
+jobs:
+  production-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SMOKE_BASE_URL: https://offerpilot-dun.vercel.app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check the new theme on the stable domain
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { setTimeout as pause } from 'node:timers/promises';
+          const base = new URL(process.env.SMOKE_BASE_URL);
+          const request = (path) => fetch(new URL(path, base), { redirect: 'manual', signal: AbortSignal.timeout(10_000) });
+          async function readTheme() {
+            const response = await request('/login');
+            assert.equal(response.status, 200);
+            const html = await response.text();
+            const paths = [...new Set(Array.from(html.matchAll(/href="(\/_next\/static\/[^"]+\.css(?:\?[^"]*)?)"/g), match => match[1]))];
+            assert.ok(paths.length > 0);
+            return (await Promise.all(paths.map(async path => {
+              const asset = await request(path);
+              assert.equal(asset.status, 200);
+              return asset.text();
+            }))).join('\n');
+          }
+          let theme;
+          for (let attempt = 0; attempt < 19; attempt++) {
+            try {
+              const css = await readTheme();
+              if (/--background:\s*#faf9f5/i.test(css) && /--primary:\s*#9d4e37/i.test(css) && /--background:\s*#181715/i.test(css)) {
+                theme = css;
+                break;
+              }
+            } catch {
+              // The previous deployment may still be serving traffic.
+            }
+            await pause(9_000);
+          }
+          assert.ok(theme, 'The new visual theme must be live on the stable domain');
+          assert.match(theme, /PingFang SC/u);
+          assert.match(theme, /prefers-reduced-motion:\s*no-preference/u);
+          const review = await request('/review');
+          assert.equal(review.status, 307);
+          assert.equal(new URL(review.headers.get('location'), base).searchParams.get('next'), '/review');
+          assert.equal((await (await request('/manifest.webmanifest')).json()).start_url, '/review');
+          console.log('The warm light/dark theme, Chinese font stack, and review entry are live on the stable domain.');
+          JS
+          npm run smoke -- "$SMOKE_BASE_URL"
