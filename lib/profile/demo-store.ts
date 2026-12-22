@@ -5,6 +5,7 @@ import {
 } from "../algorithm/demo-store";
 import type { AlgorithmDateInput } from "../mastery/algorithm";
 import { isPlanPauseHistory, type PlanPausePeriod } from "./pause";
+import { isDateKey } from "../validation";
 
 export const PROFILE_DEMO_STORAGE_KEY = "offerpilot:profile-demo:v1";
 export const PROFILE_DEMO_CHANGED_EVENT = "offerpilot:profile-changed";
@@ -30,15 +31,6 @@ export type DemoProfile = {
   dailyReviewKnowledgeCount: number;
   pausePeriods: PlanPausePeriod[];
 };
-
-function isDateKey(value: unknown): value is string {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const [year, month, day] = value.split("-").map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  return date.getUTCFullYear() === year
-    && date.getUTCMonth() === month - 1
-    && date.getUTCDate() === day;
-}
 
 function isCount(value: unknown) {
   return Number.isSafeInteger(value) && Number(value) >= 0 && Number(value) <= 100;

@@ -1,55 +1,29 @@
 import { NextResponse } from "next/server";
 
-import { getLocalTrainingDatabase } from "../../../../lib/local-database";
-import type { DemoProfile } from "../../../../lib/profile/demo-store";
-import { isLocalDatabaseMode } from "../../../../lib/supabase/env";
-import {
-  loadCloudTrainingSnapshot,
-  setCloudPlanPaused,
-  updateCloudProfile,
-} from "../../../../lib/supabase/training";
-import {
-  authenticatedTrainingContext,
-  requestObject,
-  trainingError,
-  unauthorized,
-} from "../_shared";
+import type { DemoProfile } from "@/lib/profile/demo-store";
 
-export async function PATCH(request: Request) {
-  try {
-    const localMode = isLocalDatabaseMode();
-    const context = localMode ? null : await authenticatedTrainingContext();
-    if (!localMode && !context) return unauthorized();
-    const body = await requestObject(request);
-    if (typeof body.paused !== "boolean") {
-      throw new RangeError("paused 必须为布尔值。");
+import { trainingBackend, type TrainingBackend } from "../_backend";
+import { requestObject, trainingError, unauthorized } from "../_shared";
+
+type ProfileUpdate = (backend: TrainingBackend, body: Record<string, unknown>) => Promise<unknown>;
+
+/** Applies a profile change and returns it together with the refreshed snapshot. */
+function profileHandler(update: ProfileUpdate) {
+  return async (request: Request) => {
+    try {
+      const backend = await trainingBackend();
+      if (!backend) return unauthorized();
+      const profile = await update(backend, await requestObject(request));
+      return NextResponse.json({ profile, snapshot: await backend.loadSnapshot() });
+    } catch (error) {
+      return trainingError(error);
     }
-    const profile = localMode
-      ? getLocalTrainingDatabase().setPlanPaused(body.paused)
-      : await setCloudPlanPaused(context!.client, context!.userId, body.paused);
-    const snapshot = localMode
-      ? getLocalTrainingDatabase().loadSnapshot()
-      : await loadCloudTrainingSnapshot(context!.client, context!.userId);
-    return NextResponse.json({ profile, snapshot });
-  } catch (error) {
-    return trainingError(error);
-  }
+  };
 }
 
-export async function PUT(request: Request) {
-  try {
-    const localMode = isLocalDatabaseMode();
-    const context = localMode ? null : await authenticatedTrainingContext();
-    if (!localMode && !context) return unauthorized();
-    const body = await requestObject(request);
-    const profile = localMode
-      ? getLocalTrainingDatabase().updateProfile(body as DemoProfile)
-      : await updateCloudProfile(context!.client, context!.userId, body as DemoProfile);
-    const snapshot = localMode
-      ? getLocalTrainingDatabase().loadSnapshot()
-      : await loadCloudTrainingSnapshot(context!.client, context!.userId);
-    return NextResponse.json({ profile, snapshot });
-  } catch (error) {
-    return trainingError(error);
-  }
-}
+export const PATCH = profileHandler((backend, body) => {
+  if (typeof body.paused !== "boolean") throw new RangeError("paused 必须为布尔值。");
+  return backend.setPlanPaused(body.paused);
+});
+
+export const PUT = profileHandler((backend, body) => backend.updateProfile(body as DemoProfile));

@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 
-import { getLocalTrainingDatabase } from "../../../../lib/local-database";
-import { isLocalDatabaseMode } from "../../../../lib/supabase/env";
+import { getLocalTrainingDatabase } from "@/lib/local-database";
+import { isLocalDatabaseMode } from "@/lib/supabase/env";
 import {
   loadCloudTrainingSnapshot,
   type CloudTrainingSnapshot,
-} from "../../../../lib/supabase/training";
+} from "@/lib/supabase/training";
 import {
   authenticatedTrainingContext,
   requestObject,

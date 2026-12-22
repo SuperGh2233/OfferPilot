@@ -1,4 +1,5 @@
 import type { AlgorithmDateInput } from "./algorithm";
+import { parseTimestamp } from "../validation";
 
 export type KnowledgeSelfRating = 1 | 2 | 3 | 4;
 
@@ -28,12 +29,6 @@ function assertScore(value: number, name: string) {
   if (!Number.isFinite(value) || value < 0 || value > 100) {
     throw new RangeError(`${name} must be between 0 and 100`);
   }
-}
-
-function parseDate(value: AlgorithmDateInput, name: string) {
-  const timestamp = value instanceof Date ? value.getTime() : new Date(value).getTime();
-  if (!Number.isFinite(timestamp)) throw new RangeError(`${name} must be a valid date`);
-  return timestamp;
 }
 
 function roundScore(value: number) {
@@ -66,10 +61,10 @@ export function updateKnowledgeMastery({
   assertScore(attemptScore, "attemptScore");
   assertScore(coverageScore, "coverageScore");
 
-  const recalledTimestamp = parseDate(recalledAt, "recalledAt");
+  const recalledTimestamp = parseTimestamp(recalledAt, "recalledAt");
   const previousTimestamp = lastRecallAt === null
     ? null
-    : parseDate(lastRecallAt, "lastRecallAt");
+    : parseTimestamp(lastRecallAt, "lastRecallAt");
   if (previousTimestamp !== null && previousTimestamp > recalledTimestamp) {
     throw new RangeError("lastRecallAt must not be later than recalledAt");
   }
@@ -89,7 +84,7 @@ export function calculateNextKnowledgeReview(
   from: AlgorithmDateInput,
 ) {
   assertScore(mastery, "mastery");
-  const fromTimestamp = parseDate(from, "from");
+  const fromTimestamp = parseTimestamp(from, "from");
   const reviewDays = mastery < 30
     ? 1
     : mastery < 45

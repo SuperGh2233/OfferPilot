@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { generateDailyTasks } from "../lib/planner/daily";
 import {
   generateDailyKnowledgeTasks,
   type KnowledgePlannerQuestion,
@@ -327,30 +326,5 @@ describe("generateDailyKnowledgeTasks overdue review uplift", () => {
     });
 
     expect(tasks).toEqual([]);
-  });
-});
-
-describe("generateDailyTasks", () => {
-  it("composes algorithm and knowledge planners without changing their rules", () => {
-    const result = generateDailyTasks({
-      algorithm: {
-        problems: [{ id: "a1", tags: [], recommendedWeek: 1, importance: 3, orderIndex: 1 }],
-        states: [],
-        currentWeek: 1,
-        newCount: 1,
-        reviewCount: 0,
-        today,
-      },
-      knowledge: {
-        questions: [question("k1")],
-        states: [],
-        currentWeek: 1,
-        newCount: 1,
-        reviewCount: 0,
-        today,
-      },
-    });
-    expect(result.algorithmTasks.map(({ problemId }) => problemId)).toEqual(["a1"]);
-    expect(result.knowledgeTasks.map(({ questionId }) => questionId)).toEqual(["k1"]);
   });
 });

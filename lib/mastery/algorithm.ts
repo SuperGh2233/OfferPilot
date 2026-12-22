@@ -1,3 +1,4 @@
+import { parseTimestamp } from "../validation";
 export type AlgorithmDifficulty = "easy" | "medium" | "hard";
 
 export type AlgorithmResult = "first_ac" | "wa_then_ac" | "failed";
@@ -128,16 +129,6 @@ function assertMastery(value: number, name: string) {
   }
 }
 
-function parseDate(value: AlgorithmDateInput, name: string) {
-  const timestamp = value instanceof Date ? value.getTime() : new Date(value).getTime();
-
-  if (!Number.isFinite(timestamp)) {
-    throw new RangeError(`${name} must be a valid date`);
-  }
-
-  return timestamp;
-}
-
 function roundAndClampMastery(value: number) {
   return Math.min(100, Math.max(0, Math.round(value * 100) / 100));
 }
@@ -176,11 +167,11 @@ export function updateAlgorithmMastery({
   if (oldMastery !== null) assertMastery(oldMastery, "oldMastery");
   assertMastery(attemptScore, "attemptScore");
 
-  const attemptedTimestamp = parseDate(attemptedAt, "attemptedAt");
+  const attemptedTimestamp = parseTimestamp(attemptedAt, "attemptedAt");
   const lastAttemptTimestamp =
     lastAttemptAt === null || lastAttemptAt === undefined
       ? null
-      : parseDate(lastAttemptAt, "lastAttemptAt");
+      : parseTimestamp(lastAttemptAt, "lastAttemptAt");
 
   if (
     lastAttemptTimestamp !== null &&
@@ -212,7 +203,7 @@ export function calculateNextAlgorithmReview(
   from: AlgorithmDateInput,
 ): Date {
   assertMastery(mastery, "mastery");
-  const fromTimestamp = parseDate(from, "from");
+  const fromTimestamp = parseTimestamp(from, "from");
 
   const reviewDays =
     mastery < 40
@@ -244,6 +235,6 @@ export function isAlgorithmMastered({
     return false;
   }
 
-  parseDate(spacedIndependentAcAt, "spacedIndependentAcAt");
+  parseTimestamp(spacedIndependentAcAt, "spacedIndependentAcAt");
   return mastery >= 85 && attemptCount >= 2;
 }

@@ -44,7 +44,7 @@ describe("personal AI configuration", () => {
   it("returns only public settings and preserves the original server fallback", async () => {
     const response = await settings();
     expect(response.headers.get("cache-control")).toBe("no-store");
-    expect(await response.json()).toEqual({ scope: "demo", model: "existing-model", defaultConfigured: true });
+    expect(await response.json()).toEqual({ scope: "demo", model: "existing-model", defaultConfigured: true, dailyLimit: 30 });
     expect(personalAiEnv(new Request("http://localhost"), "demo")).toEqual({});
   });
 

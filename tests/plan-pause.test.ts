@@ -204,3 +204,20 @@ describe("plan pause", () => {
       .toBe("2026-11-01T11:00:00.000Z");
   });
 });
+
+describe("deferStatesAfterPause", () => {
+  it("shifts only reviews not practised since the pause and clears stale due status", async () => {
+    const { deferStatesAfterPause } = await import("../lib/profile/pause");
+    const pauseStart = "2026-10-01T19:00:00.000Z";
+    const states = {
+      overdue: { nextReviewAt: "2026-09-30T00:00:00.000Z", lastAttemptAt: "2026-09-20T00:00:00.000Z", status: "due" },
+      deferred: { nextReviewAt: "2026-10-03T00:00:00.000Z", lastAttemptAt: "2026-09-25T00:00:00.000Z", status: "due" },
+      practised: { nextReviewAt: "2026-10-04T00:00:00.000Z", lastAttemptAt: "2026-10-02T00:00:00.000Z", status: "learning" },
+    };
+    const now = Date.parse("2026-10-05T00:00:00.000Z");
+    const result = deferStatesAfterPause(states, pauseStart, 4, now);
+    expect(result.overdue).toEqual(states.overdue);
+    expect(result.deferred).toEqual({ ...states.deferred, nextReviewAt: "2026-10-07T00:00:00.000Z", status: "learning" });
+    expect(result.practised).toBe(states.practised);
+  });
+});

@@ -17,7 +17,7 @@ export function PersonalAiProviderSelect({
         value={value}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value as PersonalAiProvider)}
-        className="w-full rounded-lg border bg-background px-3 py-2 text-sm disabled:opacity-50"
+        className="w-full rounded-xl border bg-background px-3 py-2 text-sm disabled:opacity-50"
       >
         <option value={PERSONAL_AI_PROVIDER.server}>服务器当前网关</option>
         <option value={PERSONAL_AI_PROVIDER.qwenPayg}>千问AI平台 · 按量付费（北京）</option>

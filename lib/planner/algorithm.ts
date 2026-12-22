@@ -1,4 +1,5 @@
 import type { AlgorithmDateInput } from "../mastery/algorithm";
+import { parseDate } from "../validation";
 
 export type AlgorithmPlannerProblem = {
   id: string;
@@ -100,14 +101,6 @@ function assertFiniteNumber(value: unknown, name: string) {
   if (typeof value !== "number" || !Number.isFinite(value)) {
     throw new RangeError(`${name} must be a finite number`);
   }
-}
-
-function parseDate(value: AlgorithmDateInput, name: string) {
-  const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
-  if (!Number.isFinite(date.getTime())) {
-    throw new RangeError(`${name} must be a valid date`);
-  }
-  return date;
 }
 
 function normalizeTag(tag: unknown): string | null {

@@ -42,6 +42,10 @@ describe("Dashboard direct continuation", () => {
     expect(result.remaining).toBe(2);
     expect(result.algorithmCompleted).toBe(1);
     expect(result.dayComplete).toBe(false);
+    const html = renderToStaticMarkup(<DailyTrainingFocus focus={result} />);
+    expect(html).toMatch(/<progress[^>]*aria-label="今日计划进度"[^>]*max="3"[^>]*value="1"/u);
+    const paused = renderToStaticMarkup(<DailyTrainingFocus focus={result} paused />);
+    expect(paused).not.toContain("<progress");
   });
   it("does not present empty or paused days as completed training", () => {
     expect(focus().dayComplete).toBe(false);
@@ -50,8 +54,19 @@ describe("Dashboard direct continuation", () => {
     expect(result.dayComplete).toBe(true);
     const html = renderToStaticMarkup(<DailyTrainingFocus focus={result} paused={false} />);
     expect(html).toContain("今日计划已完成");
-    expect(html).toContain("仍可继续处理欠账");
+    expect(html).toContain("补做算法训练");
     expect(html).toContain('/algorithm/b');
+    expect(html.indexOf('href="/review"')).toBeLessThan(html.indexOf('href="/algorithm/b"'));
+  });
+  it("leaves the review entry available while today's tasks load or fail", () => {
+    const loading = renderToStaticMarkup(<DailyTrainingFocus focus={null} />);
+    const failed = renderToStaticMarkup(<DailyTrainingFocus focus={null} error="网络中断" onRetry={() => undefined} />);
+
+    expect(loading).toContain('href="/review"');
+    expect(loading).toContain("正在读取今日计划");
+    expect(failed).toContain('href="/review"');
+    expect(failed).toContain('role="alert"');
+    expect(failed).toContain("重试");
   });
   it("defers reviews that become due during a pause while keeping old due debt", () => {
     const boundary = now - 3600_000;

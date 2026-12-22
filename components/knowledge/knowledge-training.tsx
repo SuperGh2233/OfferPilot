@@ -5,12 +5,10 @@ import { aiRequestHeaders } from "@/lib/ai/personal-key-client";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 
+import { UndoBar, useUndoWindow } from "@/components/training/undo-window";
 import { Button } from "@/components/ui/button";
 import { RecallResult } from "@/components/knowledge/recall-result";
 import { RecallHistoryPanel } from "@/components/knowledge/recall-history-panel";
-import { RecallScoreComparison } from "@/components/knowledge/recall-score-comparison";
-import { UnderstandingCoach } from "@/components/knowledge/understanding-coach";
-import { AnswerContent } from "@/components/knowledge/answer-content";
 import { KnowledgeCatalogReturnLink } from "@/components/knowledge/knowledge-catalog-return-link";
 import {
   parseKnowledgeRecallAnalysis,
@@ -21,6 +19,7 @@ import {
   getAlgorithmTrainingDateKey,
   getTrainingDayStart,
 } from "@/lib/algorithm/demo-store";
+import { confirmGiveUp } from "@/lib/knowledge/review-draft";
 import type {
   KnowledgeAttemptPayload,
   KnowledgeStatePayload,
@@ -30,10 +29,8 @@ import type {
   KnowledgePointWeights,
 } from "@/lib/knowledge/match";
 import {
-  ensureTodayKnowledgeTasks,
   KNOWLEDGE_DEMO_CHANGED_EVENT,
   learnDemoKnowledgeQuestion,
-  loadKnowledgeDemoData,
   recallDemoKnowledgeQuestion,
   saveKnowledgeDemoData,
   type KnowledgeDemoData,
@@ -45,10 +42,6 @@ import {
   nextTrainingTaskLabel,
   selectNextTrainingTask,
 } from "@/lib/progress/next-task";
-import {
-  loadDemoProfile,
-  PROFILE_DEMO_CHANGED_EVENT,
-} from "@/lib/profile/demo-store";
 import { isPlanPaused, type PlanPausePeriod } from "@/lib/profile/pause";
 import { getTrainingStatusPresentation } from "@/lib/ui/training-status";
 import {
@@ -56,6 +49,10 @@ import {
 } from "@/lib/supabase/training-client";
 import type { CloudTrainingSnapshot } from "@/lib/supabase/training";
 import { useCloudTrainingSnapshot } from "@/lib/supabase/use-cloud-training";
+import { fetchJson } from "@/lib/http/fetch-json";
+import { KNOWLEDGE_SELF_RATINGS } from "@/lib/knowledge/review-card";
+import { loadDemoKnowledgeTraining, subscribeDemoTraining } from "@/lib/demo/local-training";
+import { AnswerPanel, RecallAiPanel } from "@/components/knowledge/knowledge-answer-panels";
 
 export type KnowledgeTrainingQuestion = {
   id: string;
@@ -79,17 +76,6 @@ type Submission = {
   state: KnowledgeStatePayload;
   attemptScore?: number;
 };
-
-const ratings: readonly {
-  value: KnowledgeSelfRating;
-  label: string;
-  mastery: number;
-}[] = [
-  { value: 1, label: "完全不懂", mastery: 15 },
-  { value: 2, label: "有点理解", mastery: 30 },
-  { value: 3, label: "基本理解", mastery: 45 },
-  { value: 4, label: "很熟悉", mastery: 55 },
-];
 
 function formatDate(value: string | null | undefined, timeZone: string) {
   if (!value) return "—";
@@ -131,6 +117,7 @@ export function KnowledgeTraining({
   const [aiStatus, setAiStatus] = useState<"idle" | "loading">("idle");
   const [aiError, setAiError] = useState<string | null>(null);
   const pendingAttemptId = useRef<string | null>(null);
+  const undo = useUndoWindow();
   useEffect(() => {
     const timer = window.setInterval(() => setClock(Date.now()), 60_000);
     return () => window.clearInterval(timer);
@@ -145,40 +132,16 @@ export function KnowledgeTraining({
 
   useEffect(() => {
     if (!demoMode) return;
-    const load = () => {
+    return subscribeDemoTraining(["knowledge"], () => {
       try {
-        const loaded = loadKnowledgeDemoData(window.localStorage);
-        const profile = loadDemoProfile(window.localStorage, loaded.planStartDate);
-        const ensured = ensureTodayKnowledgeTasks(loaded, plannerQuestions, new Date(), {
-          newCount: profile.dailyNewKnowledgeCount,
-          reviewCount: profile.dailyReviewKnowledgeCount,
-          timeZone: profile.timeZone,
-          pausePeriods: profile.pausePeriods ?? [],
-        });
-        if (ensured.data !== loaded) saveKnowledgeDemoData(window.localStorage, ensured.data);
-        setData(ensured.data);
-        setTimeZone(profile.timeZone);
-        setPausePeriods(profile.pausePeriods ?? []);
+        const loaded = loadDemoKnowledgeTraining(window.localStorage, plannerQuestions);
+        setData(loaded.data);
+        setTimeZone(loaded.profile.timeZone);
+        setPausePeriods(loaded.profile.pausePeriods ?? []);
       } catch (loadError) {
         setError(loadError instanceof Error ? loadError.message : "读取本地训练数据失败。");
       }
-    };
-    const initialLoad = window.setTimeout(load, 0);
-    window.addEventListener("storage", load);
-    window.addEventListener(KNOWLEDGE_DEMO_CHANGED_EVENT, load);
-    window.addEventListener(PROFILE_DEMO_CHANGED_EVENT, load);
-    window.addEventListener("focus", load);
-    document.addEventListener("visibilitychange", load);
-    const timer = window.setInterval(load, 60_000);
-    return () => {
-      window.clearTimeout(initialLoad);
-      window.clearInterval(timer);
-      window.removeEventListener("storage", load);
-      window.removeEventListener(KNOWLEDGE_DEMO_CHANGED_EVENT, load);
-      window.removeEventListener(PROFILE_DEMO_CHANGED_EVENT, load);
-      window.removeEventListener("focus", load);
-      document.removeEventListener("visibilitychange", load);
-    };
+    });
   }, [demoMode, plannerQuestions]);
 
   function persist(nextData: KnowledgeDemoData) {
@@ -283,6 +246,15 @@ export function KnowledgeTraining({
     }
   }
 
+  function giveUp() {
+    // 写过内容时已经弹窗确认；空白时一碰就记录，所以给撤销窗口
+    if (answer.trim()) {
+      if (confirmGiveUp(answer, (message) => window.confirm(message))) void submitRecall("");
+      return;
+    }
+    undo.schedule("想不起来", () => void submitRecall(""));
+  }
+
   function handleRecall(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void submitRecall(answer.trim());
@@ -293,18 +265,11 @@ export function KnowledgeTraining({
    */
   async function requestAiAnalysis(answerText: string): Promise<{ analysis: KnowledgeRecallAnalysis | null; error: string | null }> {
     try {
-      const response = await fetch("/api/ai/analyze-recall", {
+      const payload = await fetchJson("/api/ai/analyze-recall", {
         method: "POST",
         headers: await aiRequestHeaders(),
         body: JSON.stringify({ questionId: question.id, answerText }),
-      });
-      const payload: unknown = await response.json();
-      if (!response.ok) {
-        const message = payload && typeof payload === "object" && "error" in payload && typeof payload.error === "string"
-          ? payload.error
-          : "AI 复核失败，请稍后重试。";
-        return { analysis: null, error: message };
-      }
+      }, "AI 复核失败，请稍后重试。");
       const value = payload && typeof payload === "object" && "analysis" in payload ? payload.analysis : null;
       return { analysis: parseKnowledgeRecallAnalysis(value, question.keyPoints.length), error: null };
     } catch (analysisError) {
@@ -369,26 +334,26 @@ export function KnowledgeTraining({
   }) : null;
 
   return (
-    <main className="min-h-screen bg-muted/30">
-      <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
-        <header className="flex items-center justify-between gap-4 border-b pb-5">
+    <main className="min-h-screen">
+      <div className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-14">
+        <header className="flex items-center justify-between gap-4">
           <KnowledgeCatalogReturnLink className="text-sm font-medium text-muted-foreground hover:text-foreground">
             ← 返回八股训练
           </KnowledgeCatalogReturnLink>
-          <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-900 dark:bg-amber-950/60 dark:text-amber-300">
+          <span className={demoMode ? "rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-900 dark:bg-amber-950/60 dark:text-amber-300" : "text-xs text-muted-foreground"}>
             {demoMode ? "浏览器演示模式" : "持久数据库"}
           </span>
         </header>
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
-          <div className="min-w-0 space-y-5">
+        <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_19rem]">
+          <div className="min-w-0 space-y-8">
             <section>
               <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
                 <span className="rounded-full border bg-card px-2.5 py-1">{question.category}</span>
                 <span className="rounded-full border bg-card px-2.5 py-1">{question.topic}</span>
                 <span className="rounded-full border bg-card px-2.5 py-1">重要度 {question.importance}</span>
               </div>
-              <h1 className="mt-4 text-2xl font-semibold leading-9 tracking-tight sm:text-3xl">
+              <h1 className="mt-5 text-3xl leading-snug sm:text-4xl sm:leading-tight">
                 {question.question}
               </h1>
             </section>
@@ -397,18 +362,19 @@ export function KnowledgeTraining({
               <section className="rounded-2xl border bg-card p-6 text-sm text-muted-foreground">正在读取学习状态…</section>
             ) : showLearn ? (
               <>
-                <section className="rounded-2xl border bg-card p-5 shadow-sm sm:p-6">
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Learn · 首次学习</p>
+                <section className="rounded-3xl border bg-card p-6 shadow-sm sm:p-8">
+                  <p className="eyebrow">Learn · 首次学习</p>
                   <AnswerPanel question={question} showUnderstandingCoach />
                   <div className="mt-6 border-t pt-5">
                     <p className="text-sm font-semibold">看完后，你现在理解到什么程度？</p>
-                    <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                      {ratings.map((rating) => (
+                    {undo.label ? <div className="mt-3"><UndoBar label={undo.label} onUndo={undo.cancel} onConfirm={undo.flush} /></div> : null}
+                    <div className={undo.label ? "hidden" : "mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4"}>
+                      {KNOWLEDGE_SELF_RATINGS.map((rating) => (
                         <button
-                          className="rounded-xl border bg-card px-3 py-3 text-left transition hover:border-ring hover:bg-muted"
+                          className="rounded-2xl border bg-card px-4 py-4 text-left transition hover:border-ring hover:bg-accent"
                           key={rating.value}
                           disabled={saving}
-                          onClick={() => void submitLearn(rating.value)}
+                          onClick={() => undo.schedule(rating.label, () => void submitLearn(rating.value))}
                           type="button"
                         >
                           <span className="block text-sm font-medium">{rating.label}</span>
@@ -420,20 +386,21 @@ export function KnowledgeTraining({
                 </section>
               </>
             ) : showRecall ? (
-              <form className="rounded-2xl border bg-card p-5 shadow-sm sm:p-6" onSubmit={handleRecall}>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Recall · 主动回忆</p>
-                <h2 className="mt-3 font-semibold">先不要看答案</h2>
+              <form className="rounded-3xl border bg-card p-6 shadow-sm sm:p-8" onSubmit={handleRecall}>
+                <p className="eyebrow">Recall · 主动回忆</p>
+                <h2 className="mt-3 text-2xl font-medium">先不要看答案</h2>
                 <p className="mt-1 text-sm text-muted-foreground">请写下你能记得的关键点，也可使用系统听写。关键词、短句都可以。</p>
                 <label className="sr-only" htmlFor="recall-answer">回忆内容</label>
                 <textarea
-                  className="mt-4 min-h-44 w-full resize-y rounded-xl border bg-background px-4 py-3 text-sm leading-6 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="mt-5 min-h-56 w-full resize-y rounded-2xl border bg-background px-5 py-4 text-base leading-8 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                   id="recall-answer"
-                  onChange={(event) => setAnswer(event.target.value)}
+                  onChange={(event) => { undo.cancel(); setAnswer(event.target.value); }}
                   placeholder="例如：hash、定位桶、链表、resize…"
                   value={answer}
                 />
-                <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                  <Button disabled={saving} onClick={() => void submitRecall("")} type="button" variant="outline">想不起来</Button>
+                {undo.label ? <div className="mt-4"><UndoBar label={undo.label} onUndo={undo.cancel} onConfirm={undo.flush} /></div> : null}
+                <div className={undo.label ? "hidden" : "mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"}>
+                  <Button disabled={saving} onClick={giveUp} type="button" variant="outline">想不起来</Button>
                   <Button disabled={!answer.trim() || saving} type="submit">{saving ? "保存中…" : "提交回忆"}</Button>
                 </div>
               </form>
@@ -484,7 +451,7 @@ export function KnowledgeTraining({
                 <div className="flex flex-wrap gap-3">
                   {nextTask ? (
                     <Link
-                      className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/80"
+                      className="inline-flex h-10 items-center justify-center rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground shadow-sm hover:bg-primary/90"
                       href={`/knowledge/${nextTask.id}`}
                     >
                       {nextTrainingTaskLabel(nextTask, submission.attempt.mode === "learn")}
@@ -501,7 +468,7 @@ export function KnowledgeTraining({
                   }} type="button" variant="outline">
                     {submission.attempt.mode === "learn" ? "进入 Recall 模式" : "再回忆一次"}
                   </Button>
-                  <KnowledgeCatalogReturnLink className="inline-flex h-9 items-center justify-center rounded-lg border px-4 text-sm font-medium text-muted-foreground hover:bg-muted">
+                  <KnowledgeCatalogReturnLink className="inline-flex h-10 items-center justify-center rounded-full border px-5 text-sm font-medium text-muted-foreground hover:bg-muted">
                     返回题库
                   </KnowledgeCatalogReturnLink>
                 </div>
@@ -528,17 +495,17 @@ export function KnowledgeTraining({
             ) : null}
           </div>
 
-          <aside className="space-y-4">
-            <div className="rounded-2xl border bg-card p-5 shadow-sm">
+          <aside className="space-y-4 lg:sticky lg:top-[calc(var(--app-header-height)+1rem)] lg:self-start">
+            <div className="rounded-3xl border bg-card p-6 shadow-sm">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-sm font-semibold">掌握度</p>
-                  <p className="mt-2 text-4xl font-semibold">{visibleState?.mastery ?? 0}<span className="ml-1 text-base font-normal text-muted-foreground">/100</span></p>
+                  <p className="eyebrow">掌握度</p>
+                  <p className="mt-2 font-serif text-5xl font-medium">{visibleState?.mastery ?? 0}<span className="ml-1 text-base font-normal text-muted-foreground">/100</span></p>
                 </div>
                 <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${visibleStatus.className}`}>{visibleStatus.label}</span>
               </div>
               <div className="mt-4 h-2 overflow-hidden rounded-full bg-muted">
-                <div className="h-full rounded-full bg-primary" style={{ width: `${visibleState?.mastery ?? 0}%` }} />
+                <div className="h-full rounded-full bg-brand" style={{ width: `${visibleState?.mastery ?? 0}%` }} />
               </div>
               <dl className="mt-5 space-y-3 border-t pt-4 text-sm">
                 <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Learn</dt><dd>{visibleState?.learnCount ?? 0} 次</dd></div>
@@ -555,130 +522,5 @@ export function KnowledgeTraining({
         </div>
       </div>
     </main>
-  );
-}
-
-function AnswerPanel({ question, collapsed = false, showUnderstandingCoach = false }: {
-  question: KnowledgeTrainingQuestion;
-  collapsed?: boolean;
-  showUnderstandingCoach?: boolean;
-}) {
-  const content = (
-    <div className="space-y-4">
-      <div className="rounded-xl bg-muted p-4">
-        <p className="text-xs font-medium text-muted-foreground">一句话答案</p>
-        <p className="mt-2 text-sm leading-7">{question.shortAnswer || "暂无简答"}</p>
-      </div>
-      <div>
-        <h2 className="text-sm font-semibold">面试回答</h2>
-        <div className="mt-2"><AnswerContent text={question.interviewAnswer || "暂无面试答案"} /></div>
-      </div>
-      <details className="rounded-xl border p-4">
-        <summary className="cursor-pointer text-sm font-semibold">展开完整答案</summary>
-        <div className="mt-3"><AnswerContent text={question.fullAnswer || "暂无完整答案"} /></div>
-      </details>
-      <div>
-        <h2 className="text-sm font-semibold">关键点</h2>
-        {question.keyPoints.length > 0 ? (
-          <ul className="mt-2 space-y-2 text-sm leading-6 text-foreground/80">
-            {question.keyPoints.map((point, index) => <li key={`${index}-${point}`}>• {point}</li>)}
-          </ul>
-        ) : <p className="mt-2 text-sm text-muted-foreground">本题暂无结构化关键点。</p>}
-      </div>
-      {showUnderstandingCoach ? (
-        <UnderstandingCoach
-          key={question.id}
-          questionId={question.id}
-        />
-      ) : null}
-    </div>
-  );
-
-  if (!collapsed) return <div className="mt-5">{content}</div>;
-  return (
-    <details className="mt-5 rounded-xl border p-4">
-      <summary className="cursor-pointer text-sm font-semibold">查看参考答案</summary>
-      <div className="mt-4">{content}</div>
-    </details>
-  );
-}
-
-const verdictLabels: Record<KnowledgeRecallAnalysis["verdict"], string> = {
-  excellent: "掌握很好",
-  mostly_correct: "大体正确",
-  partial: "部分正确",
-  incorrect: "需要重学",
-};
-
-function RecallAiPanel({
-  analysis,
-  supplemental = false,
-  coverageScore,
-  effectiveCoverageScore,
-  question,
-}: {
-  analysis: KnowledgeRecallAnalysis;
-  supplemental?: boolean;
-  coverageScore: number | null | undefined;
-  effectiveCoverageScore: number | null | undefined;
-  question: KnowledgeTrainingQuestion;
-}) {
-  return (
-    <div className="mt-4 space-y-4 border-t pt-4 text-sm">
-      <div className="rounded-xl bg-muted p-4">
-        <p className="font-medium">复核结论</p>
-        <p className="mt-1 leading-6 text-muted-foreground">{analysis.summary}</p>
-      </div>
-      {supplemental ? (
-        <p className="text-xs text-muted-foreground">本次实际计分为 {effectiveCoverageScore ?? coverageScore ?? 0}%；补做 AI 语义覆盖率为 {analysis.semanticScore}%。</p>
-      ) : (
-        <p className="text-xs text-muted-foreground">AI 语义覆盖 {analysis.semanticScore}% · {verdictLabels[analysis.verdict]}</p>
-      )}
-      <details className="rounded-xl border p-4">
-        <summary className="cursor-pointer font-medium">查看详细复核</summary>
-        <div className="mt-4 space-y-4">
-          {!supplemental ? (
-            <RecallScoreComparison
-              coverageScore={coverageScore}
-              effectiveCoverageScore={effectiveCoverageScore}
-              semanticScore={analysis.semanticScore}
-              verdictLabel={verdictLabels[analysis.verdict]}
-            />
-          ) : null}
-          {analysis.coveredPoints.length > 0 ? (
-            <div>
-              <p className="font-medium text-emerald-700 dark:text-emerald-400">语义已覆盖</p>
-              <ul className="mt-2 space-y-2 leading-6">
-                {analysis.coveredPoints.map((point) => (
-                  <li key={point.index}>✓ {question.keyPoints[point.index]} — <span className="text-muted-foreground">{point.evidence}</span></li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-          {analysis.missingPoints.length > 0 ? (
-            <div>
-              <p className="font-medium text-amber-700 dark:text-amber-400">建议补充</p>
-              <ul className="mt-2 space-y-2 leading-6">
-                {analysis.missingPoints.map((point) => (
-                  <li key={point.index}>△ {question.keyPoints[point.index]} — <span className="text-muted-foreground">{point.guidance}</span></li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-          {analysis.misconceptions.length > 0 ? (
-            <div>
-              <p className="font-medium text-destructive">需要纠正</p>
-              <ul className="mt-2 space-y-1 text-muted-foreground">
-                {analysis.misconceptions.map((item) => <li key={item}>• {item}</li>)}
-              </ul>
-            </div>
-          ) : null}
-          <div>
-            <p className="font-medium">更完整的面试表达</p>
-            <p className="mt-2 whitespace-pre-wrap rounded-xl bg-muted p-4 leading-7">{analysis.improvedAnswer}</p>
-          </div>
-        </div>
-      </details>
-    </div>
   );
 }

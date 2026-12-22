@@ -1,3 +1,7 @@
+import { isDateKey } from "../validation";
+
+export { isDateKey };
+
 /** Training-day ranges are [start, end); end=null means manually paused. */
 export type PlanPausePeriod = { start: string; end: string | null };
 
@@ -17,12 +21,6 @@ export function isPlanPauseHistory(value: unknown): value is PlanPausePeriod[] {
     lastEnd = end as string | null;
   }
   return true;
-}
-
-export function isDateKey(key: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return false;
-  const date = new Date(`${key}T00:00:00.000Z`);
-  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === key;
 }
 
 export function isPlanPaused(periods: readonly PlanPausePeriod[]): boolean {
@@ -95,4 +93,24 @@ export function pauseDurationDays(start: string, end: string): number {
 export function deferReviewDate(nextReviewAt: string, pauseStartedAt: string, days: number): string {
   if (days <= 0 || Date.parse(nextReviewAt) < Date.parse(pauseStartedAt)) return nextReviewAt;
   return new Date(Date.parse(nextReviewAt) + days * DAY_MS).toISOString();
+}
+
+type ReviewSchedule = { nextReviewAt: string; lastAttemptAt: string | null; status: string };
+
+/**
+ * Applies {@link deferReviewDate} to every item not practised since the pause began.
+ * Items whose deferred review moves into the future are no longer "due".
+ */
+export function deferStatesAfterPause<T extends ReviewSchedule>(
+  states: Readonly<Record<string, T>>,
+  pauseStartedAt: string,
+  days: number,
+  now: number,
+): Record<string, T> {
+  return Object.fromEntries(Object.entries(states).map(([id, entry]) => {
+    if (entry.lastAttemptAt && entry.lastAttemptAt >= pauseStartedAt) return [id, entry];
+    const nextReviewAt = deferReviewDate(entry.nextReviewAt, pauseStartedAt, days);
+    const status = entry.status === "due" && Date.parse(nextReviewAt) > now ? "learning" : entry.status;
+    return [id, { ...entry, nextReviewAt, status }];
+  }));
 }

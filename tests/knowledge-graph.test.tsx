@@ -126,7 +126,7 @@ describe("Knowledge Graph mastery", () => {
     expect(html).toContain("Java集合");
     expect(html).toContain("HashMap");
     expect(html).toContain("已学习 1/2");
-    expect(html).toContain("当前较弱 Topic");
+    expect(html).toContain("当前较弱的主题");
   });
 
   it("renders ready and blocked prerequisite path explanations", () => {

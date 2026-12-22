@@ -27,7 +27,7 @@ function pointKey(text: string): string {
   return text.normalize("NFKC").trim().toLocaleLowerCase("zh-CN").replace(/\s+/gu, "");
 }
 
-function pointSnapshot(attempt: RecallAttempt): Map<number, string> {
+export function knowledgeRecallPointTexts(attempt: RecallAttempt): Map<number, string> {
   const points = new Map<number, string>();
   for (const point of [...attempt.matchedPoints, ...attempt.missingPoints]) {
     if (point && typeof point.point === "string" && Number.isSafeInteger(point.index) && point.index >= 0 && point.point.trim()) {
@@ -39,7 +39,7 @@ function pointSnapshot(attempt: RecallAttempt): Map<number, string> {
 
 function allPoints(attempt: RecallAttempt): Map<string, string> {
   return new Map<string, string>(
-    [...pointSnapshot(attempt).values()].map((text): [string, string] => [pointKey(text), text]),
+    [...knowledgeRecallPointTexts(attempt).values()].map((text): [string, string] => [pointKey(text), text]),
   );
 }
 
@@ -49,7 +49,7 @@ function missingPoints(attempt: RecallAttempt, useAi: boolean): Point[] | null {
     .filter((point) => point && typeof point.point === "string" && point.point.trim())
     .map((point) => ({ key: pointKey(point.point), text: point.point, guidance: null }));
   if (!attempt.aiAnalysis) return null;
-  const snapshot = pointSnapshot(attempt);
+  const snapshot = knowledgeRecallPointTexts(attempt);
   const result: Point[] = [];
   for (const missing of attempt.aiAnalysis.missingPoints) {
     const text = snapshot.get(missing.index);
@@ -68,7 +68,7 @@ function concise(text: string, maxLength: number): string {
   return compact.length > maxLength ? `${compact.slice(0, maxLength)}…` : compact;
 }
 
-function focusedHint(attempt: RecallAttempt, persistentKeys: ReadonlySet<string>): string {
+export function knowledgeRecallHint(attempt: RecallAttempt, persistentKeys: ReadonlySet<string> = new Set()): string {
   const omissions = missingPoints(attempt, Boolean(attempt.aiAnalysis))
     ?? missingPoints(attempt, false)
     ?? [];
@@ -78,7 +78,7 @@ function focusedHint(attempt: RecallAttempt, persistentKeys: ReadonlySet<string>
   }
   const misconception = attempt.aiAnalysis?.misconceptions[0];
   if (misconception) return `下次重点纠正：${concise(misconception, 160)}`;
-  const firstPoint = pointSnapshot(attempt).values().next().value;
+  const firstPoint = knowledgeRecallPointTexts(attempt).values().next().value;
   return firstPoint
     ? `下次不看答案，独立解释「${concise(firstPoint, 100)}」并举一个例子。`
     : "下次先独立复述核心概念，再对照参考答案自查。";
@@ -140,6 +140,6 @@ export function getKnowledgeRecallHistory(
     previous,
     count: sorted.length,
     comparison,
-    hint: focusedHint(latest, persistentKeys),
+    hint: knowledgeRecallHint(latest, persistentKeys),
   };
 }

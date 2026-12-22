@@ -123,13 +123,12 @@ npm run dev
 ## 质量检查
 
 ```bash
-npm run lint
-npm run typecheck
-npm run test
-npm run build
+npm run quality
 ```
 
-2026-11-25 GitHub Actions（Node 22.13.0）验证：ESLint、Next.js `typegen` + TypeScript、**48 个测试文件 / 427 项测试**和 Webpack 生产构建通过（244 个静态页面）。构建使用占位 Supabase 配置，不代表真实账号、真实模型网关或生产部署验收。\n\n安全整改：Next.js / `eslint-config-next` 已升级到 **16.4.6**；`shadcn` CLI 已移入开发依赖。`npm audit --omit=dev` 为 **0 vulnerabilities**；完整依赖树仅剩 4 项 Moderate 开发工具链公告，无 High / Critical。
+2026-11-25 GitHub Actions（Node 22.13.0）验证：ESLint、Next.js `typegen` + TypeScript、**48 个测试文件 / 427 项测试**和 Webpack 生产构建通过（244 个静态页面）。构建使用占位 Supabase 配置，不代表真实账号、真实模型网关或生产部署验收。
+
+安全整改：Next.js / `eslint-config-next` 已升级到 **16.4.6**；`shadcn` CLI 已移入开发依赖。`npm audit --omit=dev` 为 **0 vulnerabilities**；完整依赖树仅剩 4 项 Moderate 开发工具链公告，无 High / Critical。
 
 ## 项目结构
 

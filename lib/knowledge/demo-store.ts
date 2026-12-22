@@ -26,6 +26,7 @@ import {
   pastPlanDateKeys,
   type StorageLike,
 } from "../algorithm/demo-store";
+import { isRecord, isDateKey } from "../validation";
 
 export const KNOWLEDGE_DEMO_STORAGE_KEY = "offerpilot:knowledge-demo:v1";
 export const KNOWLEDGE_DEMO_CHANGED_EVENT = "offerpilot:knowledge-changed";
@@ -51,21 +52,8 @@ function date(value: AlgorithmDateInput, name: string) {
   return result;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
-}
-
 function isDate(value: unknown) {
   return typeof value === "string" && Number.isFinite(new Date(value).getTime());
-}
-
-function isDateKey(value: unknown) {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const [year, month, day] = value.split("-").map(Number);
-  const parsed = new Date(Date.UTC(year, month - 1, day));
-  return parsed.getUTCFullYear() === year
-    && parsed.getUTCMonth() === month - 1
-    && parsed.getUTCDate() === day;
 }
 
 function isNonNegativeInteger(value: unknown) {

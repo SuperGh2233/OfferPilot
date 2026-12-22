@@ -3,6 +3,7 @@ import {
   satisfiedKnowledgeTopics,
 } from "../knowledge-graph/readiness";
 import type { AlgorithmDateInput } from "../mastery/algorithm";
+import { assertNonEmpty, parseTimestamp } from "../validation";
 
 export type KnowledgePlannerQuestion = {
   id: string;
@@ -54,18 +55,6 @@ function assertNonNegativeInteger(value: number, name: string) {
   }
 }
 
-function assertNonEmpty(value: string, name: string) {
-  if (typeof value !== "string" || value.trim().length === 0) {
-    throw new RangeError(`${name} must be a non-empty string`);
-  }
-}
-
-function parseDate(value: AlgorithmDateInput, name: string) {
-  const timestamp = value instanceof Date ? value.getTime() : new Date(value).getTime();
-  if (!Number.isFinite(timestamp)) throw new RangeError(`${name} must be a valid date`);
-  return timestamp;
-}
-
 function validateQuestion(question: KnowledgePlannerQuestion, index: number) {
   assertNonEmpty(question.id, `questions[${index}].id`);
   if (question.questionType !== "main" && question.questionType !== "follow_up") {
@@ -99,7 +88,7 @@ function validateState(state: KnowledgePlannerState, index: number) {
   }
   assertNonNegativeInteger(state.attemptCount, `states[${index}].attemptCount`);
   if (state.nextReviewAt !== null) {
-    parseDate(state.nextReviewAt, `states[${index}].nextReviewAt`);
+    parseTimestamp(state.nextReviewAt, `states[${index}].nextReviewAt`);
   }
 }
 
@@ -144,7 +133,7 @@ export function generateDailyKnowledgeTasks({
   }
   assertNonNegativeInteger(newCount, "newCount");
   assertNonNegativeInteger(reviewCount, "reviewCount");
-  const todayTimestamp = parseDate(today, "today");
+  const todayTimestamp = parseTimestamp(today, "today");
 
   const questionIds = new Set<string>();
   questions.forEach((question, index) => {
@@ -196,11 +185,11 @@ export function generateDailyKnowledgeTasks({
       && state !== undefined
       && state.attemptCount > 0
       && state.nextReviewAt !== null
-      && parseDate(state.nextReviewAt, `state.${question.id}.nextReviewAt`) <= todayTimestamp,
+      && parseTimestamp(state.nextReviewAt, `state.${question.id}.nextReviewAt`) <= todayTimestamp,
     )
     .sort((left, right) => {
-      const leftReviewAt = parseDate(left.state!.nextReviewAt!, "nextReviewAt");
-      const rightReviewAt = parseDate(right.state!.nextReviewAt!, "nextReviewAt");
+      const leftReviewAt = parseTimestamp(left.state!.nextReviewAt!, "nextReviewAt");
+      const rightReviewAt = parseTimestamp(right.state!.nextReviewAt!, "nextReviewAt");
       return leftReviewAt - rightReviewAt
         || Number(right.question.isCore6Weeks) - Number(left.question.isCore6Weeks)
         || left.state!.mastery - right.state!.mastery

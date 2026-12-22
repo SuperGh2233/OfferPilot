@@ -1,4 +1,5 @@
 import type { AlgorithmMistakeTag } from "../mastery/algorithm";
+import { isRecord, hasExactKeys } from "../validation";
 
 export const ALGORITHM_SOLUTION_TYPES = [
   "brute_force",
@@ -107,16 +108,6 @@ const LEGACY_ANALYSIS_KEYS = [
   "minimalChanges",
 ] as const;
 const ANALYSIS_KEYS = [...LEGACY_ANALYSIS_KEYS, "javaBasics"] as const;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
-}
-
-function hasExactKeys(value: Record<string, unknown>, keys: readonly string[]) {
-  const actual = Object.keys(value).sort();
-  const expected = [...keys].sort();
-  return actual.length === expected.length && actual.every((key, index) => key === expected[index]);
-}
 
 function isStringArray(value: unknown): value is string[] {
   return (
